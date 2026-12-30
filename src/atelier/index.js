@@ -81,7 +81,7 @@ export function mount(el) {
       const fini = rendu >= etapes.length
       legende.innerHTML = fini
         ? `<h3>Machine démontée</h3><p>${etapes.reduce((t, x) => t + x.pieces.length, 0)} pièces séparées. Les pointillés les relient à leur place.</p><p>Touchez une pièce pour lire son nom.</p><p class="atl-aide">Intérieur reconstitué d’après le principe, pas d’après un plan.</p>`
-        : `<p class="atl-rang">Étape ${k} sur ${etapes.length}</p><h3>${e.titre}</h3><p>${e.texte}</p><p class="atl-aide">Pièces : ${e.noms.join(', ')}.</p>`
+        : `<p class="atl-rang">Étape ${k} sur ${etapes.length}</p><h3>${e.titre}</h3><p>${e.texte}</p><p class="atl-aide">Pièces : ${e.noms.slice(0, 9).join(', ')}${e.noms.length > 9 ? `, et ${e.noms.length - 9} autres` : ''}.</p>`
       return
     }
     if (!r) { legende.innerHTML = `<h3>${m.genre}</h3><p>${m.phrase}</p>`; return }
@@ -127,15 +127,15 @@ export function mount(el) {
   }
 
   for (const b of el.querySelectorAll('[data-machine]')) b.addEventListener('click', () => b.dataset.machine !== cle && changer(b.dataset.machine))
-  function mener(n, allure) {
+  function mener(n, allure, tout) {
     if (actif !== null) choisir(null)
     visee = Math.max(0, Math.min(etapes.length, n))
-    scene?.demonter(visee, allure)
+    scene?.demonter(visee, allure, tout)
   }
   bouton.suivante.addEventListener('click', () => mener(Math.floor(Math.max(visee, rendu) + 1e-6) + 1, 0.4))
   bouton.precedente.addEventListener('click', () => mener(Math.ceil(Math.min(visee, rendu || visee) - 1e-6) - 1, 0.5))
-  bouton.tout.addEventListener('click', () => (enMarche && visee === etapes.length ? scene?.arreter() : mener(etapes.length, 0.45)))
-  bouton.rien.addEventListener('click', () => mener(0, 0.9))
+  bouton.tout.addEventListener('click', () => (enMarche && visee === etapes.length ? scene?.arreter() : mener(etapes.length, 0.45, true)))
+  bouton.rien.addEventListener('click', () => mener(0, 0.9, true))
   personne.addEventListener('click', () => comparer(personne.getAttribute('aria-pressed') !== 'true'))
   function comparer(oui) { personne.setAttribute('aria-pressed', oui); personne.textContent = oui ? 'Personne de 1,75 m' : 'Avec une personne'; scene?.silhouette(oui) }
   $('.atl-debut').addEventListener('click', () => { comparer(false); choisir(null) })
@@ -167,7 +167,7 @@ export function mount(el) {
   const poses = new Map()
   const directions = [...Array(12)].map((_, i) => [Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6)])
   function surPieces(liste, L, H) {
-    const pris = [], gardees = new Set(), max = L > 700 ? 16 : 6
+    const pris = [], gardees = new Set(), max = L > 700 ? 12 : 5
     const mx = liste.reduce((t, p) => t + p.x, 0) / (liste.length || 1), my = liste.reduce((t, p) => t + p.y, 0) / (liste.length || 1)
     liste.sort((a, b) => b.vif - a.vif)
     for (const p of liste) {
@@ -178,6 +178,7 @@ export function mount(el) {
         const m = e.lastChild
         poses.set(p.id, (t = { e, trait: e.firstChild, m, l: m.offsetWidth, h: m.offsetHeight, k: -1 }))
       }
+      if (t.nom !== p.nom) { t.nom = t.m.textContent = p.nom; t.l = t.m.offsetWidth }
       if ((gardees.size >= max && !p.vif) || p.x < 0 || p.y < 0 || p.x > L || p.y > H) continue
       // Vers l'extérieur de la machine de préférence, au plus court, sans couvrir une autre étiquette.
       const ox = p.x - mx, oy = p.y - my, on = Math.hypot(ox, oy) || 1

@@ -112,7 +112,7 @@ export function mount(el) {
   };
 
   const pupitre = creerPupitre(el.lastElementChild, {
-    broche(b) { main(); if (marche !== b) { marche = b; dire({ clac: true }); } eveil = 60; },
+    broche(b) { main(); if (marche !== b) { marche = b; bloque = 0; dire({ clac: true }); } eveil = 60; },
     neuf() { main(); marche = true; barreauNeuf(); but.x = 226; but.z = 40; outil.z = Math.max(outil.z, 34); },
     principal() { if (mode === 'demo') { main(); eveil = 60; pupitre.maj(lire(), true); } else demo(); },
     tenir(t, oui) { if (oui) { main(); tenus.add(t); } else tenus.delete(t); },

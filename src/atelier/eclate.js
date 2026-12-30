@@ -57,9 +57,10 @@ export function relever(racine, noeuds, def, creme) {
     const connu = PIECES[nom] || (motif && [motif[1], motif[2]])
     const p = {
       id, o, pos: o.position.clone(), dir: new Vector3(...d), ordre: Math.min(1, Math.max(0, +ordre || 0)), v: 0, trajet: new Vector3(),
-      nom: o.userData.nom || connu?.[0] || nom.replace(/[_.\d]+/g, ' ').trim().replace(/^./, (c) => c.toUpperCase()),
+      nom: o.userData.nom?.replace(/'/g, '’') || connu?.[0] || nom.replace(/[_.\d]+/g, ' ').trim().replace(/^./, (c) => c.toUpperCase()),
       principal: o.userData.principal ?? !!connu?.[1], boite: new Box3(),
     }
+    p.court = p.nom.replace(/\s*[,(].*$/, '').replace(/ n° \d+$/, '')
     parObjet.set(o, p)
     const n = parNoeud.get(o)
     if (n) n.piece = p
@@ -100,8 +101,8 @@ export function relever(racine, noeuds, def, creme) {
     const rangs = [...new Set(g.pieces.map((p) => p.ordre))].sort((a, b) => a - b)
     for (const p of g.pieces) { p.etape = i; p.rang = rangs.length > 1 ? rangs.indexOf(p.ordre) / (rangs.length - 1) : 0 }
     const nommes = new Set()
-    for (const p of [...g.pieces].sort((a, b) => taille(b) - taille(a))) if (!p.boite.isEmpty() && !nommes.has(p.nom)) { nommes.add(p.nom); p.premier = true }
-    g.noms = [...new Set(g.pieces.filter((p) => !p.boite.isEmpty()).map((p) => p.nom))]
+    for (const p of [...g.pieces].sort((a, b) => taille(b) - taille(a))) if (!p.boite.isEmpty() && !nommes.has(p.court)) { nommes.add(p.court); p.premier = true }
+    g.noms = [...nommes]
   })
   for (const p of pieces) p.etape ??= etapes.length - 1, p.rang ??= 0
 

@@ -25,6 +25,8 @@
 .atl-scene[data-etat="charge"] .atl-points { visibility: hidden; }
 .atl-nom { position: absolute; z-index: -1; top: 0; left: 0; right: 0; text-align: center; white-space: nowrap; font: 900 11.4cqw/.95 var(--affiche); font-stretch: 150%; letter-spacing: -.035em; color: color-mix(in srgb, var(--trait) 62%, var(--fond-3)); }
 .atl-nom[data-nom="fraiseuse"] { color: color-mix(in srgb, var(--trait) 45%, var(--fond-3)); font-size: 25cqw; line-height: .85; }
+.atl-nom { transition: opacity .6s; }
+.atl-corps[data-mode="demonte"] .atl-nom { opacity: .3; }
 .atl-etat { position: absolute; left: var(--marge); bottom: 20px; margin: 0; max-width: 40ch; color: var(--creme); }
 .atl-etat:empty { display: none; }
 

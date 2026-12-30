@@ -135,7 +135,7 @@ INNER = {n: [n] for n in P if P[n][4] and n not in GROUPS}     # hidden or rotat
 BM = {n: bmesh.new() for n in NODES}
 
 # ---------------------------------------------------------------- primitives
-STEP = 0.066
+STEP = 0.074
 def add(node, mat, bm, bevel=0, seg=2, ang=30, recalc=True, grid=True, hook=None):
     if recalc: bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if bevel:
@@ -319,9 +319,9 @@ def screw(node, mat, o, axis, r, L, pitch, n=12):
 
 def seam(node, x0, x1, y0, y1, z0, z1): box(node, 'noir', x0, x1, y0, y1, z0, z1, 0)
 
-def text(node, mat, s, o, size, normal='z', depth=0.0012, res=2, align='CENTER', wide=1.0, up=None):
+def text(node, mat, s, o, size, normal='z', depth=0.0012, res=2, align='CENTER', wide=1.0, up=None, shear=0):
     """normal: 'x', '-x', 'z', or a vector (then up is the reading direction 'up')."""
-    cu = bpy.data.curves.new('txt', 'FONT'); cu.body = s; cu.size = size; cu.extrude = depth; cu.resolution_u = res
+    cu = bpy.data.curves.new('txt', 'FONT'); cu.body = s; cu.size = size; cu.extrude = depth; cu.resolution_u = res; cu.shear = shear
     cu.align_x = align; cu.align_y = 'CENTER';
     ob = bpy.data.objects.new('txt', cu); bpy.context.scene.collection.objects.link(ob)
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
@@ -369,7 +369,7 @@ N = 'socle'
 N = 'plaque_constructeur'
 prism(N, 'noir', rrect(-.182, .182, .357, .411, .003), 'z', .2995, .3022, .0006)
 prism(N, 'plaque', rrect(-.179, .179, .360, .408, .003), 'z', .3015, .3030, .0004)
-text(N, 'noir', 'H. ERNAULT-SOMUA', (0, .3885, .3030), .0315, res=3)
+text(N, 'noir', 'H. ERNAULT-SOMUA', (0, .3885, .3030), .0315, res=3, shear=.2)
 text(N, 'noir', 'FRAISEUSE UNIVERSELLE   Z1C', (0, .3675, .3030), .0095, res=1)
 for x in (-.172, .172): cyl(N, 'acier', (x, .384, .3025), (0, 0, 1), .003, .0015, 10, .0005)
 N = 'socle'

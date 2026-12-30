@@ -124,6 +124,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
 
   const cam = { x: new Ressort(0), y: new Ressort(1), z: new Ressort(0), az: new Ressort(0.4, 0.5), el: new Ressort(0.2, 0.5), l: new Ressort(1.5), h: new Ressort(1), zoom: new Ressort(1, 0.25), dx: new Ressort(0), dy: new Ressort(0) }
   const eclat = new Marche()
+  let entier = false
   const cache = {}
   let machine = null, cle = null, actif = null, joue = !reduit, tGeste = 0, sale = true, visible = false, avant = 0, attente = 0
   let largeur = 1, hauteur = 1, avecPersonne = false, tete = { a: 0, b: 0 }
@@ -193,21 +194,24 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     const { def } = machine
     // Cadrage exact : la distance qui fait tenir toutes les pièces, telles qu'elles seront à l'étape visée.
     const e = Math.min(1, eclat.cible), b = new Box3(), points = []
-    const boites = machine.cubes.map(({ b: c, chaine }) => {
+    // Pendant une étape, on se rapproche des pièces qu'elle déplace, à leur place et une fois sorties.
+    const n = Math.ceil(eclat.cible), seule = !entier && n > 0 && n < machine.etapes.length ? n - 1 : -1
+    const boites = machine.cubes.filter(({ chaine }) => seule < 0 || (chaine[0]?.etape === seule && chaine[0].dir.lengthSq() > 0)).map(({ b: c, chaine }) => {
       const d = new Vector3()
       for (const p of chaine) d.addScaledVector(p.dir, avance(p, eclat.cible))
       return c.clone().translate(d)
     })
     if (avecPersonne) boites.push(new Box3(new Vector3(personne.position.x - 0.26, 0, -0.1), new Vector3(personne.position.x + 0.26, 1.75, 0.3)))
-    boites.push(new Box3(new Vector3(machine.boite.min.x, 0, machine.boite.min.z), new Vector3(machine.boite.max.x, 0.01, machine.boite.max.z)))
+    if (seule >= 0) for (const p of machine.etapes[seule].pieces) if (p.dir.lengthSq() > 0 && !p.boite.isEmpty()) boites.push(p.boite)
+    if (seule < 0) boites.push(new Box3(new Vector3(machine.boite.min.x, 0, machine.boite.min.z), new Vector3(machine.boite.max.x, 0.01, machine.boite.max.z)))
     for (const c of boites) { b.union(c); for (let i = 0; i < 8; i++) points.push(new Vector3(i & 1 ? c.max.x : c.min.x, i & 2 ? c.max.y : c.min.y, i & 4 ? c.max.z : c.min.z)) }
     const c = b.getCenter(new Vector3()), el = (def.vue.el + 5 * e) * RAD, az = garder ? cam.az.cible : def.vue.az * RAD
     const tv = Math.tan((camera.fov * RAD) / 2), th = tv * camera.aspect
     const f = new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el))
     const dr = new Vector3(Math.cos(az), 0, -Math.sin(az)), ht = new Vector3().crossVectors(f, dr)
-    let d = 0, bas = 0, haut = 0
+    let d = seule >= 0 ? 3.2 : 0, bas = 0, haut = 0
     const coins = points.map((p) => p.sub(c))
-    for (const q of coins) d = Math.max(d, Math.abs(q.dot(dr)) / (th * (e ? 0.84 : 0.92)) + q.dot(f), Math.abs(q.dot(ht)) / (tv * (e ? 0.84 : 0.88)) + q.dot(f))
+    for (const q of coins) d = Math.max(d, Math.abs(q.dot(dr)) / (th * (seule >= 0 ? 0.7 : e ? 0.86 : 0.92)) + q.dot(f), Math.abs(q.dot(ht)) / (tv * (seule >= 0 ? 0.7 : e ? 0.86 : 0.88)) + q.dot(f))
     for (const q of coins) { const y = q.dot(ht) / (tv * (d - q.dot(f))); bas = Math.min(bas, y); haut = Math.max(haut, y) }
     viser(c, { ...def.vue, el: def.vue.el + 5 * e, l: 0, h: (d - 0.2) * tv }, 0, (bas + haut) / 4 - 0.025, doux, garder)
   }
@@ -356,7 +360,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
         x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
       }
       p.boite.getCenter(v1).add(p.trajet).project(camera)
-      return { id: p.id, nom: p.nom, x: (v1.x * 0.5 + 0.5) * largeur, y: (0.5 - v1.y * 0.5) * hauteur, l: x1 - x0, h: y1 - y0, vif: p === vedette.piece }
+      return { id: p.id, nom: p === vedette.piece ? p.nom : p.court, x: (v1.x * 0.5 + 0.5) * largeur, y: (0.5 - v1.y * 0.5) * hauteur, l: x1 - x0, h: y1 - y0, vif: p === vedette.piece }
     }), largeur, hauteur)
   }
 
@@ -437,8 +441,9 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     },
     jouer(oui) { joue = oui; sale = true },
     // Mène le démontage à l'étape n, à l'allure donnée en étapes par seconde.
-    demonter(n, allure = 0.4) {
+    demonter(n, allure = 0.4, tout = false) {
       if (!machine) return
+      entier = tout
       actif = null; joue = !reduit
       eclat.cible = borne(n, 0, machine.etapes.length); eclat.allure = allure
       if (reduit) eclat.poser(eclat.cible)
