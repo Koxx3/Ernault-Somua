@@ -9,8 +9,8 @@ const PAD = 0.25;      // les boucles sont prolongées d'autant à chaque bout :
 const VOLUME = 0.7;
 
 const LOOPS = ['atelier', 'usine', 'tour', 'copeau', 'fraiseuse'];
-const CLACS = ['clac-1', 'clac-2', 'clac-3', 'clac-4'];
-const DROPS = ['chute-1', 'chute-2', 'chute-3', 'chute-4'];
+const CLACS = ['clac-1', 'clac-2', 'clac-3', 'clac-4', 'clac-5'];
+const DROPS = ['chute-1', 'chute-2', 'chute-3', 'chute-4', 'chute-5', 'chute-6'];
 const SHOTS = ['demarrage', 'arret', ...CLACS, ...DROPS];
 
 /* atelier et usine : niveaux des deux ambiances ; coupure : filtre passe-bas (Hz) ; machine : présence des machines */
@@ -167,7 +167,8 @@ function mix(tau = 0.25) {
 
   const m = audible();
   const run = m && m.broche > 0;
-  const amp = run ? s.machine * m.near : 0;
+  /* en dessous de 80 tr/min la machine démarre ou s'arrête : le niveau suit la rampe */
+  const amp = run ? s.machine * m.near * Math.min(1, m.broche / 80) ** 0.5 : 0;
   const mill = m?.source === 'fraiseuse';
   const rate = rateOf(m?.broche ?? 0);
   const speed = clamp((rate - 0.7) / 0.7, 0, 1);
@@ -215,17 +216,17 @@ function onMachine({ detail }) {
   if (!detail || !HOMES[detail.source]) return;
   const { source, broche, effort, clac, chute } = detail;
   const s = states[source] ??= { broche: 0, effort: 0, t: 0 };
-  const was = s.broche > 0;
+  const before = s.broche;
   if (Number.isFinite(broche)) s.broche = Math.max(0, broche);
   if (Number.isFinite(effort)) s.effort = effort;
   s.t = performance.now();
   if (!ctx || !on) return;
-  const near = SCENES[scene].machine * (HOMES[source].includes(scene) ? 1 : 0.22);
-  const is = s.broche > 0;
-  if (is !== was) {
-    const rate = clamp(rateOf(s.broche || 300), 0.85, 1.15);
-    shot(is ? 'demarrage' : 'arret', { gain: 0.6 * near, rate, pan: -0.2, minGap: 0.4 });
-  }
+  /* une machine qui s'arrête parce qu'elle sort de l'écran ne doit pas claquer dans la section suivante */
+  if (!HOMES[source].includes(scene)) { mix(0.5); return; }
+  const near = SCENES[scene].machine;
+  if (!before && s.broche > 0) shot('demarrage', { gain: 0.6 * near, pan: -0.2, minGap: 1.5 });
+  /* arrêt net seulement : quand la broche ralentit en rampe, les boucles la suivent jusqu'à zéro */
+  if (before > 80 && !s.broche) shot('arret', { gain: 0.6 * near, pan: -0.2, minGap: 1.5 });
   if (clac) shot(pick(CLACS), { gain: around(0.62, 0.1) * near, rate: around(1, 0.07), pan: around(-0.25, 0.15), minGap: 0.06 });
   if (chute) shot(pick(DROPS), { gain: around(0.4, 0.12) * near, rate: around(1.05, 0.12), pan: around(0.15, 0.3), minGap: 0.09 });
   mix(0.18);
@@ -279,6 +280,7 @@ export function mount(el) {
   if (el.tagName === 'BUTTON') button = el;
   else { button = document.createElement('button'); el.append(button); }
   if (!(window.AudioContext || window.webkitAudioContext)) { el.hidden = true; return; }
+  el.hidden = false;
   button.type = 'button';
   button.classList.add('son-bouton');
   button.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -316,6 +318,20 @@ export function mount(el) {
   }, { rootMargin: '-45% 0px -45% 0px' });
   for (const id of Object.keys(SCENES)) { const s = document.getElementById(id); if (s) io.observe(s); }
 }
+
+/* mentions à afficher dans la section des sources : la licence CC BY l'exige pour les deux premières */
+export const CREDITS = [
+  { titre: 'Tour Atlas des années 1940', auteur: 'KeyKrusher', licence: 'CC BY 4.0', url: 'https://freesound.org/people/KeyKrusher/sounds/160545/' },
+  { titre: 'Leviers d\'un tracteur Fordson Major', auteur: 'Yle Arkisto', licence: 'CC BY 4.0', url: 'https://freesound.org/people/YleArkisto/sounds/333999/' },
+  { titre: 'Tournage de l\'acier sur un tour Atlas', auteur: 'rocdonald', licence: 'CC0', url: 'https://freesound.org/people/rocdonald/sounds/530768/' },
+  { titre: 'Fraiseuse en marche', auteur: 'SoundDesigner0101', licence: 'CC0', url: 'https://freesound.org/people/SoundDesigner0101/sounds/765968/' },
+  { titre: 'Atelier de charpente métallique', auteur: 'jodybruchon', licence: 'CC0', url: 'https://freesound.org/people/jodybruchon/sounds/475217/' },
+  { titre: 'Halle d\'usine et pont roulant', auteur: 'craigsmith', licence: 'CC0', url: 'https://freesound.org/people/craigsmith/sounds/438133/' },
+  { titre: 'Levier à ressort', auteur: 'BMacZero', licence: 'CC0', url: 'https://freesound.org/people/BMacZero/sounds/94127/' },
+  { titre: 'Levier métallique', auteur: 'timgormly', licence: 'CC0', url: 'https://freesound.org/people/timgormly/sounds/151271/' },
+  { titre: 'Chute de fil d\'acier dur', auteur: 'MeanRaccoon', licence: 'CC0', url: 'https://freesound.org/people/MeanRaccoon/sounds/829694/' },
+  { titre: 'Chutes de barres en tôle d\'acier', auteur: 'Joseph Sardin, BigSoundBank', licence: 'CC0', url: 'https://bigsoundbank.com/falling-sheet-steel-bar-3-s1773.html' },
+];
 
 /* pour l'essai automatique, en développement seulement */
 export const probe = import.meta.env.DEV ? () => ({

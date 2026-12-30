@@ -28,7 +28,7 @@ export async function mountModel(stage, site, epoch) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   stage.prepend(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = color('--fond-3');
   scene.fog = new THREE.Fog(scene.background, 560, 1050);

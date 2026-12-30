@@ -36,7 +36,8 @@ export function mount(el) {
   hote.append(gl.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 12);
   const eclairage = studio(gl, scene, { intensity: 0.62 }).then((st) => { gl.toneMappingExposure = 1.05; return st; });
-  lights(scene, new THREE.Vector3(0.1, 1.05, 0));
+  const { key } = lights(scene, new THREE.Vector3(0.1, 1.05, 0));
+  key.shadow.normalBias = 0.014; key.shadow.bias = -0.0005; // la face de la poupée mobile se zébrait
   const sol = new THREE.Mesh(new THREE.PlaneGeometry(8, 6).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.45 }));
   sol.receiveShadow = true; scene.add(sol);
 
@@ -114,7 +115,7 @@ export function mount(el) {
     broche(b) { main(); if (marche !== b) { marche = b; dire({ clac: true }); } eveil = 60; },
     neuf() { main(); marche = true; barreauNeuf(); but.x = 226; but.z = 40; outil.z = Math.max(outil.z, 34); },
     principal() { if (mode === 'demo') { main(); eveil = 60; pupitre.maj(lire(), true); } else demo(); },
-    tenir(t, oui) { if (oui) { main(); touches.add(t); } else touches.delete(t); },
+    tenir(t, oui) { if (oui) { main(); tenus.add(t); } else tenus.delete(t); },
     pas(t) { const [a, s] = DIR[t]; main(); versBut(but.x + (a === 'x' ? s * 5 : 0), but.z + (a === 'z' ? s * 1 : 0)); },
     piece: (k) => demo(k), saisie: main, balayer() { copeaux.balayer(); eveil = 60; },
     volant(axe, a) {
@@ -142,7 +143,7 @@ export function mount(el) {
   });
   const lache = () => { prise = null; hote.classList.remove('tour-prise'); };
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) hote.addEventListener(t, lache);
-  const touches = new Set(), DIR = { ArrowLeft: ['x', -1], ArrowRight: ['x', 1], ArrowUp: ['z', -1], ArrowDown: ['z', 1] };
+  const touches = new Set(), tenus = new Set(), DIR = { ArrowLeft: ['x', -1], ArrowRight: ['x', 1], ArrowUp: ['z', -1], ArrowDown: ['z', 1] };
   hote.addEventListener('keydown', (e) => {
     const d = DIR[e.key]; if (!d || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault(); main();
@@ -163,11 +164,11 @@ export function mount(el) {
   function cadrer() {
     W = hote.clientWidth; H = hote.clientHeight; if (!W || !H) return;
     etroit = W < 760;
-    const ppm = etroit ? W * 1.9 : borne(Math.min(W * 0.74, H * 1.2), 640, 1400);
+    const ppm = etroit ? W * 1.9 : borne(Math.min(W * 0.74, H * 1.12), 640, 1400);
     dist = H / (2 * Math.tan((cam.fov * Math.PI) / 360) * ppm);
     cam.aspect = W / H;
-    const ax = etroit ? 0.33 : 0.56, bas = el.querySelector('.tour-pupitre').offsetTop, titre = etroit ? el.querySelector('.tour-sous') : h1, haut = titre.offsetTop + titre.offsetHeight;
-    const ay = (etroit ? haut + (bas - haut) * 0.56 : haut + (bas - haut) * 0.62) / H;
+    const ax = etroit ? 0.33 : 0.56, bas = etroit ? el.querySelector('.tour-pupitre').offsetTop : H - 188, titre = etroit ? el.querySelector('.tour-sous') : h1, haut = titre.offsetTop + titre.offsetHeight;
+    const ay = (etroit ? haut + (bas - haut) * 0.56 : haut + (bas - haut) * 0.6) / H;
     cam.setViewOffset(W, H, W / 2 - ax * W, H / 2 - ay * H, W, H);
     gl.setPixelRatio(dpr); gl.setSize(W, H, false); copeaux.taille(H * dpr);
     const px = para.cx, py = para.cy; para.cx = para.cy = 0; placerCam();
@@ -201,7 +202,7 @@ export function mount(el) {
     volume = 0; profondeur = 0; bloque = Math.max(0, bloque - dt);
     if (mode === 'demo') pasDemo(dt);
     else {
-      for (const k of touches) { const [a, s] = DIR[k]; versBut(but.x + (a === 'x' ? s * 34 * dt : 0), but.z + (a === 'z' ? s * 11 * dt : 0)); }
+      for (const k of new Set([...touches, ...tenus])) { const [a, s] = DIR[k]; versBut(but.x + (a === 'x' ? s * 34 * dt : 0), but.z + (a === 'z' ? s * 11 * dt : 0)); }
       pasMain(dt);
     }
     effort += (1 - Math.exp(-volume / dt / 30000) - effort) * Math.min(1, dt * 12);

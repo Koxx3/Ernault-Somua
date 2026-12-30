@@ -83,6 +83,14 @@ ECLATE = {  # nom : (vecteur, ordre, nom d'atelier)
     'clabot': ((.04, 0, 0), .76, 'Clabot de volée'), 'pignon_41': ((-.07, 0, 0), .76, 'Pignon de 41 dents et manchon'), 'roulement_ar': ((-.20, 0, 0), .76, 'Roulement arrière'), 'poupee_poulie': ((-.27, 0, 0), .76, 'Poulie de 134 mm'), 'ecrou_broche': ((-.35, 0, 0), .76, 'Écrou arrière de broche'),
     'roulement_hd': ((.46, 0, 0), .80, 'Roulement droit du harnais'), 'arbre_harnais': ((.28, 0, 0), .80, 'Arbre de harnais et pignon de 14'), 'roue_43': ((0, 0, 0), .80, 'Pignon de 43 dents'), 'roue_112': ((-.04, 0, 0), .80, 'Roue de 112 dents'), 'roulement_hg': ((-.16, 0, 0), .80, 'Roulement gauche du harnais'),
     'socle_g': ((0, 0, 0), 0, 'Socle gauche'), 'socle_d': ((0, 0, 0), 0, 'Socle droit')}
+def lignee(n):
+    out = []
+    for m, (pa, _) in NOEUDS.items():
+        q = m
+        while q and q != n: q = NOEUDS[q][0]
+        if q: out.append(m)
+    return tuple(out)
+SEULS = lignee('boite') + ('arbre_broche', 'pignon_41', 'roue_63', 'roue_82', 'clabot', 'poupee_poulie') + lignee('harnais') + ('fourchette_volee', 'graissage', 'courroies', 'moteur', 'ecrou_vis_haut', 'ecrou_vis_bas')
 GEO = {}                       # (noeud, mat) -> [verts, faces]
 N = 'bati'
 
@@ -92,6 +100,7 @@ def noeud(n):
 PAS_AO = .048
 FIXES = tuple(SOUS['bati'].split()) + ('vis_mere', 'barre_chariotage')
 def decoupe(bm):
+    if N in SEULS: return
     for k in range(3):
         c = [v.co[k] for v in bm.verts]; lo, hi = min(c), max(c)
         if hi - lo < .07: continue
@@ -523,7 +532,7 @@ MOD = .003                                                              # module
 def pignon(mat, x, c, z, larg=.022, phase=0., al=.0135, m=MOD, plein=False, ch=.0008):
     """Pignon droit a z dents, axe X, centre c = (y, z), face gauche en x."""
     rp = m * z / 2; rf, ra = rp - 1.2 * m, rp + m; t = 2 * math.pi / z
-    ct = [(phase + (i + a) * t, r) for i in range(z) for a, r in (((-.33, rf), (-.235, rp), (-.105, ra), (.105, ra), (.235, rp), (.33, rf)) if z < 60 else ((-.31, rf), (-.12, ra), (.12, ra), (.31, rf)))]
+    ct = [(phase + (i + a) * t, r) for i in range(z) for a, r in (((-.33, rf), (-.235, rp), (-.105, ra), (.105, ra), (.235, rp), (.33, rf)) if z < 26 else ((-.31, rf), (-.12, ra), (.12, ra), (.31, rf)))]
     ri = rf - .006; voile = not plein and ri > al + .014; ri = ri if voile else al
     bm = bmesh.new(); P_ = lambda X_, a, r: bm.verts.new((X_, c[0] + r * math.cos(a), c[1] + r * math.sin(a)))
     rows = [[P_(x, a, ri) for a, r in ct], [P_(x, a, max(rf - .0004, r - ch)) for a, r in ct], [P_(x + ch, a, r) for a, r in ct],
@@ -534,11 +543,11 @@ def pignon(mat, x, c, z, larg=.022, phase=0., al=.0135, m=MOD, plein=False, ch=.
     add(mat, bm)
     if voile:
         rm = al + .008; e = .006
-        tourne(mat, [(0, ri + .0005), (e, ri - .0015), (e, rm + .001), (-.003, rm), (-.003, al), (larg + .003, al), (larg + .003, rm), (larg - e, rm + .001), (larg - e, ri - .0015), (larg, ri + .0005)], (x, c[0], c[1]), (1, 0, 0), 32, .0012, True)
+        tourne(mat, [(0, ri + .0005), (e, ri - .0015), (e, rm + .001), (-.003, rm), (-.003, al), (larg + .003, al), (larg + .003, rm), (larg - e, rm + .001), (larg - e, ri - .0015), (larg, ri + .0005)], (x, c[0], c[1]), (1, 0, 0), 26, .0009, True)
         if ri - rm > .022:                                              # trous d'allegement
             for k in range(6):
                 a = k * math.pi / 3; r = (ri + rm) / 2
-                for q, d in ((x + e - .0002, -1), (x + larg - e + .0002, 1)): cyl('noir', (q, c[0] + r * math.cos(a), c[1] + r * math.sin(a)), (d, 0, 0), .0003, min(.008, (ri - rm) * .3), 16, 0)
+                for q, d in ((x + e - .0002, -1), (x + larg - e + .0002, 1)): tourne('noir', [(.0001, min(.008, (ri - rm) * .3)), (.0002, 0)], (q, c[0] + r * math.cos(a), c[1] + r * math.sin(a)), (d, 0, 0), 14, 0)
 def engrene(z1, p1, c1, z2, c2):
     """Phase du second pignon pour que ses creux recoivent les dents du premier."""
     th = math.atan2(c2[1] - c1[1], c2[0] - c1[0]); f = ((th - p1) * z1 / (2 * math.pi)) % 1
@@ -547,12 +556,12 @@ def arbre_cannele(x0, x1, c, r=.0125, z=14):
     pignon('acier', x0, c, z, x1 - x0, 0, .0001, 2 * r / (z + 2), True, .0015)
 def roulement(x, c, ri, re, w, n=10, rouleaux=False):
     e = (re - ri) * .28; p = (x, c[0], c[1]); d = (1, 0, 0); rm = (ri + re) / 2; rb = (re - ri) / 2 - e * .62
-    tourne('acier', [(0, re - e), (0, re), (w, re), (w, re - e)], p, d, 40, .0010, True); tourne('acier', [(0, ri), (0, ri + e), (w, ri + e), (w, ri)], p, d, 36, .0010, True)
+    tourne('acier', [(0, re - e), (0, re), (w, re), (w, re - e)], p, d, 32, .0010, True); tourne('acier', [(0, ri), (0, ri + e), (w, ri + e), (w, ri)], p, d, 28, .0010, True)
     tourne('laiton', [(w * .12, rm - .0012), (w * .12, rm + .0012), (w * .88, rm + .0012), (w * .88, rm - .0012)], p, d, 32, 0, True)
     for k in range(n):
         a = 2 * math.pi * k / n; q = (x + w / 2, c[0] + rm * math.cos(a), c[1] + rm * math.sin(a))
-        if rouleaux: cyl('acier', (x + w * .08, q[1], q[2]), d, w * .84, rb, 12, .0008)
-        else: tourne('acier', [(-rb * math.cos(math.pi * i / 6), rb * math.sin(math.pi * i / 6)) for i in range(7)], q, d, 10, 0)
+        if rouleaux: cyl('acier', (x + w * .08, q[1], q[2]), d, w * .84, rb, 10, .0008, n=1)
+        else: tourne('acier', [(-rb * math.cos(math.pi * i / 5), rb * math.sin(math.pi * i / 5)) for i in range(6)], q, d, 8, 0)
 def fourchette(x, c, r, tige, e=.007):
     """Fourchette en bronze a cheval sur la gorge d'un baladeur, et sa tige."""
     a0 = math.atan2(tige[0] - c[0], tige[1] - c[1]); arc = [a0 + math.radians(t) for t in range(-84, 85, 12)]
@@ -707,7 +716,7 @@ def filetage(mat, x0, x1, p, d, r0, r1, pas, seg):
             f = [V(i, k), V(i + 1, k), V(i + 1, k + 1), V(i, k + 1)]
             if None not in f: bm.faces.new(f)
     add(mat, bm, base(p, d))
-filetage('acier', -.10, 1.29, (0, YV, ZV), X, .0125, .0160, 0.0125, 10)
+filetage('acier', -.10, 1.29, (0, YV, ZV), X, .0125, .0160, 0.0125, 9)
 cyl('acier', (HX1, YV, ZV), X, .115, .0155, 24); cyl('acier', (1.27, YV, ZV), X, .055, .0155, 24)
 cyl('fonte', (HX1 + .035, YV, ZV), X, .03, .021, 24); vis((HX1 + .05, YV + .020, ZV), (0, 1, 0), .004, .003)
 noeud('barre_chariotage')
@@ -955,14 +964,6 @@ for n, (pa, o) in NOEUDS.items():
     if pa: objs[n].parent = objs[pa]
 tris = {}
 # Occlusion ambiante par sommet. Un organe mobile n'assombrit pas ce qu'il quitte : le bati ignore chariot et contre-poupee.
-def lignee(n):
-    out = []
-    for m, (pa, _) in NOEUDS.items():
-        q = m
-        while q and q != n: q = NOEUDS[q][0]
-        if q: out.append(m)
-    return tuple(out)
-SEULS = lignee('boite') + lignee('harnais') + ('fourchette_volee', 'graissage', 'courroies', 'moteur', 'ecrou_vis_haut', 'ecrou_vis_bas')
 FIXE = tuple(n for n in lignee('bati') if n not in SEULS) + ('vis_mere', 'barre_chariotage')
 MD = ('mandrin', 'mors_1', 'mors_2', 'mors_3'); TRAIN = tuple(n for n in lignee('chariot') if n not in SEULS); CP = lignee('contre_pointe')
 sans = lambda *k: tuple(n for n in FIXE if n not in k)
@@ -1023,15 +1024,21 @@ def alleger(chemin):
     d = open(chemin, 'rb').read(); n = struct.unpack_from('<I', d, 12)[0]; g = json.loads(d[20:20 + n]); bn = d[28 + n:]
     coul = {p['attributes']['COLOR_0'] for m in g['meshes'] for p in m['primitives'] if 'COLOR_0' in p['attributes']}
     propre = {g['accessors'][i]['bufferView']: i for i in coul}; out = bytearray()
+    normes = {g['accessors'][p['attributes']['NORMAL']]['bufferView']: p['attributes']['NORMAL'] for m in g['meshes'] for p in m['primitives']}
     for k, bv in enumerate(g['bufferViews']):
         o = bv.get('byteOffset', 0); b = bn[o:o + bv['byteLength']]
         if k in propre:
             a = g['accessors'][propre[k]]; t, m = {5126: ('f', 1), 5123: ('H', 65535), 5121: ('B', 255)}[a['componentType']]; c = array.array(t, b); w = 4 if a['type'] == 'VEC4' else 3
             b = bytes(x for i in range(0, len(c), w) for x in [max(0, min(255, round(c[i] / m * 255)))] * 3 + [255])
             a.update(componentType=5121, normalized=True, type='VEC4'); a.pop('min', None); a.pop('max', None)
+        if k in normes:
+            a = g['accessors'][normes[k]]; c = array.array('f', b); h = array.array('h', bytes(2 * (len(c) // 3 * 4)))
+            for e in range(3): h[e::4] = array.array('h', [round(max(-1, min(1, x)) * 32767) for x in c[e::3]])
+            b = h.tobytes(); bv['byteStride'] = 8; a.update(componentType=5122, normalized=True); a.pop('min', None); a.pop('max', None)
         while len(out) % 4: out.append(0)
         bv['byteOffset'] = len(out); bv['byteLength'] = len(b); out += b
     while len(out) % 4: out.append(0)
+    if normes: g.setdefault('extensionsUsed', []).append('KHR_mesh_quantization'); g.setdefault('extensionsRequired', []).append('KHR_mesh_quantization')
     g['buffers'][0]['byteLength'] = len(out); j = json.dumps(g, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
     open(chemin, 'wb').write(struct.pack('<4sIIII', b'glTF', 2, 28 + len(j) + len(out), len(j), 0x4E4F534A) + j + struct.pack('<II', len(out), 0x004E4942) + out)
 alleger(SORTIE)

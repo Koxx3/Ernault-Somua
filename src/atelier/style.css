@@ -52,8 +52,9 @@
   min-height: 44px; padding: 6px 16px; border: 2px solid var(--trait); border-radius: 8px; background: none; color: var(--creme); font-size: 1rem; font-weight: 600; line-height: 1.2; cursor: pointer;
 }
 .atl-commandes button:hover, .atl-legende > button:hover { border-color: var(--creme); }
-.atl-commandes .atl-regards button { padding-inline: 12px; border-color: transparent; background: var(--fond-2); font-weight: 500; }
+.atl-commandes .atl-regards button { padding-inline: 9px; border-color: transparent; background: var(--fond-2); font-weight: 500; }
 .atl-commandes .atl-regards button:hover { border-color: var(--trait); }
+.atl-commandes .atl-regards [aria-pressed="true"] { border-color: var(--jaune); }
 .atl-commandes .atl-fort { background: var(--jaune); border-color: var(--jaune); color: var(--encre); font-weight: 700; min-width: 152px; }
 .atl-commandes .atl-fort:hover { background: var(--creme); border-color: var(--creme); }
 .atl-commandes [aria-disabled="true"] { opacity: .45; cursor: default; }
@@ -82,7 +83,7 @@
 .atl-fiche caption { text-align: left; font: 850 1.125rem/1.1 var(--affiche); font-stretch: 130%; padding-bottom: 8px; }
 .atl-fiche tr { border-top: 1px solid var(--trait); }
 .atl-fiche th { text-align: left; font-weight: 400; color: var(--creme-2); padding: 4px 12px 4px 0; vertical-align: top; }
-.atl-fiche td { text-align: right; font-weight: 600; padding: 4px 0; vertical-align: top; font-variant-numeric: tabular-nums; }
+.atl-fiche td { text-align: right; white-space: nowrap; font-weight: 600; padding: 4px 0; vertical-align: top; font-variant-numeric: tabular-nums; }
 .atl-fiche p { margin-top: 8px; color: var(--creme-2); line-height: 1.35; }
 
 @media (max-width: 900px) {

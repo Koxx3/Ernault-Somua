@@ -7,11 +7,11 @@ export const TRACED = {
 };
 
 export const EPOCHS = [
-  { y: 1947, date: '11 juin 1947', text: "Les toits font le tour d'une cour, sur environ 4 800 m². La rue est bordée de jardins et de vergers. À cette date, Somua n'a pas encore absorbé Noël Ernault." },
-  { y: 1972, date: '11 juillet 1972', text: "Le bâtiment a presque doublé : environ 9 200 m². De longues nefs parallèles filent vers le nord-est, et un second hall est apparu au sud-ouest." },
+  { y: 1947, date: '11 juin 1947', text: "Les toits font le tour d'une cour, sur environ 4 800 m². La rue est bordée de jardins et de vergers. À cette date, Somua n'a pas encore absorbé Noël Ernault." },
+  { y: 1972, date: '11 juillet 1972', text: "Le bâtiment a presque doublé : environ 9 200 m². De longues nefs parallèles filent vers le nord-est, et un second hall est apparu au sud-ouest." },
   { y: 1984, date: '13 juin 1984', text: "Les nefs couvrent maintenant aussi l'extrémité sud-ouest. Le second hall a été élargi." },
   { y: 2005, date: '17 juillet 2005', text: "Une toiture à lanterneaux couvre désormais l'extrémité sud-ouest. Des remorques stationnent le long du mur, côté rue." },
-  { y: 2026, date: '22 mai 2026', text: "Le bâtiment est toujours debout, avec la même emprise d'environ 9 300 m². Les arbres ont gagné le talus de la voie ferrée." },
+  { y: 2026, date: '22 mai 2026', text: "Le bâtiment est toujours debout, avec la même emprise d'environ 9 300 m². Les arbres ont gagné le talus de la voie ferrée." },
 ];
 
 const S = {

@@ -60,7 +60,18 @@
 
 .tour-sous span { display: inline-block; }
 
-@media (min-width: 1180px) { .tour-pupitre { min-height: 168px; align-content: space-between; } }
+@media (min-width: 1180px) {
+  .tour-pupitre { min-height: 168px; align-content: space-between; }
+  /* Pendant la démonstration, le pupitre tient sur une ligne et laisse voir le bac. */
+  .tour-pupitre.tour-en-demo { min-height: 0; display: grid; grid-template-columns: auto 1fr auto; padding: 10px 24px 12px; gap: 6px 28px; }
+  .tour-en-demo .tour-ligne { display: contents; }
+  .tour-en-demo .tour-etat { grid-area: 1 / 1; }
+  .tour-en-demo .tour-principal { grid-area: 2 / 1; min-height: 54px; }
+  .tour-en-demo .tour-ligne dl { grid-area: 1 / 3 / 2 / 4; justify-self: end; }
+  .tour-en-demo .tour-ligne dl div:not(.tour-fort) { display: none; }
+  .tour-en-demo .tour-actions { grid-area: 2 / 3; justify-self: end; }
+  .tour-en-demo .tour-pieces { grid-area: 1 / 2 / 3 / 3; justify-self: center; }
+}
 @media (max-width: 1179px) { .tour { height: auto; min-height: max(100svh, 820px); } }
 @media (max-width: 759px) {
   .tour { min-height: max(100svh, 920px); }

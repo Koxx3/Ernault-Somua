@@ -125,13 +125,13 @@ export function relever(racine, noeuds, def, creme) {
   const pignons = [], arbres = new Map()
   racine.traverse((o) => {
     const nom = nomDe(o).toLowerCase()
-    if (!(o.userData.tourne || /pignon|engrenage|roue_dentee/.test(nom)) || pignons.some((q) => estDans(o, q.o))) return
+    if (!(o.userData.tourne || /^(pignon|roue_|baladeur|poulie|poupee_poulie|harnais$)/.test(nom)) || pignons.some((q) => estDans(o, q.o))) return
     const b = new Box3()
     const inverse = o.matrixWorld.clone().invert()
     o.traverse((x) => { if (x.isMesh) { x.geometry.computeBoundingBox(); b.union(x.geometry.boundingBox.clone().applyMatrix4(inverse.clone().multiply(x.matrixWorld))) } })
     if (b.isEmpty()) return
     const t = b.getSize(new Vector3()), c = b.getCenter(new Vector3())
-    const axe = ['x', 'y', 'z'].includes(o.userData.tourne) ? o.userData.tourne : ['x', 'y', 'z'].includes(o.userData.axe) ? o.userData.axe : t.x <= t.y && t.x <= t.z ? 'x' : t.y <= t.z ? 'y' : 'z'
+    const axe = ['x', 'y', 'z'].includes(o.userData.tourne) ? o.userData.tourne : ['x', 'y', 'z'].includes(o.userData.axe) ? o.userData.axe : rond(t)
     c[axe] = 0
     const w = o.localToWorld(b.getCenter(new Vector3())); w[axe] = 0
     const cle = w.toArray().map((q) => q.toFixed(2)).join()
@@ -141,6 +141,8 @@ export function relever(racine, noeuds, def, creme) {
   })
   return { pieces, parObjet, cubes, etapes, pignons }
 }
+// L'axe d'une pièce ronde : les deux autres dimensions sont les plus proches l'une de l'autre.
+const rond = (t) => [['x', t.y, t.z], ['y', t.x, t.z], ['z', t.x, t.y]].sort((a, b) => Math.abs(a[1] - a[2]) / Math.max(a[1], a[2]) - Math.abs(b[1] - b[2]) / Math.max(b[1], b[2]))[0][0]
 const estDans = (o, parent) => { for (; o; o = o.parent) if (o === parent) return true; return false }
 
 // Avancement d'une pièce quand le démontage en est à « e » (3,5 : au milieu de la quatrième étape).

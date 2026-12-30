@@ -27,8 +27,8 @@ function matiere(groupe) {
         float coupe = clamp(vCoupe, 0., 1.);
         float ph = (vPhase + vTour * 4.) * 6.2832;
         float strie = (1. - smoothstep(1.2, 3., fwidth(ph))) * coupe;
-        float peau = n3(vObj * vec3(120., 340., 340.)) * .6 + n3(vObj * 900.) * .4;
-        diffuseColor.rgb = mix(mix(vec3(.075, .07, .068), vec3(.20, .165, .14), smoothstep(.3, .75, peau)), diffuseColor.rgb * (1.08 - .12 * strie * (.5 + .5 * sin(ph))), coupe);`)
+        float peau = n3(vObj * vec3(70., 160., 160.)) * .6 + n3(vObj * 900.) * .4;
+        diffuseColor.rgb = mix(mix(vec3(.10, .102, .108), vec3(.165, .16, .158), smoothstep(.2, .8, peau)), diffuseColor.rgb * (1.08 - .12 * strie * (.5 + .5 * sin(ph))), coupe);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(.5 + .3 * peau, .2, coupe);`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(.6, 1., coupe);')

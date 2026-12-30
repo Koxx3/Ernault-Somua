@@ -126,7 +126,7 @@ export function lights(scene, target = new THREE.Vector3(0, 1, 0), { shadow = 20
   key.shadow.mapSize.set(shadow, shadow);
   key.shadow.camera.near = 1;
   key.shadow.camera.far = 9;
-  key.shadow.radius = 5;
+  key.shadow.radius = 2;
   key.shadow.bias = -0.0002;
   key.shadow.normalBias = 0.006;
   const rim = new THREE.SpotLight(0xffa25a, 70, 0, 0.6, 1, 2);

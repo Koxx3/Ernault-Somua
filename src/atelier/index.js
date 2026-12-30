@@ -37,7 +37,7 @@ export function mount(el) {
       <button type="button" data-tour="0.6">Tourner à droite</button>
       <button type="button" data-zoom="1.3">Plus près</button>
       <button type="button" data-zoom="0.77">Plus loin</button>
-      <button type="button" class="atl-personne" aria-pressed="false">Comparer à une personne</button>
+      <button type="button" class="atl-personne" aria-pressed="false">Avec une personne</button>
       <button type="button" class="atl-debut">Revenir au début</button>
     </div>
   </div>
@@ -69,7 +69,7 @@ export function mount(el) {
       return li
     }))
     $('.atl-fiche').innerHTML = `<table><caption>Fiche technique</caption><tbody>${m.fiche.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>
-<p>${m.note} Sources : annonces de ${m.sources.map(([n, u]) => `<a href="${u}" rel="noopener" target="_blank">${n}</a>`).join(', ').replace(/, ([^,]*)$/, ' et $1')}. Valeurs indicatives, sans notice du constructeur.</p>`
+<p>${m.note} Chiffres relevés dans des annonces de revendeurs : ${m.sources.map(([n, u]) => `<a href="${u}" rel="noopener" target="_blank">${n}</a>`).join(', ').replace(/, ([^,]*)$/, ' et $1')}.</p>`
     ecrireLegende()
   }
 
@@ -80,7 +80,7 @@ export function mount(el) {
     if (e) {
       const fini = rendu >= etapes.length
       legende.innerHTML = fini
-        ? '<h3>Machine démontée</h3><p>Toutes les pièces sont séparées. Les pointillés les relient à leur place.</p><p>Touchez une pièce pour lire son nom.</p><p class="atl-aide">Intérieur reconstitué d’après le principe, pas d’après un plan.</p>'
+        ? `<h3>Machine démontée</h3><p>${etapes.reduce((t, x) => t + x.pieces.length, 0)} pièces séparées. Les pointillés les relient à leur place.</p><p>Touchez une pièce pour lire son nom.</p><p class="atl-aide">Intérieur reconstitué d’après le principe, pas d’après un plan.</p>`
         : `<p class="atl-rang">Étape ${k} sur ${etapes.length}</p><h3>${e.titre}</h3><p>${e.texte}</p><p class="atl-aide">Pièces : ${e.noms.join(', ')}.</p>`
       return
     }
@@ -137,7 +137,7 @@ export function mount(el) {
   bouton.tout.addEventListener('click', () => (enMarche && visee === etapes.length ? scene?.arreter() : mener(etapes.length, 0.45)))
   bouton.rien.addEventListener('click', () => mener(0, 0.9))
   personne.addEventListener('click', () => comparer(personne.getAttribute('aria-pressed') !== 'true'))
-  function comparer(oui) { personne.setAttribute('aria-pressed', oui); personne.textContent = oui ? 'Retirer la personne (1,75 m)' : 'Comparer à une personne'; scene?.silhouette(oui) }
+  function comparer(oui) { personne.setAttribute('aria-pressed', oui); personne.textContent = oui ? 'Personne de 1,75 m' : 'Avec une personne'; scene?.silhouette(oui) }
   $('.atl-debut').addEventListener('click', () => { comparer(false); choisir(null) })
   for (const b of el.querySelectorAll('[data-tour]')) b.addEventListener('click', () => scene?.tourner(+b.dataset.tour))
   for (const b of el.querySelectorAll('[data-zoom]')) b.addEventListener('click', () => scene?.zoomer(+b.dataset.zoom))

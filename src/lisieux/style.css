@@ -110,7 +110,13 @@
   .lis-tete { justify-content: start; }
   .lis-recit article { padding: 20px var(--marge) 26px; }
   .lis-scene, .lis-maquette { height: 56vh; }
-  .lis-legende { position: static; width: auto; padding: 18px var(--marge) 0; }
+  /* sur téléphone : l'image, puis tout de suite les dates */
+  .lis-bloc { display: flex; flex-direction: column; background: var(--fond-3); padding-bottom: 22px; }
+  .lis-machine, .lis-pupitre { display: contents; }
+  .lis-dates { order: 1; padding: 14px var(--marge) 0; margin: 0; }
+  .lis-legende { order: 2; position: static; width: auto; padding: 18px var(--marge) 0; }
+  .lis-v1 { order: 3; margin: 18px var(--marge) 0; }
+  .lis-prudence, .lis-credit { order: 4; margin: 10px var(--marge) 0; }
   .lis-legende p { min-height: 6em; }
 }
 @media (max-width: 600px) {

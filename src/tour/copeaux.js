@@ -35,8 +35,9 @@ function matiere(mesh, cle) {
   m.onBeforeCompile = (s, r) => {
     base(s, r);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = gl_FrontFacing ? .2 : .62;')
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb *= .5;');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = gl_FrontFacing ? .27 : .6;')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb *= .55;')
+      .replace('#include <opaque_fragment>', 'outgoingLight *= 1.75;\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'tour-copeau-' + cle;
   return m;
@@ -51,9 +52,9 @@ function teinte(vc, out) {
 }
 
 const LOTS = [
-  { max: 620, ep: 0.0013, geo: { tours: 0.8, rayon: 2.3, pas: 1.6, large: 2, evase: 0.35, graine: 1, parTour: 10 } },
-  { max: 420, ep: 0.0030, geo: { tours: 2.7, rayon: 2.9, pas: 2.6, large: 2.1, evase: 0.4, graine: 2, parTour: 10 } },
-  { max: 220, ep: 0.0036, geo: { tours: 8, rayon: 3.6, pas: 3.2, large: 2.5, evase: 0.18, graine: 3, parTour: 11 } },
+  { max: 620, ep: 0.0024, geo: { tours: 0.85, rayon: 4.2, pas: 3, large: 3.6, evase: 0.35, graine: 1, parTour: 10 } },
+  { max: 420, ep: 0.0052, geo: { tours: 2.7, rayon: 5.2, pas: 4.6, large: 3.7, evase: 0.4, graine: 2, parTour: 10 } },
+  { max: 220, ep: 0.0066, geo: { tours: 8, rayon: 6.6, pas: 5.4, large: 4.3, evase: 0.18, graine: 3, parTour: 11 } },
 ];
 const NOEUDS = 14, PAR_TOUR = 12, SEGS = 500;
 
@@ -90,7 +91,7 @@ export function creerCopeaux(scene) {
     if (s.cell >= 0) {
       const v = s.couche.pente(s.cell);
       if (v && k.age < 3) { k.v.set(v[0] * al(0.1, 0.22), al(0.05, 0.16), v[1] * al(0.1, 0.22)); return false; }
-      k.dh = l.ep * al(0.5, 0.8); s.couche.tas[s.cell] += k.dh; k.couche = s.couche; k.cell = s.cell;
+      k.dh = l.ep * k.s * al(0.5, 0.8); s.couche.tas[s.cell] += k.dh; k.couche = s.couche; k.cell = s.cell;
       k.p.x -= s.couche.dx; k.p.z -= s.couche.dz;
     }
     k.vif = false; k.pose = true; k.q.copy(k.f);
@@ -143,23 +144,23 @@ export function creerCopeaux(scene) {
   rg.setAttribute('position', rP); rg.setAttribute('normal', rN); rg.setIndex(ri); rg.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 9);
   const ruban = new THREE.Mesh(rg); matiere(ruban, 'r'); ruban.visible = false; ruban.frustumCulled = false; scene.add(ruban);
   const ch = Array.from({ length: NOEUDS }, () => ({ p: new THREE.Vector3(), o: new THREE.Vector3() }));
-  const fil = { long: 0, max: 100, u: 0, r: 3.5, w: 2.4, pas: 3.4, vc: 40, vide: 0, dir: new THREE.Vector3(-0.35, 0.8, 0.5).normalize(), phase: 0 };
+  const fil = { long: 0, max: 100, u: 0, r: 6, w: 4, pas: 5.4, vc: 40, vide: 0, dir: new THREE.Vector3(-0.35, 0.8, 0.5).normalize(), phase: 0 };
   const T = new THREE.Vector3(), Nn = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3();
 
   function naitre(p) {
-    fil.long = 4; fil.u = al(0, 50); fil.phase = al(0, 9); fil.max = al(70, 190);
-    fil.dir.set(al(-0.75, -0.1), al(0.55, 1), al(0.25, 0.8)).normalize();
+    fil.long = 4; fil.u = al(0, 50); fil.phase = al(0, 9); fil.max = al(130, 300);
+    fil.dir.set(al(-0.9, -0.25), al(0.6, 1), al(0.1, 0.6)).normalize();
     ch.forEach((n, i) => { n.p.copy(p).addScaledVector(fil.dir, i * 0.0003); n.o.copy(n.p); });
     ruban.visible = true;
   }
   function casser(d) {
     if (!ruban.visible) return;
     ruban.visible = false;
-    const n = Math.max(1, Math.round(fil.long / 28));
+    const n = Math.max(1, Math.round(fil.long / 44));
     for (let i = 0; i < n; i++) {
       const k = ch[Math.min(NOEUDS - 1, Math.round(((i + 0.5) / n) * (NOEUDS - 1)))];
       D.copy(k.p).sub(k.o).divideScalar(Math.max(d, 0.004)).clampLength(0, 0.9);
-      lacher(fil.long < 14 ? 1 : 2, k.p, D.x + al(-0.15, 0.1), D.y + al(0, 0.3), D.z + al(0, 0.3), (fil.r / 3.6) * al(0.9, 1.15), fil.vc);
+      lacher(fil.long < 22 ? 1 : 2, k.p, D.x + al(-0.25, 0.1), D.y + al(0, 0.3), D.z + al(-0.2, 0.25), (fil.r / 6.6) * al(0.9, 1.15), fil.vc);
     }
     fil.long = 0;
   }
@@ -241,16 +242,16 @@ export function creerCopeaux(scene) {
       if (!ruban.visible) naitre(p);
       fil.vide = 0;
       const k = Math.min(1, d * 7);
-      fil.r += (2.5 + Math.min(prof, 9) * 0.42 - fil.r) * k; fil.w += (1.2 + Math.min(prof, 9) * 0.36 - fil.w) * k; fil.pas = fil.w * 1.12 + 0.7; fil.vc += (vc - fil.vc) * k;
+      fil.r += (4.4 + Math.min(prof, 9) * 0.6 - fil.r) * k; fil.w += (2 + Math.min(prof, 9) * 0.55 - fil.w) * k; fil.pas = fil.w * 1.12 + 1.1; fil.vc += (vc - fil.vc) * k;
       const tours = Math.min(24, (Math.max(vc, 12) * 1000) / 60 / 2.3 / (TAU * fil.r)) * d;
       fil.u += tours; fil.long += tours * fil.pas;
       if (fil.long > fil.max || fil.long / fil.pas > SEGS / PAR_TOUR) casser(d);
-      reserve += vol / 620;
+      reserve += vol / 560;
       let n = Math.min(14, Math.floor(reserve)); reserve = Math.min(reserve - n, 30);
       while (n-- > 0) {
         const h = Math.random(), type = h < 0.52 ? 0 : h < 0.9 ? 1 : 2, f = 0.75 + Math.min(prof, 9) * 0.07;
         D.copy(p); D.x += al(-0.004, 0.002); D.y += al(0.002, 0.008); D.z += al(-0.002, 0.006);
-        lacher(type, D, al(-0.42, 0.22), al(0.15, 0.95), al(-0.12, 0.6), f * al(0.75, 1.3), vc);
+        lacher(type, D, al(-0.62, 0.2), al(0.2, 1.05), al(-0.34, 0.42), f * al(0.75, 1.3), vc);
       }
     } else if (ruban.visible && (fil.vide += d) > 0.07) casser(d);
     if (ruban.visible) chaine(d, C.copy(p).setY(p.y + 0.001).clone(), temps);

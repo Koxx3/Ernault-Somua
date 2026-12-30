@@ -52,3 +52,23 @@ export function rim(z, r, t, w) {
   }
   return d;
 }
+
+/* Cinématique de toute la chaîne. phi : direction, d'un axe vers le suivant (im, mo, de, ef). Mouvement ralenti SLOW fois. */
+export const SLOW = 60;
+export function chain(phi) {
+  const t = { I: 0, M: 0, O: 0, D: 0, E: 0, F: 0 };
+  function step(dt, s, range, col) {
+    const [a, b] = stage(col), last = LAST[range];
+    const dI = (((MOTOR / 60) * 2 * Math.PI) / SLOW) * dt * s, dM = (-dI * a[0]) / a[1], dO = (-dM * b[0]) / b[1], dD = dO * BELT;
+    t.I += dI;
+    t.M = mesh(t.I, a[0], a[1], phi.im, t.M + dM);
+    t.O = mesh(t.M, b[0], b[1], phi.mo, t.O + dO);
+    t.D += dD;
+    const dE = (-dD * BACK[0]) / BACK[1];
+    t.E = mesh(t.D, BACK[0], BACK[1], phi.de, t.E + dE);
+    if (last) t.F = mesh(t.E, last[0], last[1], phi.ef, t.F - (dE * last[0]) / last[1]);
+    else { const p = (2 * Math.PI) / BACK[0], w = t.F + dD; t.F = t.D + Math.round((w - t.D) / p) * p; }
+    return dD;
+  }
+  return { t, step };
+}

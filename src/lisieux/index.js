@@ -13,7 +13,7 @@ export function mount(el) {
     <p>Elle n'est née ni de Somua, ni d'Henri Ernault. Une troisième société, Noël Ernault, est fondée à Paris fin 1938. Elle achète une usine à Lisieux pour y fabriquer ses tours. Les premiers sortent en mars 1940.</p>
   </header>
 
-  <div class="lis-machine">
+  <div class="lis-bloc"><div class="lis-machine">
     <div class="lis-scene" role="group"></div>
     <div class="lis-maquette" hidden><p class="lis-attente">La maquette se charge.</p></div>
     <div class="lis-legende">
@@ -32,7 +32,7 @@ export function mount(el) {
       ${years.map((y, i) => `<button type="button" data-i="${i}">${i === years.length - 1 ? "Aujourd'hui" : y}</button>`).join('')}</div>
     <div class="lis-v1"></div>
     <p class="lis-prudence">Ce bâtiment est très probablement l'usine Ernault-Somua de Lisieux. Aucun document consulté ne l'écrit noir sur blanc.</p>
-    <p class="lis-credit">Photos aériennes, LiDAR HD et BD TOPO : © IGN, Licence Ouverte Etalab 2.0. Contours de 1947 et de 1972 relevés sur la photo.</p></div>
+    <p class="lis-credit">Photos aériennes, LiDAR HD et BD TOPO : © IGN, Licence Ouverte Etalab 2.0. Contours de 1947 et de 1972 relevés sur la photo.</p></div></div>
 
   <div class="lis-recit">
     ${STORY.map((c) => `<article style="--c:${c.color}"><h3>${c.name}</h3><p class="quand">${c.when}</p>
@@ -80,7 +80,7 @@ export function mount(el) {
     time = mountTime($('.lis-scene'), await load()); time.set(now);
     el.querySelectorAll('.lis-reperes input').forEach((b) => { time.toggle(b.value, b.checked); b.addEventListener('change', () => time.toggle(b.value, b.checked)); });
   }, { rootMargin: '700px' });
-  io.observe($('.lis-machine'));
+  io.observe($('.lis-bloc'));
 
   /* la maquette 3D ne se charge que si on la demande */
   let asked = false;

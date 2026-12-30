@@ -230,7 +230,7 @@ def tube(node, mat, pts, r, n=8, smooth=True, k=6, rib=0):
 def chc(node, o, axis, r=0.006, h=None, mat='noir'):
     """Socket head cap screw."""
     h = h or r * 1.0
-    lathe(node, mat, o, axis, [(r, 0), (r, h * .8), (r * .82, h), (r * .52, h), (r * .48, h * .25), (0, h * .25)], 12)
+    lathe(node, mat, o, axis, [(r, 0), (r, h * .8), (r * .82, h), (r * .52, h), (r * .48, h * .25), (0, h * .25)], 10)
 
 def hexb(node, o, axis, r=0.012, h=None, mat='fonte', washer=True):
     h = h or r * 1.1; a = Vector(axis).normalized()
@@ -321,7 +321,7 @@ def seam(node, x0, x1, y0, y1, z0, z1): box(node, 'noir', x0, x1, y0, y1, z0, z1
 def text(node, mat, s, o, size, normal='z', depth=0.0012, res=2, align='CENTER', wide=1.0, up=None):
     """normal: 'x', '-x', 'z', or a vector (then up is the reading direction 'up')."""
     cu = bpy.data.curves.new('txt', 'FONT'); cu.body = s; cu.size = size; cu.extrude = depth; cu.resolution_u = res
-    cu.align_x = align; cu.align_y = 'CENTER'; cu.offset = size * .012
+    cu.align_x = align; cu.align_y = 'CENTER';
     ob = bpy.data.objects.new('txt', cu); bpy.context.scene.collection.objects.link(ob)
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
@@ -810,7 +810,7 @@ for i, ((x, y), z) in enumerate((((MX - .045, MY + .052), -.4705), ((MX - .055, 
     arc = [(cos(t) , sin(t)) for t in [math.radians(a) for a in range(100, 261, 16)]]
     prism(N, 'laiton', [(x + .030 + .034 * c, y - .012 + .034 * d) for c, d in arc] + [(x + .030 + .025 * c, y - .012 + .025 * d) for c, d in arc[::-1]], 'z', z - .003, z + .003, .0008, 1)
 N = 'vis_verticale'
-screw(N, 'acier', (0, .80, -.262), (0, 1, 0), .0125, .72, .012); lathe('ecrou_vertical', 'laiton', (0, 1.28, -.262), (0, 1, 0), [(.013, 0), (.021, 0), (.021, .055), (.013, .055), (.013, 0)], 32)
+screw(N, 'acier', (0, .80, -.262), (0, 1, 0), .0125, .72, .016, 10); lathe('ecrou_vertical', 'laiton', (0, 1.28, -.262), (0, 1, 0), [(.013, 0), (.021, 0), (.021, .055), (.013, .055), (.013, 0)], 32)
 bearing('roulement_vertical', (0, 1.533, -.262), (0, 1, 0), .0105, .0215, .012, 9)
 
 # ================================================================ ambient occlusion per vertex

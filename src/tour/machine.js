@@ -155,11 +155,11 @@ export function degager(bati, journal) {
       const t = tete(id[i]); if (!boites.has(t)) boites.set(t, new THREE.Box3());
       boites.get(t).expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld));
     }
-    const ote = new Set();
+    const ote = new Set(), nomme = /dosseret|protecteur/.test(o.name) || /dosseret|protecteur/.test(o.parent?.name);
     for (const [t, b] of boites) {
       const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
       const dosseret = cx > -0.12 && cz < -0.17 && b.max.y > 0.98, protecteur = cx > -0.24 && (b.min.y > 1.13 || (b.min.y > 1.1 && b.max.z < -0.13));
-      if (dosseret || protecteur) ote.add(t);
+      if (nomme || dosseret || protecteur) ote.add(t);
       journal?.push([o.name, ote.has(t), ...b.min.toArray(), ...b.max.toArray()].map((q) => (q.toFixed ? +q.toFixed(3) : q)).join(' '));
     }
     if (ote.size) o.geometry.setIndex(Array.from(ix).filter((_, i) => !ote.has(tete(id[ix[i - (i % 3)]]))));
