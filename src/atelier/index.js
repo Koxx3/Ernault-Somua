@@ -80,7 +80,7 @@ export function mount(el) {
     if (e) {
       const fini = rendu >= etapes.length
       legende.innerHTML = fini
-        ? `<h3>Machine démontée</h3><p>${etapes.reduce((t, x) => t + x.pieces.length, 0)} pièces séparées. Les pointillés les relient à leur place.</p><p>Touchez une pièce pour lire son nom.</p><p class="atl-aide">Intérieur reconstitué d’après le principe, pas d’après un plan.</p>`
+        ? `<h3>Machine démontée</h3><p>${etapes.reduce((t, x) => t + x.pieces.length, 0)} pièces séparées. Les pointillés les relient à leur place.</p><p>Touchez une pièce pour lire son nom.</p><p class="atl-aide">${m.interieur}</p>`
         : `<p class="atl-rang">Étape ${k} sur ${etapes.length}</p><h3>${e.titre}</h3><p>${e.texte}</p>${e.principe ? '<p>L’intérieur est reconstitué d’après le principe, sans plan d’origine.</p>' : ''}<p class="atl-aide">Pièces : ${e.noms.slice(0, 9).join(', ')}${e.noms.length > 9 ? `, et ${e.noms.length - 9} autres` : ''}.</p>`
       return
     }

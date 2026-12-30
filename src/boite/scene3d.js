@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { studio, finish, lights, floor } from '../studio.js';
-import { chain } from './train.js';
+import { chain, stage, BELT } from './train.js';
+import { oil } from './huile.js';
 
 const X = (x) => (x - 430) / 1000;
 /* Mêmes positions que le schéma. */
@@ -23,7 +24,7 @@ export async function scene3d(host) {
   gl.setPixelRatio(Math.min(2, devicePixelRatio));
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
-  const target = new THREE.Vector3(-0.02, 0.33, 0);
+  const target = new THREE.Vector3(-0.02, 0.348, 0);
   const [gltf] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(import.meta.env.BASE_URL + 'modeles/boite.glb'), studio(gl, scene, { intensity: 0.75 })]);
   gl.toneMappingExposure = 1.05;
   const root = gltf.scene;
@@ -37,12 +38,15 @@ export async function scene3d(host) {
 
   /* Film d'huile sur l'acier, et rehaut de couleur propre à chaque arbre. */
   const css = getComputedStyle(document.documentElement);
-  const glow = {};
+  const glow = {}, oiled = [], dry = new THREE.Color(0xc3c6c6), wetColor = new THREE.Color(0xcfae7a);
   const own = (mesh, group) => {
     const src = mesh.material, m = src.clone();
     m.onBeforeCompile = src.onBeforeCompile;
     m.customProgramCacheKey = src.customProgramCacheKey;
     if (m.name === 'acier') Object.assign(m, { roughness: 0.24, clearcoat: 0.85, clearcoatRoughness: 0.08 });
+    if (m.name === 'huile') Object.assign(m, { color: new THREE.Color(0xd08a22), roughness: 0.12, clearcoat: 0.6, emissive: new THREE.Color(0x7a3a06), emissiveIntensity: 0.3 });
+    if (m.name === 'verre') Object.assign(m, { color: new THREE.Color(0xffffff), transparent: true, opacity: 0.16, roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.01, depthWrite: false });
+    if (m.name === 'acier' && group) oiled.push(m);
     if (m.name === 'laiton') Object.assign(m, { clearcoat: 0.5, clearcoatRoughness: 0.15 });
     if (group && m.name !== 'noir') { m.emissive = new THREE.Color(css.getPropertyValue(PARTS[group][1]).trim()); m.emissiveIntensity = 0; (glow[group] ||= []).push(m); }
     mesh.material = m;
@@ -56,8 +60,11 @@ export async function scene3d(host) {
 
   const kin = chain({ im: phi('I', 'M'), mo: phi('M', 'O'), de: phi('D', 'E'), ef: phi('E', 'D') });
   const pos = {}, goal = {}, light = {}, aim = {};
-  let range = 'V', col = 0, first = true, wide = 1;
+  let oilOn = true, range = 'V', col = 0, first = true, wide = 1;
   const view = { a: 0.5, e: 0.2, d: 1, ta: 0.5, te: 0.2, td: 1 };
+
+  const lube = oil(scene, node, kin);
+  const pulley = () => { const [a, b] = stage(col); return ((a[0] / a[1]) * (b[0] / b[1]) * BELT) / 1.094; };
 
   function select(r, c) {
     range = r; col = c;
@@ -86,6 +93,8 @@ export async function scene3d(host) {
       const d = view[t] - view[v];
       if (Math.abs(d) < 0.001 || quick) view[v] = view[t]; else { view[v] += d * Math.min(1, dt * 5); moving = true; }
     }
+    if (lube.step(dt, s, pulley(), quick)) moving = true;
+    for (const m of oiled) { m.color.lerpColors(dry, wetColor, oilOn ? 0.45 : 0); m.clearcoat = oilOn ? 1 : 0.35; m.clearcoatRoughness = oilOn ? 0.04 : 0.2; m.roughness = oilOn ? 0.2 : 0.34; }
     const r = 1.62 * view.d * wide;
     cam.position.set(target.x + r * Math.sin(view.a) * Math.cos(view.e), target.y + r * Math.sin(view.e), target.z + r * Math.cos(view.a) * Math.cos(view.e));
     cam.lookAt(target);
@@ -102,7 +111,10 @@ export async function scene3d(host) {
     cam.updateProjectionMatrix();
   }
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  /* Essais : avance le calcul de n images sans dessiner. */
+  const sim = (n, stop) => { for (let i = 0; i < n; i++) { kin.step(1 / 60, 1, range, col); for (const k in goal) { pos[k] = goal[k]; node[k].position.x = X(pos[k]); } lube.step(1 / 60, 1, pulley(), false); } for (let i = 0; i < stop; i++) lube.step(1 / 60, 0, pulley(), false); };
   const move = {
+    jump() { Object.assign(view, { a: view.ta, e: view.te, d: view.td }); },
     turn(d) { view.ta = clamp(view.ta + d, -1.1, 1.25); },
     tilt(d) { view.te = clamp(view.te + d, 0.02, 0.9); },
     zoom(k) { view.td = clamp(view.td * k, 0.38, 1.15); },
@@ -113,5 +125,5 @@ export async function scene3d(host) {
   canvas.setAttribute('aria-label', 'Poupée et boîte à six rapports en coupe : arbres, pignons, baladeurs, fourchettes, courroies.');
   host.append(canvas);
   resize();
-  return { canvas, select, frame, resize, move, kin, info: () => gl.info.render };
+  return { canvas, select, frame, resize, move, kin, sim, oil(v) { oilOn = v; lube.show(v); }, info: () => gl.info.render };
 }

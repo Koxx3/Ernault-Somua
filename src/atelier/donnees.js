@@ -11,6 +11,7 @@ export const MACHINES = {
     phrase: 'La pièce tourne, l’outil avance. Le tour fait les arbres, les bagues, les filetages.',
     vue: { az: 24, el: 15 },
     cotePersonne: 1,
+    interieur: 'Les pignons du harnais et de la boîte suivent la notice du constructeur. Le reste de l’intérieur est reconstitué d’après le principe.',
     // Une pièce rejoint la première étape dont le motif reconnaît son nom de nœud.
     etapes: [
       { titre: 'Les protections', texte: 'On ouvre d’abord ce qui cache la mécanique : protège-mandrin, capot, porte, grilles et dosseret.', motif: /protecteur|capot|poupee_porte|grille|dosseret|armoire|plaque|pare_copeaux/ },
@@ -32,7 +33,7 @@ export const MACHINES = {
       ['Alésage de broche', '42 mm'],
       ['Moteur', '10 ch'],
     ],
-    note: '* Selon l’exemplaire.',
+    note: '* Selon l’exemplaire. Vitesses : notice du constructeur.',
     sources: [['Didelon', 'https://www.didelon.fr/nos-machines-outils/machine-mecanique/tour/tour-conventionnel/fiche-2877-cholet-435'],
       ['Vamo', 'https://www.vamo.fr/details-tour+a+metaux+occasion+ernault+cholet+435-156.html'],
       ['Le Coin du Pro', 'https://www.lecoindupro.com/ShowAd.aspx?id=204329']],
@@ -80,6 +81,7 @@ export const MACHINES = {
     phrase: 'L’outil tourne, la pièce avance. La fraiseuse fait les plans, les rainures, les poches.',
     vue: { az: 32, el: 13 },
     cotePersonne: -1,
+    interieur: 'Intérieur reconstitué d’après le principe, pas d’après un plan.',
     // Les nombres de dents du modèle ne viennent d'aucune source : on ne les affiche pas.
     sansDents: true,
     etapes: [

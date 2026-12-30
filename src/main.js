@@ -19,12 +19,12 @@ async function start(id) {
   }
 }
 
-/* Le premier écran d'abord, puis les autres : les sections réservent leur hauteur, les ancres restent justes. */
+/* Le premier écran d'abord, puis tout le reste d'un coup : la page prend sa hauteur réelle aussitôt,
+   et chaque scène 3D attend ensuite que le lecteur s'en approche. */
 await start(sections[0]);
 lots['./son/index.js']?.().then((m) => m.mount(document.getElementById('son'))).catch((e) => console.error('son', e));
-/* L'une après l'autre : un ordinateur modeste garde une page qui répond pendant le chargement des scènes 3D. */
-const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 60)));
-for (const id of sections.slice(1)) { await idle(); await start(id); }
+await Promise.all(sections.slice(1).map((id) => lots[`./${id}/index.js`]?.()));
+for (const id of sections.slice(1)) await start(id);
 document.documentElement.dataset.ready = '1';
 if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 mountBar(document.querySelector('.barreau'));
