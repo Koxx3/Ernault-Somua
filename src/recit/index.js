@@ -15,6 +15,7 @@ const W = {
 const PUB = ['photos/publicite-autobus-somua.jpg', 'Publicité Somua, 1927'];
 const TOUR = ['photos/tour-parallele-ernault-institut-electromecanique.jpg', 'Élève au tour parallèle Ernault, agence Meurisse, 1928'];
 const L47 = ['lisieux/1947.webp', "Le quartier de l'usine de Lisieux en 1947, photo IGN"];
+const L56 = ['photos/usine-lisieux-aerienne-1956.jpg', "L'usine de Lisieux vue du ciel le 9 mars 1956, photo IGN"];
 const L72 = ['lisieux/1972.webp', "Le quartier de l'usine de Lisieux en 1972, photo IGN"];
 const CN = ['photos/machine-cn-hes-lycee-albert-claveille.jpg', 'Machine à commande numérique H. Ernault-Somua, photo Cjp24, 2017'];
 
@@ -27,7 +28,7 @@ const events = [
   [1934, 'a', 'La crise a fragilisé Ernault. Batignolles-Châtillon entre au capital, la marque devient H. Ernault-Batignolles.', W.somab, ...TOUR],
   [1939, 'l', 'Noël Ernault, qui a créé sa propre société à Paris fin 1938, achète une usine à Lisieux. Les premiers tours en sortent en mars 1940.', W.worms, ...L47],
   [1946, 'a', 'Ernault présente un tour à copier. Il mènera au Pilote, à cycles automatiques.', W.ern, ...L47],
-  [1953, 'l', 'Somua absorbe Noël Ernault. Lisieux entre dans le groupe.', W.norois, ...L47],
+  [1953, 'l', 'Somua absorbe Noël Ernault. Lisieux entre dans le groupe.', W.norois, ...L56],
   [1955, 's', 'Somua cède ses poids lourds, qui partent chez Saviem.', W.berliet, 'photos/autobus-somua-op5.jpg', 'Autobus Somua OP5 de 1955, photo Oxam Hartog'],
   [1962, 'g', "H. Ernault et Somua réunissent leurs machines-outils : six usines, 2\u00a0500 personnes, 3\u00a0000 machines par an.", W.aab, ...L72],
   [1983, 'g', "Le groupe perd 239 millions de francs dans l'année.", W.senat, ...CN],

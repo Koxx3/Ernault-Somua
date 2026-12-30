@@ -15,6 +15,9 @@ const read = [
   ['Wikipédia, Ernault-Batignolles', 'https://fr.wikipedia.org/wiki/Ernault-Batignolles'],
 ];
 const next = [
+  ['<a href="https://www.societehistoriquedelisieux.fr/fonds-sturler-photos-et-pellicules/">Fonds Sturler, boîte 63</a>', 'photos « Ets SOMUA », Société historique de Lisieux'],
+  ['<a href="https://www.youtube.com/watch?v=AHT4Fqhn6Xg">Dans les coulisses de l\'usine Ernault-Somua</a>', 'vidéo, YouTube'],
+  ['<a href="https://fr.calameo.com/read/0004439221837fe217a31">Brochure H. Ernault-Somua, 1963</a>', '38 pages, avec photos et plans'],
   ['Yves Robert, Mémoire ouvrière de Lisieux, Cahiers du temps, 2006', "témoignages d'anciens d'Ernault-Somua"],
   ["Jean-Pierre Coirre, L'industrie lexovienne 1949-1986, 2005", 'Société historique de Lisieux'],
   ['Archives départementales des Yvelines, 75 J', 'fonds H. Ernault-Somua, 1865-1972'],

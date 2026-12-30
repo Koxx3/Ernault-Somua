@@ -115,6 +115,9 @@ export async function creerHote({ reduit }) {
       if (!o.vue) continue;
       lieu(o.cible).project(camera);
       const x = ((v.x + 1) / 2) * W, y = ((1 - v.y) / 2) * H;
+      const hors = x < -10 || y < -10 || x > W + 10 || y > H + 10 || v.z > 1;
+      o.e.style.visibility = hors ? 'hidden' : '';
+      if (hors) continue;
       if (!o.l) { o.l = o.b.offsetWidth; o.h = o.b.offsetHeight; }
       const tx = Math.min(W - o.l / 2 - 6, Math.max(o.l / 2 + 6, x + o.dx)), ty = Math.min(H - o.h / 2 - 6, Math.max(o.h / 2 + 6, y + o.dy));
       o.b.style.transform = `translate(${(tx - o.l / 2).toFixed(1)}px,${(ty - o.h / 2).toFixed(1)}px)`;
