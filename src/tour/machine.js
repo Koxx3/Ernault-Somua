@@ -1,6 +1,7 @@
 // La machine : modèle glTF du contrat, ou géométrie de secours portant les mêmes nœuds.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -197,7 +198,7 @@ export async function chargerMachine(url, gl) {
   if (!rep.ok) throw new Error('modèle absent');
   const buf = await rep.arrayBuffer();
   if (buf.byteLength < 20 || new DataView(buf).getUint32(0, true) !== 0x46546c67) throw new Error('fichier glTF binaire attendu');
-  const g = await new GLTFLoader().parseAsync(buf, '');
+  const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf, '');
   const b = g.scene.getObjectByName('bati'); if (b) degager(b);
   return preparer(g.scene, gl);
 }

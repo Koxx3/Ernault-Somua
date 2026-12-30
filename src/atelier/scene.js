@@ -3,6 +3,7 @@ import {
   CircleGeometry, LatheGeometry, MeshStandardMaterial, MeshBasicMaterial, Shape, ShapeGeometry, DoubleSide, TextureLoader, RepeatWrapping,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { studio, finish, lights, floor } from '../studio.js'
 import { MACHINES } from './donnees.js'
 import { secours } from './secours.js'
@@ -179,7 +180,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
   }
   const v1b = (o) => o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)
 
-  const chargeur = new GLTFLoader()
+  const chargeur = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   async function charger(k) {
     if (cache[k]) return cache[k]
     const def = MACHINES[k]

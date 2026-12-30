@@ -94,12 +94,14 @@
   .atl-corps { display: flex; flex-direction: column; padding: 0; height: auto; min-height: 0; max-height: none; }
   .atl-corps > :not(.atl-scene) { margin-inline: var(--marge); padding-inline: 0; }
   .atl-tete { align-items: start; flex-direction: column; margin-bottom: 20px; }
-  .atl-scene { height: min(62vh, 560px); min-height: 380px; flex: none; }
-  .atl-legende { order: 1; margin-top: 16px; }
-  .atl-commandes { order: 2; }
-  .atl-liste { order: 3; }
-  .atl-fiche { order: 4; }
-  .atl-commandes { padding-top: 12px; margin-bottom: 20px; }
+  .atl-scene { height: min(56svh, 540px); min-height: 340px; flex: none; }
+  .atl-legende { order: 2; margin-block: 20px; }
+  .atl-liste { order: 4; }
+  .atl-fiche { order: 5; }
+  .atl-corps > .atl-commandes { display: contents; }
+  .atl-demonte, .atl-regards { margin-inline: var(--marge); }
+  .atl-demonte { order: 1; margin-top: 8px; }
+  .atl-regards { order: 3; margin-bottom: 20px; }
   .atl-demonte, .atl-regards { display: grid; grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .atl-scene canvas { transition: none; } }

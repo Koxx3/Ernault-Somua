@@ -1,6 +1,7 @@
 /* La poupée et la boîte du socle en 3D, coupées comme un modèle d'école. Modèle : outils/blender/boite.py. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { studio, finish, lights, floor } from '../studio.js';
 import { chain } from './train.js';
 
@@ -23,7 +24,7 @@ export async function scene3d(host) {
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
   const target = new THREE.Vector3(-0.02, 0.33, 0);
-  const [gltf] = await Promise.all([new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'modeles/boite.glb'), studio(gl, scene, { intensity: 0.75 })]);
+  const [gltf] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(import.meta.env.BASE_URL + 'modeles/boite.glb'), studio(gl, scene, { intensity: 0.75 })]);
   gl.toneMappingExposure = 1.05;
   const root = gltf.scene;
   finish(root);

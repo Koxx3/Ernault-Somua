@@ -73,7 +73,7 @@ const names = [
   [1863, x(1863) - 8, 196, 'Paris, puis Cholet', 'lieu'],
   [1861, x(1861) - 8, 366, 'Bouhey', 'nom'], [1914, x(1914) - 8, 366, 'Somua', 'nom'], [1861, x(1861) - 8, 447, 'Saint-Ouen', 'lieu'],
   [1939, x(1939) - 8, 290, 'Noël Ernault', 'nom'], [1939, x(1939) - 8, 363, 'Lisieux', 'lieu l'],
-  [1962, x(1962) + 2, 178, 'H. Ernault-Somua', 'nom gros'], [1985, x(1985) + 14, 283, 'Ernault-Toyoda, CATO', 'nom'],
+  [1962, x(1962) + 12, 178, 'H. Ernault-Somua', 'nom gros'], [1985, x(1985) + 14, 283, 'Ernault-Toyoda, CATO', 'nom'],
   [1985, x(2009) - 58, 44, 'Somab', 'lieu'], [1957, x(1957) - 206, 67, 'Moulins, 1957', 'lieu'], [1955, x(1966) + 12, 488, 'Saviem (camions)', 'lieu'],
   [1980, x(1980) - 130, 313, 'fin de Lisieux : date non trouvée', 'lieu l'],
 ];

@@ -6,10 +6,10 @@ import './style.css';
 const KEY = 'somua-son';
 const URL_BASE = `${import.meta.env.BASE_URL}sons/`;
 const PAD = 0.25;      // les boucles sont prolongées d'autant à chaque bout : le retard de décodage du MP3 ne s'entend pas
-const VOLUME = 1;       // mesuré : environ −28 dBFS au repos, −26 en coupe, crêtes sous −6
+const VOLUME = 0.7;    // mesuré avant le limiteur : -34 dBFS au repos, -29 en coupe, crêtes à -10 avec les clacs
 
 const LOOPS = ['atelier', 'usine', 'tour', 'copeau', 'fraiseuse'];
-const CLACS = ['clac-1', 'clac-2', 'clac-3', 'clac-4', 'clac-5'];
+const CLACS = ['clac-1', 'clac-2', 'clac-3', 'clac-4'];
 const DROPS = ['chute-1', 'chute-2', 'chute-3', 'chute-4', 'chute-5', 'chute-6'];
 const SHOTS = ['demarrage', 'arret', ...CLACS, ...DROPS];
 
@@ -319,15 +319,14 @@ export function mount(el) {
   for (const id of Object.keys(SCENES)) { const s = document.getElementById(id); if (s) io.observe(s); }
 }
 
-/* mentions à afficher dans la section des sources : la licence CC BY l'exige pour les deux premières */
+/* mentions à afficher dans la section des sources : la licence CC BY l'exige pour les trois premières */
 export const CREDITS = [
   { titre: 'Tour Atlas des années 1940', auteur: 'KeyKrusher', licence: 'CC BY 4.0', url: 'https://freesound.org/people/KeyKrusher/sounds/160545/' },
   { titre: 'Leviers d\'un tracteur Fordson Major', auteur: 'Yle Arkisto', licence: 'CC BY 4.0', url: 'https://freesound.org/people/YleArkisto/sounds/333999/' },
+  { titre: 'Perceuse à colonne dans l\'acier', auteur: 'MattRuthSound', licence: 'CC BY 4.0', url: 'https://freesound.org/people/MattRuthSound/sounds/382952/' },
   { titre: 'Tournage de l\'acier sur un tour Atlas', auteur: 'rocdonald', licence: 'CC0', url: 'https://freesound.org/people/rocdonald/sounds/530768/' },
-  { titre: 'Fraiseuse en marche', auteur: 'SoundDesigner0101', licence: 'CC0', url: 'https://freesound.org/people/SoundDesigner0101/sounds/765968/' },
   { titre: 'Atelier de charpente métallique', auteur: 'jodybruchon', licence: 'CC0', url: 'https://freesound.org/people/jodybruchon/sounds/475217/' },
   { titre: 'Halle d\'usine et pont roulant', auteur: 'craigsmith', licence: 'CC0', url: 'https://freesound.org/people/craigsmith/sounds/438133/' },
-  { titre: 'Levier à ressort', auteur: 'BMacZero', licence: 'CC0', url: 'https://freesound.org/people/BMacZero/sounds/94127/' },
   { titre: 'Levier métallique', auteur: 'timgormly', licence: 'CC0', url: 'https://freesound.org/people/timgormly/sounds/151271/' },
   { titre: 'Chute de fil d\'acier dur', auteur: 'MeanRaccoon', licence: 'CC0', url: 'https://freesound.org/people/MeanRaccoon/sounds/829694/' },
   { titre: 'Chutes de barres en tôle d\'acier', auteur: 'Joseph Sardin, BigSoundBank', licence: 'CC0', url: 'https://bigsoundbank.com/falling-sheet-steel-bar-3-s1773.html' },

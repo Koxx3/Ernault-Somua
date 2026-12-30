@@ -42,7 +42,7 @@
 .rec-legende a { color: var(--creme-2); font-size: 1rem; }
 .rec-legende figure { grid-area: photo; margin: 0; }
 .rec-photo { display: block; width: 100%; padding: 0; border: 0; background: var(--fond-3); cursor: zoom-in; border-radius: 10px; overflow: hidden; }
-.rec-photo img { display: block; width: 100%; height: clamp(300px, 58vh, 540px); object-fit: cover; object-position: 50% 40%; }
+.rec-photo img { display: block; width: 100%; height: clamp(280px, 46vh, 500px); object-fit: cover; object-position: 50% 40%; }
 .rec-photo img[src*="somua-1925"], .rec-photo img[src*="publicite"] { object-fit: contain; }
 .rec-legende figcaption { margin-top: 10px; font-size: 1rem; color: var(--creme-2); }
 .rec-grand { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 20px; border: 0; background: var(--fond-3); color: var(--creme); }
