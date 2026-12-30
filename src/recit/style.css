@@ -1,0 +1,38 @@
+#recit { background: var(--fond); padding: clamp(72px, 10vw, 150px) 0 clamp(64px, 8vw, 120px); }
+.rec-tete { padding: 0 var(--marge); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px clamp(24px, 5vw, 80px); align-items: end; }
+.rec-tete h2 { font-size: clamp(2.3rem, 6.4vw, 6rem); }
+.rec-tete p { max-width: 46ch; font-size: 1.125rem; }
+.rec-arbre { margin-top: clamp(32px, 5vw, 64px); padding: 0 var(--marge); overflow-x: auto; }
+.rec-arbre svg { display: block; width: 100%; min-width: 1040px; max-width: none; }
+.rec-arbre path { fill: none; }
+.rec-axe path { stroke: var(--trait); stroke-width: 1; }
+.rec-axe text { font: 600 17px var(--texte); fill: var(--creme-2); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.rec-arbre .a { stroke: var(--b2); }
+.rec-arbre .s { stroke: var(--b3); }
+.rec-arbre .m { stroke: var(--acier); }
+.rec-arbre .g { stroke: var(--b1); }
+.rec-arbre .l { stroke: var(--b5); }
+.rec-arbre .pointille { stroke-dasharray: 9 9; }
+.rec-arbre svg text { stroke: none; }
+.rec-arbre .sur { font: 700 19px var(--affiche); font-stretch: 95%; fill: var(--encre); }
+.rec-arbre .sur.clair { fill: var(--creme); }
+.rec-arbre .petit { font-size: 16px; font-stretch: 80%; }
+.rec-arbre .gros { font: 850 27px var(--affiche); font-stretch: 85%; fill: var(--encre); }
+.rec-arbre .lieu { font: 600 17px var(--texte); fill: var(--creme); }
+.rec-arbre text.l { fill: #ff8a63; }
+.rec-note { margin: 18px var(--marge) 0; max-width: 78ch; font-size: .9375rem; color: var(--creme-2); }
+.rec-dates { list-style: none; margin: clamp(48px, 7vw, 96px) 0 0; padding: 0 var(--marge); columns: 3 300px; column-gap: clamp(28px, 4vw, 64px); }
+.rec-dates li { break-inside: avoid; padding: 14px 0 22px; border-top: 3px solid var(--trait); }
+.rec-dates b { font: 850 2rem/1 var(--affiche); font-stretch: 120%; display: block; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.rec-dates .l { border-color: var(--minium); }
+.rec-dates .l b { color: var(--minium); }
+.rec-dates a { font-size: .9375rem; color: var(--creme-2); }
+.rec-route { margin: clamp(56px, 7vw, 100px) var(--marge) 0; }
+.rec-route h3 { font-size: clamp(1.5rem, 3vw, 2.4rem); margin-bottom: 20px; }
+.rec-route > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.rec-route figure { margin: 0; }
+.rec-route img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--rayon); display: block; }
+.rec-route figcaption { margin-top: 10px; font-size: .9375rem; }
+@media (max-width: 760px) {
+  .rec-tete, .rec-route > div { grid-template-columns: minmax(0, 1fr); }
+}

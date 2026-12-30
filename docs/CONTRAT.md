@@ -1,5 +1,10 @@
 # Contrat entre lots (une page, IHM en français, code en anglais court)
 
+**Direction visuelle (consigne du commanditaire : FOND SOMBRE, retro-moderne)** : lire l’en-tête de `src/tokens.css`.
+Tous les fonds sont sombres (`--fond`, `--fond-2`, `--fond-3`), texte `--creme`. Ruban de bandes : `src/bandes.js` (`ribbon`, `rings`).
+Pas d’étiquettes en capitales espacées au-dessus des titres, pas de point médian entre mentions, pas de flèche décorative,
+pas de cartes identiques, un seul geste fort par section.
+
 Site : Vite + three 0.188 + CSS nu, aucun framework. Jetons dans `src/tokens.css` (à utiliser, ne pas en créer
 d'autres couleurs). Une section = un dossier `src/<lot>/` avec `index.js` qui exporte `mount(el)` et importe son
 propre `style.css`, classes préfixées par le lot (`tour-`, `atl-`, `meca-`, `lis-`). `mount` remplit `el`
@@ -29,9 +34,11 @@ Entre-pointes ≈ 1.0 m. Nœuds séparés, origine sur leur axe utile :
 Pas de pièce brute dans le modèle : elle est générée par le code.
 
 `public/modeles/fraiseuse.glb`, fraiseuse universelle H. Ernault-Somua Z1C. Opérateur vers +Z, colonne derrière.
-- `bati` (socle + colonne), `console` (translate en Y), `transversal` (enfant de console, translate en Z),
+- **Correction (photos)** : la Z1C est à BANC FIXE. `console` ne bouge pas ; c'est `coulisseau` (chariot de tête) qui
+  monte et descend en Y sur la colonne. `tete_a` tourne autour de Z local, `tete_b` autour de X local (axes perpendiculaires).
+- `bati` (socle + colonne), `console` (FIXE), `transversal` (enfant de console, translate en Z),
   `table` (enfant de transversal, translate en X), `volant_table`, `volant_console`, `volant_transversal`
-- `coulisseau` (bélier porte-tête, translate en Z), `tete_a` (enfant ; première rotation), `tete_b` (enfant de tete_a ;
+- `coulisseau` (chariot porte-tête, translate en Y), `tete_a` (enfant ; première rotation), `tete_b` (enfant de tete_a ;
   seconde rotation), `broche` (enfant de tete_b, tourne sur son axe Y local ; nœud vide `nez_broche`)
 Matériaux nommés : `peinture`, `peinture_2`, `acier`, `fonte`, `noir`, `laiton`, `rouge`, `plaque`.
 Budget : ≤ 120 k triangles et ≤ 3 Mo par modèle, pas de texture (ou petites). Arêtes chanfreinées (bevel), normales propres.

@@ -1,17 +1,33 @@
-/* Direction : le catalogue de machines-outils des années 1960, relu aujourd'hui.
-   Grands aplats de peinture machine, lettrage large de plaque constructeur, orange minium
-   réservé à ce qui coupe et à ce qui se manipule. Aucun effet verre, aucun dégradé décoratif. */
+/* Direction : supergraphique industriel français, 1968-1975, sur fond sombre.
+   Vert pétrole très profond (la peinture machine dans l'ombre), lettres crème extra-larges, et UN geste
+   mémorable : un ruban de cinq bandes parallèles qui traverse la page et s'enroule en arcs concentriques
+   autour de l'axe de broche, comme les stries d'une face dressée au tour. Tout le reste est calme :
+   grands vides, traits fins, pas de cadres, pas d'étiquettes en capitales, pas de fausse console à néons. */
 :root {
-  --bouteille: #123f39;   /* vert foncé : fonds profonds */
-  --bouteille-2: #0b2b27; /* plus profond, pied de page */
-  --celadon: #a8cbbb;     /* vert clair des carters : fond du premier écran */
-  --papier: #edf2ec;      /* blanc froid verdâtre : fond courant */
-  --encre: #0e201d;       /* texte sur clair */
-  --minium: #e5491f;      /* outil, action, repère actif */
-  --jaune: #f3b72f;       /* accent rare : cotes, vernier, plaque */
-  --acier: #8fa19b;       /* traits secondaires */
-  --affiche: "Anybody Variable", "Arial Black", sans-serif;       /* titres : font-stretch 100-150 %, graisse 700-900 ; petites étiquettes : stretch 75 % */
+  color-scheme: dark;
+  --fond: #0b2422;        /* fond courant */
+  --fond-2: #103330;      /* aplat de section alternée */
+  --fond-3: #061816;      /* le plus profond : scènes 3D, pied de page */
+  --trait: #2c5650;       /* filets et axes */
+  --creme: #f4ecd8;       /* titres et texte */
+  --creme-2: #b9cbbf;     /* texte secondaire, AA sur les trois fonds */
+  /* le ruban, dans cet ordre, du dehors vers le dedans */
+  --b1: #a8cbbb;          /* céladon */
+  --b2: #4b9a80;          /* vert machine */
+  --b3: #f3b72f;          /* jaune */
+  --b4: #ee7f2b;          /* orange */
+  --b5: #df4a22;          /* minium */
+  /* noms de matière gardés */
+  --celadon: var(--b1);
+  --jaune: var(--b3);
+  --minium: #f2592f;      /* outil, action, repère actif (lisible sur fond sombre) */
+  --acier: #8fa19b;
+  --bouteille: var(--fond-2);
+  --bouteille-2: var(--fond-3);
+  --papier: var(--creme);
+  --encre: #0b1f1d;       /* texte posé sur un aplat clair (céladon, jaune) */
+  --affiche: "Anybody Variable", "Arial Black", sans-serif;       /* titres : stretch 120-150 %, graisse 800-900 */
   --texte: "Instrument Sans Variable", "Helvetica Neue", Arial, sans-serif;
   --marge: clamp(16px, 5vw, 88px);
-  --rayon: 14px;          /* carters : coins ronds francs, comme un tube cathodique */
+  --rayon: 14px;
 }

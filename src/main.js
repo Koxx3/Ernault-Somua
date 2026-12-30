@@ -5,11 +5,11 @@ import './base.css';
 import { mountBar } from './barreau.js';
 
 const lots = import.meta.glob('./*/index.js');
-const sections = [['tour', 'tour'], ['lisieux', 'lisieux'], ['recit', 'recit'], ['atelier', 'atelier'], ['mecanismes', 'mecanismes']];
+const sections = ['tour', 'atelier', 'mecanismes', 'gamme', 'lisieux', 'recit', 'sources'];
 
-async function start([id, lot]) {
+async function start(id) {
   const el = document.getElementById(id);
-  const load = lots[`./${lot}/index.js`];
+  const load = lots[`./${id}/index.js`];
   if (!load) return;
   try {
     (await load()).mount(el);
