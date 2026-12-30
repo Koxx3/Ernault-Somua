@@ -1,12 +1,12 @@
 /* Bande son de l'atelier : vrais enregistrements (sources et licences dans docs/recherche/sons.md).
-   Rien n'est téléchargé tant que le visiteur n'a pas demandé le son.
+   Le navigateur interdit le son avant un geste : il démarre donc au premier clic, sauf si le visiteur l'a coupé.
    Commande : window.dispatchEvent(new CustomEvent('machine', { detail: { source, broche, effort, clac, chute } })). */
 import './style.css';
 
 const KEY = 'somua-son';
 const URL_BASE = `${import.meta.env.BASE_URL}sons/`;
 const PAD = 0.25;      // les boucles sont prolongées d'autant à chaque bout : le retard de décodage du MP3 ne s'entend pas
-const VOLUME = 0.7;    // mesuré avant le limiteur : -34 dBFS au repos, -29 en coupe, crêtes à -10 avec les clacs
+const VOLUME = 2.2;    // le limiteur retient les clacs et les chutes
 
 const LOOPS = ['atelier', 'usine', 'tour', 'copeau', 'fraiseuse'];
 const CLACS = ['clac-1', 'clac-2', 'clac-3', 'clac-4'];
@@ -15,13 +15,13 @@ const SHOTS = ['demarrage', 'arret', ...CLACS, ...DROPS];
 
 /* atelier et usine : niveaux des deux ambiances ; coupure : filtre passe-bas (Hz) ; machine : présence des machines */
 const SCENES = {
-  tour: { atelier: 0.42, usine: 0.05, coupure: 5200, machine: 1, salle: 0.16 },
-  atelier: { atelier: 0.7, usine: 0.12, coupure: 12000, machine: 0.85, salle: 0.24 },
-  boite: { atelier: 0.4, usine: 0.05, coupure: 5000, machine: 0.9, salle: 0.14 },
-  mecanismes: { atelier: 0.36, usine: 0.05, coupure: 4200, machine: 0.8, salle: 0.14 },
-  gamme: { atelier: 0.4, usine: 0.2, coupure: 5000, machine: 0.6, salle: 0.24 },
-  lisieux: { atelier: 0.1, usine: 0.75, coupure: 9000, machine: 0.3, salle: 0.45 },
-  recit: { atelier: 0.08, usine: 0.34, coupure: 850, machine: 0.12, salle: 0.35 },
+  tour: { atelier: 0.5, usine: 0.3, coupure: 9000, machine: 1, salle: 0.18 },
+  atelier: { atelier: 0.65, usine: 0.3, coupure: 12000, machine: 0.85, salle: 0.24 },
+  boite: { atelier: 0.5, usine: 0.3, coupure: 8000, machine: 0.95, salle: 0.18 },
+  mecanismes: { atelier: 0.5, usine: 0.3, coupure: 8000, machine: 0.9, salle: 0.18 },
+  gamme: { atelier: 0.55, usine: 0.4, coupure: 9000, machine: 0.85, salle: 0.26 },
+  lisieux: { atelier: 0.35, usine: 0.75, coupure: 9000, machine: 0.7, salle: 0.45 },
+  recit: { atelier: 0.45, usine: 0.5, coupure: 6000, machine: 0.7, salle: 0.35 },
 };
 /* où chaque machine se trouve ; ailleurs on ne l'entend que de loin */
 const HOMES = { tour: ['tour'], atelier: ['atelier'], boite: ['boite'], fraiseuse: ['atelier', 'mecanismes', 'gamme'] };
@@ -42,7 +42,7 @@ const buffers = {};
 const states = {};       // par machine : { broche, effort, t }
 
 const save = (v) => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* stockage refusé */ } };
-const saved = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+const refused = () => { try { return localStorage.getItem(KEY) === '0'; } catch { return false; } };
 
 const glide = (param, v, tau) => {
   const t = ctx.currentTime;
@@ -147,13 +147,27 @@ function loadAll() {
   return ready;
 }
 
+/* le voisin d'atelier : une machine tourne toujours quelque part, elle attaque une passe puis se dégage */
+const neighbour = { source: 'tour', broche: 420, effort: 0 };
+let lifeTimer = 0;
+function life() {
+  clearTimeout(lifeTimer);
+  if (!on || document.hidden) return;
+  neighbour.effort = neighbour.effort ? 0 : 0.5 + Math.random() * 0.4;
+  if (!neighbour.effort) { neighbour.source = Math.random() < 0.6 ? 'tour' : 'fraiseuse'; neighbour.broche = 250 + Math.random() * 600; }
+  mix(0.5);
+  if (Math.random() < 0.6) shot(pick(Math.random() < 0.5 ? CLACS : DROPS), { gain: 0.22, rate: around(0.95, 0.08), pan: around(0, 0.8) });
+  lifeTimer = setTimeout(life, 3500 + Math.random() * 5000);
+}
+
 /* la machine qu'on entend : celle de la section visible, sinon la dernière en marche, de loin */
 function audible() {
   const all = Object.entries(states).sort((a, b) => b[1].t - a[1].t);
-  const here = all.find(([k]) => HOMES[k].includes(scene));
+  const here = all.find(([k, s]) => HOMES[k].includes(scene) && s.broche > 0);
   if (here) return { source: here[0], ...here[1], near: 1 };
   const far = all.find(([, s]) => s.broche > 0);
-  return far ? { source: far[0], ...far[1], near: 0.22 } : null;
+  if (far) return { source: far[0], ...far[1], near: 0.4 };
+  return { ...neighbour, near: 0.4 };
 }
 
 function mix(tau = 0.25) {
@@ -238,7 +252,8 @@ let button = null;
 function paint() {
   if (!button) return;
   const live = on && ctx?.state === 'running';
-  button.setAttribute('aria-pressed', String(live));
+  button.classList.toggle('actif', live);
+  button.lastElementChild.textContent = live ? 'Couper le son' : 'Mettre le son';
   button.title = live ? "Couper le son de l'atelier" : "Écouter le son de l'atelier";
 }
 
@@ -254,7 +269,8 @@ async function wake() {
   await ctx.resume();
   if (!on || document.hidden) return;
   mix(0.4);
-  glide(g.master.gain, VOLUME, 0.5);
+  glide(g.master.gain, VOLUME, 0.35);
+  life();
   paint();
 }
 
@@ -285,7 +301,6 @@ export function mount(el) {
   button.classList.add('son-bouton');
   button.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><g class="son-ondes"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.5a7.8 7.8 0 0 1 0 11"/></g><path class="son-barre" d="M16 9.5l5 5m0-5l-5 5"/></svg><span>Son de l'atelier</span>`;
-  button.setAttribute('aria-label', "Son de l'atelier");
   paint();
 
   button.addEventListener('click', () => {
@@ -295,7 +310,7 @@ export function mount(el) {
     if (live) turnOff(); else turnOn();
   });
 
-  /* choix retenu : le navigateur exige un geste avant de laisser passer le son */
+  /* le navigateur exige un geste avant de laisser passer le son : le premier clic, où qu'il soit, suffit */
   const kinds = ['pointerup', 'keydown'];
   const gesture = (e) => {
     if (button.contains(e.target) || e.key === 'Tab' || e.key === 'Escape') return;
@@ -304,7 +319,7 @@ export function mount(el) {
     turnOn();
   };
   const dropGesture = () => kinds.forEach((k) => window.removeEventListener(k, gesture, true));
-  if (saved()) kinds.forEach((k) => window.addEventListener(k, gesture, true));
+  if (!refused()) kinds.forEach((k) => window.addEventListener(k, gesture, true));
 
   window.addEventListener('machine', onMachine);
   document.addEventListener('visibilitychange', () => {

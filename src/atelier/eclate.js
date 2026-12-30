@@ -60,6 +60,7 @@ export function relever(racine, noeuds, def, creme) {
       nom: o.userData.nom?.replace(/'/g, '’') || connu?.[0] || nom.replace(/[_.\d]+/g, ' ').trim().replace(/^./, (c) => c.toUpperCase()),
       principal: o.userData.principal ?? !!connu?.[1], boite: new Box3(),
     }
+    if (def.sansDents) p.nom = p.nom.replace(/\s+de \d+ dents/, '')
     p.court = p.nom.replace(/\s*[,(].*$/, '').replace(/ n° \d+$/, '')
     parObjet.set(o, p)
     const n = parNoeud.get(o)

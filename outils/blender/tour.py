@@ -717,7 +717,7 @@ def filetage(mat, x0, x1, p, d, r0, r1, pas, seg):
             f = [V(i, k), V(i + 1, k), V(i + 1, k + 1), V(i, k + 1)]
             if None not in f: bm.faces.new(f)
     add(mat, bm, base(p, d))
-filetage('acier', -.10, 1.29, (0, YV, ZV), X, .0125, .0160, 0.0125, 8)
+filetage('acier', -.10, 1.29, (0, YV, ZV), X, .0125, .0160, .0150, 10)
 cyl('acier', (HX1, YV, ZV), X, .115, .0155, 24); cyl('acier', (1.27, YV, ZV), X, .055, .0155, 24)
 cyl('fonte', (HX1 + .035, YV, ZV), X, .03, .021, 24); vis((HX1 + .05, YV + .020, ZV), (0, 1, 0), .004, .003)
 noeud('barre_chariotage')

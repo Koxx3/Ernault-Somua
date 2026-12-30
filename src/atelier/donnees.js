@@ -80,15 +80,17 @@ export const MACHINES = {
     phrase: 'L’outil tourne, la pièce avance. La fraiseuse fait les plans, les rainures, les poches.',
     vue: { az: 32, el: 13 },
     cotePersonne: -1,
+    // Les nombres de dents du modèle ne viennent d'aucune source : on ne les affiche pas.
+    sansDents: true,
     etapes: [
       { titre: 'Les capots et les accessoires', texte: 'On dégage la machine : lampe, potence, pupitre, coffret et couvercles.', motif: /lampe|potence|pupitre|coffret|trappe|capot|carter|flexible|tuyau|graissage|couvercle|plaque/ },
       { titre: 'Les volants et les commandes', texte: 'Les volants viennent vers l’opérateur avec leurs verniers, puis les leviers et le tablier.', motif: /volant|levier|selecteur|tablier|butee/ },
-      { titre: 'La broche et la fraise', texte: 'Le tirant libère le mandrin et la fraise. L’arbre de broche sort avec ses roulements.', motif: /fraise|tirant|mandrin|pince|arbre_broche|ecrou_roulement|roulement_(haut|bas)/ },
-      { titre: 'La tête universelle', texte: 'Ses deux corps ronds se séparent et laissent voir les pignons coniques.', motif: /cloche|bride|bloc_broche|corps_tete|chariot_tete|coni|renvoi/ },
-      { titre: 'La table', texte: 'La table se soulève. Dessous apparaissent sa vis, son écrou et ses paliers.', motif: /plateau|palier_|table|^ecrou$/ },
-      { titre: 'Le support de la table', texte: 'Sous la table, son support se dégage avec la boîte des avances et la vis transversale.', motif: /semelle|transversal|avance/ },
-      { titre: 'Le moteur et la boîte de vitesses', texte: 'Le moteur recule. Les trois arbres de la boîte montrent leurs pignons et leurs baladeurs.', motif: /moteur|rotor|ventilateur|boite|arbre|fourchette|pignon|roulement_(?!vertical)/ },
-      { titre: 'La colonne et le socle', texte: 'Il reste la vis de montée de la tête, la colonne, les glissières et le socle.', motif: /colonne|socle|glissiere|vertical|console|bati/ },
+      { titre: 'La broche et la fraise', principe: true, texte: 'Le tirant libère le mandrin et la fraise. L’arbre de broche sort avec ses roulements.', motif: /fraise|tirant|mandrin|pince|arbre_broche|ecrou_roulement|roulement_(haut|bas)/ },
+      { titre: 'La tête universelle', principe: true, texte: 'Ses deux corps ronds se séparent et laissent voir les pignons coniques.', motif: /cloche|bride|bloc_broche|corps_tete|chariot_tete|coni|renvoi/ },
+      { titre: 'La table', principe: true, texte: 'La table se soulève. Dessous apparaissent sa vis, son écrou et ses paliers.', motif: /plateau|palier_|table|^ecrou$/ },
+      { titre: 'Le support de la table', principe: true, texte: 'Sous la table, son support se dégage avec la boîte des avances et la vis transversale.', motif: /semelle|transversal|avance/ },
+      { titre: 'Le moteur et la boîte de vitesses', principe: true, texte: 'Le moteur recule. Les trois arbres de la boîte montrent leurs pignons et leurs baladeurs.', motif: /moteur|rotor|ventilateur|boite|arbre|fourchette|pignon|roulement_(?!vertical)/ },
+      { titre: 'La colonne et le socle', principe: true, texte: 'Il reste la vis de montée de la tête, la colonne, les glissières et le socle.', motif: /colonne|socle|glissiere|vertical|console|bati/ },
     ],
     fiche: [
       ['Course X', '710 mm'],

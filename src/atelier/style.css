@@ -44,7 +44,7 @@
 .atl-pieces i, .atl-pieces span { position: absolute; left: 0; top: 0; }
 .atl-pieces i { height: 1px; background: var(--creme); transform-origin: 0 0; }
 .atl-pieces i::before { content: ""; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--creme); }
-.atl-pieces span { padding: 1px 7px; white-space: nowrap; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--creme); background: var(--fond-3); }
+.atl-pieces span { padding: 1px 7px; max-width: calc(100cqw - 24px); font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--creme); background: var(--fond-3); }
 .atl-pieces .vif { position: relative; z-index: 1; }
 .atl-pieces .vif span { background: var(--jaune); color: var(--encre); }
 

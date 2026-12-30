@@ -5,6 +5,7 @@ import tete from './tete.js';
 import coupe from './coupe.js';
 import banc from './banc.js';
 
+const existe3d = (id) => Object.keys(import.meta.glob('./*3d.js')).includes(`./${id}3d.js`);
 const PLANCHES = [filetage, copiage, tete, coupe, banc];
 
 export function mount(hote) {
@@ -21,24 +22,45 @@ export function mount(hote) {
   const onglets = [...hote.querySelectorAll('[role=tab]')], pans = [...hote.querySelectorAll('[role=tabpanel]')];
   const vues = PLANCHES.map(() => null), larg = PLANCHES.map(() => 0);
   let actif = -1, visible = false, raf = 0, avant = 0;
+  let promesse = null, hote3d = null, montree = -1;
+  const dessins = pans.map((p) => p.querySelector('.meca-dessin'));
 
   function mesure() {
     const w = Math.floor(pans[actif].querySelector('.meca-dessin').clientWidth);
-    if (w && w !== larg[actif]) { larg[actif] = w; vues[actif].layout(w); }
+    if (montree === actif) hote3d.taille();
+    else if (w && w !== larg[actif]) { larg[actif] = w; vues[actif].layout(w); }
   }
   function monte(i) {
     const p = pans[i], regl = p.querySelector('.meca-reglages');
     regl.innerHTML = `<div class="meca-aide"><p>${PLANCHES[i].aide}</p><button type="button" class="meca-bouton">Revenir au début</button></div>`;
     p.querySelector('.meca-lecture')?.remove();
-    regl.querySelector('button').addEventListener('click', () => { monte(i); larg[i] = 0; mesure(); regl.querySelector('button').focus(); });
+    regl.querySelector('button').addEventListener('click', () => { monte(i); larg[i] = 0; mesure(); if (montree === i) hote3d.recadre(); regl.querySelector('button').focus(); });
     vues[i] = PLANCHES[i].create({ svg: p.querySelector('svg'), reglages: regl, lectures: p.querySelector('.meca-lit'), reduit });
+    vues[i].etat.masque = montree === i;
+  }
+  /* La 3D remplace le SVG dès qu'elle est prête ; sans WebGL, le SVG reste. */
+  async function volume(i) {
+    if (!existe3d(PLANCHES[i].id) || dessins[i].dataset.etat === 'plat') return;
+    dessins[i].dataset.etat ||= 'attente';
+    try {
+      hote3d = await (promesse ||= import('./scene.js').then((m) => m.creerHote({ reduit })));
+      if (actif !== i) return;
+      await hote3d.montre(PLANCHES[i].id, dessins[i], PLANCHES[i].titre);
+      if (actif !== i) return volume(actif);
+      montree = i; dessins[i].dataset.etat = 'volume'; vues[i].etat.masque = true;
+      hote3d.taille(); hote3d.image(0, vues[i].etat);
+    } catch (e) {
+      console.warn('planche en 3D indisponible, dessin conservé', e);
+      dessins[i].dataset.etat = 'plat';
+      if (actif === i) { larg[i] = 0; mesure(); }
+    }
   }
   function ouvre(i, focus) {
     if (i !== actif) {
       actif = i;
       onglets.forEach((o, j) => { o.setAttribute('aria-selected', j === i); o.tabIndex = j === i ? 0 : -1; pans[j].hidden = j !== i; });
       if (!vues[i]) monte(i);
-      mesure();
+      montree = -1; mesure(); if (pres) volume(i);
     }
     if (focus) onglets[i].focus();
   }
@@ -47,6 +69,7 @@ export function mount(hote) {
     if (!visible || document.hidden) return;
     const dt = Math.min(0.05, (t - avant) / 1000); avant = t;
     if (dt > 0) vues[actif].tick(dt);
+    if (montree === actif) hote3d.image(dt, vues[actif].etat);
     raf = requestAnimationFrame(boucle);
   }
   const relance = () => { if (!raf && visible && !document.hidden) { avant = performance.now(); raf = requestAnimationFrame(boucle); } };
@@ -59,11 +82,14 @@ export function mount(hote) {
       e.preventDefault(); ouvre(j, true);
     });
   });
-  ouvre(0);
   const zone = hote.querySelectorAll('.meca-dessin');
+  let pres = false;
+  new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); pres = true; volume(actif); } }, { rootMargin: '900px' }).observe(hote);
+  for (const n of ['input', 'change', 'click', 'keydown']) hote.addEventListener(n, () => hote3d?.salir());
   const io = new IntersectionObserver((es) => { for (const e of es) if (e.target === zone[actif]) visible = e.isIntersecting; relance(); });
   const ro = new ResizeObserver(() => mesure());
+  ouvre(0);
   zone.forEach((q) => { io.observe(q); ro.observe(q); });
   document.addEventListener('visibilitychange', relance);
-  if (import.meta.env?.DEV) hote.meca = { ouvre, vues };
+  if (import.meta.env?.DEV) hote.meca = { ouvre, vues, get hote3d() { return hote3d; }, get montree() { return montree; } };
 }

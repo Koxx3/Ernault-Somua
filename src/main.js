@@ -21,10 +21,10 @@ async function start(id) {
 
 /* Le premier écran d'abord, puis les autres : les sections réservent leur hauteur, les ancres restent justes. */
 await start(sections[0]);
+lots['./son/index.js']?.().then((m) => m.mount(document.getElementById('son'))).catch((e) => console.error('son', e));
 /* L'une après l'autre : un ordinateur modeste garde une page qui répond pendant le chargement des scènes 3D. */
 const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 60)));
 for (const id of sections.slice(1)) { await idle(); await start(id); }
 document.documentElement.dataset.ready = '1';
 if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 mountBar(document.querySelector('.barreau'));
-lots['./son/index.js']?.().then((m) => m.mount(document.getElementById('son'))).catch((e) => console.error('son', e));

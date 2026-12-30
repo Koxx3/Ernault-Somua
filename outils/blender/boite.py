@@ -2,16 +2,16 @@
 Usage : blender -b -t 2 -P outils/blender/boite.py
 Dents d'apres la notice du constructeur, p. 30 (docs/recherche/boite.md). Proportions, carters et fourchettes : schema de principe.
 Repere : metres, Y en haut, X le long de la broche, coupe tournee vers +Z. Cotes ci-dessous en millimetres,
-axe de broche a Y = 0 (500 mm au-dessus du sol), X comme dans src/boite/dessin.js. Dent centree sur l'angle 0 (vers +Y)."""
+axe de broche a Y = 0 (538 mm au-dessus du sol), X comme dans src/boite/dessin.js. Dent centree sur l'angle 0 (vers +Y)."""
 import bpy, math, os, time
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 
 RACINE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-FINAL = os.path.join(RACINE, 'public', 'modeles', 'boite.glb'); SORTIE = FINAL[:-4] + '.tmp.glb'
+FINAL = os.environ.get('SORTIE_GLB') or os.path.join(RACINE, 'public', 'modeles', 'boite.glb'); SORTIE = FINAL[:-4] + '.tmp.glb'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 T0 = time.time(); PI = math.pi
-AX = {'F': (0, 0), 'D': (0, 0), 'E': (-140, 0), 'O': (-335, 0), 'M': (-395, 45), 'I': (-423, 93.5)}   # (y, z) ; memes entraxes que le schema : 140, 75, 56
+AX = {'F': (0, 0), 'D': (0, 0), 'E': (-140, 0), 'O': (-373, 0), 'M': (-433, 45), 'I': (-461, 93.5)}   # (y, z) ; memes entraxes que le schema : 140, 75, 56
 P0 = lambda a, x=0: (x, AX[a][0], AX[a][1])
 NOEUDS = {'carter': (0, 0, 0), 'fixe': (0, 0, 0), 'courroies': (0, 0, 0),
           'broche': P0('F'), 'clabot': P0('F'), 'douille': P0('D'), 'harnais': P0('E'), 'bal_harnais': P0('E'),
@@ -134,19 +134,19 @@ def plaque_(x0, x1, y0, y1, z0, z1):                                          # 
 
 # ================================================ carters
 noeud('carter')
-H, B, Z = 142, -262, -150
+H, B, Z = 142, -300, -150
 bores = lambda s, h: [(H, 0, 0)] + ([(0, 0, s)] if s else []) + ([(-140, 0, h)] if h else []) + [(B, 0, 0)]
 dos = [(B, Z), (H, Z)]
 cloison(96, 116, bores(38, 0), dos); cloison(130, 146, bores(48, 0), dos); cloison(284, 303, bores(48, 25), dos); cloison(602, 648, bores(46, 25), dos)
 plaque_(96, 648, H, H + 13, Z, 0); plaque_(96, 146, B - 12, B, Z, 0); plaque_(284, 648, B - 12, B, Z, 0)
 pave('peinture', 96, 648, B - 12, H + 13, Z - 12, Z, 0); pave('peinture', 90, 654, H + 13, H + 21, Z - 16, 0, 2)
-BC = [(-276, 0, 0), (*AX['O'], 23), (*AX['M'], 21), (*AX['I'], 21), (-423, 132, 0)]
-bd = [(-476, 132), (-476, -84), (-276, -84)]
+BC = [(-314, 0, 0), (*AX['O'], 23), (*AX['M'], 21), (*AX['I'], 21), (-461, 132, 0)]
+bd = [(-514, 132), (-514, -84), (-314, -84)]
 cloison(326, 346, BC, bd); cloison(580, 600, BC, bd)
-plaque_(326, 600, -488, -476, -84, 132); pave('peinture', 326, 600, -488, -274, -94, -84, 0)
-pave('peinture', 318, 608, -500, -488, -100, 140, 2)
+plaque_(326, 600, -526, -514, -84, 132); pave('peinture', 326, 600, -526, -312, -94, -84, 0)
+pave('peinture', 318, 608, -538, -526, -100, 140, 2)
 for x in (340, 463, 586):
-    for z in (124,): cyl('acier_brut', x - 5, x + 5, 5, 1, 6, (-484, z))
+    for z in (124,): cyl('acier_brut', x - 5, x + 5, 5, 1, 6, (-522, z))
 # moteur
 c = AX['I']
 for x0, x1, r in ((150, 162, 58), (162, 282, 60), (282, 296, 64)): cyl('peinture', x0, x1, r, 3, 56, c)
@@ -155,14 +155,14 @@ for i in range(30):
     pave('peinture', 168, 276, 58, 66, -1.4, 1.4, 0)
     V = GEO[(N, 'peinture')][0]
     for j in range(k, len(V)): V[j] = M @ V[j] + Vector((0, *c))
-cyl('peinture_2', 128, 150, 54, 6, 48, c); pave('peinture', 170, 274, -500, -482, 50, 137, 2); pave('noir', 200, 246, -366, -346, 72, 114, 3)
+cyl('peinture_2', 128, 150, 54, 6, 48, c); pave('peinture', 170, 274, -538, -520, 50, 137, 2); pave('noir', 200, 246, -404, -384, 72, 114, 3)
 # roulements et tiges de fourchettes
 noeud('fixe')
 roulement(106, 18, 20, 38, (0, 0), True); roulement(138, 16, 28, 48, (0, 0)); roulement(293.5, 17, 28, 48, (0, 0)); roulement(616, 24, 24, 46, (0, 0), True)
 roulement(293.5, 16, 11, 25, AX['E']); roulement(618, 18, 11, 25, AX['E'], True)
 for a, r in (('O', 23), ('M', 21), ('I', 21)):
     for x in (336, 590): roulement(x, 15, 10, r, AX[a])
-TIGE = {'f_clabot': (96, -78), 'f_harnais': (-205, -92), 'f_sortie': (-318, -62), 'f_entree': (-446, 30)}
+TIGE = {'f_clabot': (96, -78), 'f_harnais': (-205, -92), 'f_sortie': (-356, -62), 'f_entree': (-484, 30)}
 for n, (x0, x1) in {'f_clabot': (303, 602), 'f_harnais': (303, 602), 'f_sortie': (346, 580), 'f_entree': (346, 580)}.items(): cyl('acier', x0, x1, 6.5, 1, 24, TIGE[n])
 
 # ================================================ broche (F)
@@ -226,7 +226,7 @@ fourche('f_clabot', (0, 0), 8, 43.5, 60, 11); fourche('f_harnais', AX['E'], 20.5
 fourche('f_sortie', AX['O'], 43, 18.5, 30, 9); fourche('f_entree', AX['I'], -16, 16, 26, 7)
 # ================================================ six courroies trapezoidales
 noeud('courroies')
-r0, r1, D = 41.5, 48.5, 335; de = math.asin((r1 - r0) / D); n = 20
+r0, r1, D = 41.5, 48.5, 373; de = math.asin((r1 - r0) / D); n = 20
 for i in range(6):
     xc = 151 + i * 20.2 + 8.75; ch = []
     for k in range(n + 1): a = -PI / 2 - de + (PI + 2 * de) * k / n; ch.append((0, a, r0))        # par-dessus la poulie de broche
@@ -238,9 +238,31 @@ for i in range(6):
         for j in range(4): q = (j + 1) % 4; l = (k + 1) % m; f.append((k * 4 + j, l * 4 + j, l * 4 + q, k * 4 + q))
     add('noir', v, f)
 
+# ================================================ graissage : pompe a piston, colonne, rampe (notice, p. 11) ; niveau et vidange
+noeud('fixe')
+def tuyau(mat, x, y0, y1, z, r):                                               # colonne verticale
+    v, f, n = [], [], 16
+    for y in (y0, y1):
+        for i in range(n): a = 2 * PI * i / n; v.append((x + r * math.cos(a), y, z + r * math.sin(a)))
+    f = [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)] + [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]; add(mat, v, f)
+XP = 362
+tuyau('laiton', XP, -286, 134, -128, 5); tuyau('laiton', XP, -297, -280, -128, 11); pave('fonte', XP - 14, XP + 14, -168, -112, -149, -112, 3); cyl('acier_brut', XP - 6, XP + 6, 9, 1, 24, (-140, -108))
+pave('laiton', XP - 6, XP + 6, 127, 139, -134, 4, 2); cyl('laiton', 312, 588, 5, 1, 20, (133, 0))
+for x in (321, 384, 460, 574): tuyau('laiton', x, 125, 131, 0, 3.4)
+# voyant de circulation sur le couvercle
+tuyau('laiton', XP, 163, 169, -40, 20); tuyau('huile', XP, 169, 175, -40, 7)
+# niveau rond et bouchon de vidange, sur le flanc pour etre vus (a l'arriere sur la machine)
+def hublot(x, y, z, r, niveau):
+    tour('laiton', [(x, r + 5), (x + 5, r + 5), (x + 7, r + 3), (x + 7, r), (x + 1, r), (x, r + 5)], 40, (y, z)); cyl('plaque', x - 1, x + 1.2, r, .2, 40, (y, z))
+    a0 = math.acos((niveau - y) / r); P = [(y + (r - .5) * math.cos(a0 + (2 * PI - 2 * a0) * i / 24), z + (r - .5) * math.sin(a0 + (2 * PI - 2 * a0) * i / 24)) for i in range(25)]; n = len(P)
+    v = [(x + 1.2, *p) for p in P] + [(x + 4, *p) for p in P]; add('huile', v, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)])
+    tour('verre', [(x + 5, .01), (x + 5, r), (x + 5.6, r), (x + 6.6, r * .5), (x + 7, .01)], 32, (y, z))
+hublot(648, -272, -80, 15, -272); hublot(600, -506 + 38, 20, 13, -468)
+for x, y, z in ((648, -290, -38), (600, -505, -30)): cyl('laiton', x, x + 5, 9, 1, 28, (y, z)); cyl('acier_brut', x + 5, x + 11, 6.5, .8, 6, (y, z))
+
 # ================================================ occlusion par sommet, export
 import random
-MATS = {'peinture': (.32, .48, .40, 0, .45), 'peinture_2': (.25, .38, .31, 0, .5), 'acier': (.76, .78, .78, 1, .28), 'acier_brut': (.6, .62, .62, 1, .42), 'fonte': (.47, .49, .48, .9, .5), 'laiton': (.78, .6, .3, 1, .3), 'noir': (.02, .02, .02, 0, .5), 'rouge': (.7, .16, .08, 0, .4)}
+MATS = {'peinture': (.32, .48, .40, 0, .45), 'peinture_2': (.25, .38, .31, 0, .5), 'acier': (.76, .78, .78, 1, .28), 'acier_brut': (.6, .62, .62, 1, .42), 'fonte': (.47, .49, .48, .9, .5), 'laiton': (.78, .6, .3, 1, .3), 'noir': (.02, .02, .02, 0, .5), 'rouge': (.7, .16, .08, 0, .4), 'plaque': (.85, .76, .5, 0, .4), 'huile': (.8, .42, .05, 0, .1), 'verre': (1, 1, 1, 0, .05)}
 for k, (r, g_, b, me, ru) in MATS.items():
     mt = bpy.data.materials.new(k); mt.use_nodes = True; s = mt.node_tree.nodes['Principled BSDF']
     s.inputs['Base Color'].default_value = (r, g_, b, 1); s.inputs['Metallic'].default_value = me; s.inputs['Roughness'].default_value = ru; mt.use_backface_culling = True
@@ -253,7 +275,7 @@ def bvh(noms):
     return BVHTree.FromPolygons(V, F)
 sc = bpy.context.scene; objs = {}; tri = 0; arb = {}
 for n, o in NOEUDS.items():
-    e = bpy.data.objects.new(n, None); sc.collection.objects.link(e); objs[n] = e; e.location = CONV @ Vector((0, (o[1] + 500) / 1000, o[2] / 1000))
+    e = bpy.data.objects.new(n, None); sc.collection.objects.link(e); objs[n] = e; e.location = CONV @ Vector((0, (o[1] + 538) / 1000, o[2] / 1000))
 for (n, mat), (v, f) in GEO.items():
     me = bpy.data.meshes.new(n + '_' + mat); lie = n in ('carter', 'fixe')
     glisse = n.startswith('bal') or n in ('clabot',) or n.startswith('f_')

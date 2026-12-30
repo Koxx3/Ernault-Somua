@@ -1,10 +1,10 @@
 .son-bouton { flex: none; display: inline-flex; align-items: center; gap: .5em; min-height: 40px; padding: 0 .9em 0 .7em; border: 1.5px solid var(--trait); border-radius: 999px; background: transparent; color: var(--creme); font: 550 .9375rem/1 var(--texte); white-space: nowrap; cursor: pointer; transition: border-color .2s, color .2s; }
 .son-bouton:hover { border-color: var(--creme-2); }
-.son-bouton[aria-pressed="true"] { border-color: var(--jaune); color: var(--jaune); }
+.son-bouton.actif { border-color: var(--jaune); color: var(--jaune); }
 .son-bouton svg { flex: none; }
 .son-bouton .son-ondes { display: none; }
-.son-bouton[aria-pressed="true"] .son-ondes { display: inline; }
-.son-bouton[aria-pressed="true"] .son-barre { display: none; }
+.son-bouton.actif .son-ondes { display: inline; }
+.son-bouton.actif .son-barre { display: none; }
 @media (max-width: 1080px) {
   .son-bouton { width: 44px; padding: 0; justify-content: center; }
   .son-bouton span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
