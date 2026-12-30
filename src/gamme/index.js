@@ -23,11 +23,9 @@ export function mount(el) {
   el.innerHTML = `
     <div class="gam-tete">
       <h2>La gamme, à la même échelle</h2>
-      <p>Dix machines posées sur le même sol. Choisissez-en une pour lire sa fiche.</p>
-      <div class="gam-outils">
-        <div class="gam-filtre" role="group" aria-label="Filtrer les machines">${kinds.map(([k, t], i) => `<button type="button" data-kind="${k}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
-        <div class="gam-pas"><button type="button" data-pas="-1">Précédente</button><button type="button" data-pas="1">Suivante</button></div>
-      </div>
+      <div class="gam-pas"><button type="button" data-pas="-1">Machine précédente</button><button type="button" data-pas="1">Machine suivante</button></div>
+      <p>Dix machines posées sur le même sol. Cliquez sur une machine pour lire sa fiche.</p>
+      <div class="gam-filtre" role="group" aria-label="Filtrer les machines">${kinds.map(([k, t], i) => `<button type="button" data-kind="${k}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
     </div>
     <div class="gam-frise" role="region" aria-label="Frise des machines, défilement horizontal">
       <div class="gam-piste">
@@ -57,16 +55,18 @@ export function mount(el) {
     const list = visible();
     const k = list.findIndex((p) => p.dataset.id === id);
     $('[data-pas="-1"]').disabled = k <= 0;
-    $('[data-pas="1"]').disabled = k >= list.length - 1;
+    const last = k >= list.length - 1;
+    $('[data-pas="1"]').textContent = last ? 'Revenir au début' : 'Machine suivante';
     const post = list[k];
     if (!post) return;
     if (focus) post.firstElementChild.focus({ preventScroll: true });
-    if (scroll) frieze.scrollTo({ left: post.offsetLeft + post.offsetWidth / 2 - frieze.clientWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' });
+    if (scroll) frieze.scrollTo({ left: post.offsetLeft + post.offsetWidth / 2 - frieze.clientWidth / 2, behavior: scroll === 'now' || calm.matches ? 'instant' : 'smooth' });
   }
 
   function step(d, focus) {
     const list = visible();
-    const next = list[list.findIndex((p) => p.dataset.id === current) + d];
+    const k = list.findIndex((p) => p.dataset.id === current) + d;
+    const next = list[!focus && k === list.length ? 0 : k];
     if (next) select(next.dataset.id, { focus });
   }
 
@@ -117,5 +117,5 @@ export function mount(el) {
 
   new ResizeObserver(dress).observe(track);
   dress();
-  select(current, { scroll: false });
+  select(current, { scroll: innerWidth < 860 && 'now' });
 }

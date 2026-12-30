@@ -43,16 +43,21 @@ export function mount(el) {
   const barreau = creerBarreau(); barreau.groupe.position.y = AXE; scene.add(barreau.groupe);
   const copeaux = creerCopeaux(scene);
   let machine = null, source = 'secours';
-  const brancher = (m) => { if (machine) { scene.remove(machine.racine); machine.dispose(); } machine = m; finish(m.racine); scene.add(m.racine); copeaux.surSol(m.sol); eveil = 40; };
+  const brancher = (m) => { if (machine) { scene.remove(machine.racine); machine.dispose(); } machine = m; finish(m.racine); scene.add(m.racine); copeaux.surRelief(m.relief); eveil = 40; };
+
+  // ---------- évènements pour la bande son : window « machine » { source, broche, effort, chute?, clac? }
+  let dit = '', tDit = 0, tChute = 0;
+  const dire = (plus) => window.dispatchEvent(new CustomEvent('machine', { detail: { source: 'tour', broche: Math.round(omega), effort, ...plus } }));
+  copeaux.surChute(() => { const t = performance.now(); if (t - tChute > 340) { tChute = t; dire({ chute: true }); } });
 
   // ---------- état
   const outil = { x: 226, z: 40 }, but = { x: 226, z: 40 };
   let mode = 'demo', piece = 'pion', chemin = null, iPt = 0, tDemo = 0, recul = 0;
   let marche = !calme, omega = calme ? 0 : TOURS, tours = 0, eveil = 60, bloque = 0, geste = false;
   const passe = { vol: 0, prof: 0 };
-  let volume = 0;
+  let volume = 0, profondeur = 0, effort = 0;
 
-  const barreauNeuf = () => { barreau.neuf(); copeaux.vider(); recul = 0.07; eveil = 40; };
+  const barreauNeuf = () => { barreau.neuf(); recul = 0.07; eveil = 40; };
   function demo(cle2 = piece) {
     piece = cle2; mode = 'demo'; marche = true; tDemo = 0; iPt = 0; chemin = trajectoire(piece, DUREE); barreauNeuf();
   }
@@ -62,7 +67,7 @@ export function mount(el) {
   }
   function versBut(x, z) { main(); geste = true; but.x = borne(x, XMIN, XMAX); but.z = borne(z, ZMIN, ZMAX); eveil = 40; }
 
-  const couper = (x, z) => { barreau.couper(x, z, tours, passe); volume += passe.vol; return passe.prof; };
+  const couper = (x, z) => { barreau.couper(x, z, tours, passe); volume += passe.vol; profondeur = Math.max(profondeur, passe.prof); return passe.prof; };
 
   function pasDemo(dt) {
     tDemo += dt;
@@ -94,10 +99,10 @@ export function mount(el) {
   }
 
   const etat = () => {
-    if (bloque > 0) return 'Broche arrêtée : appuyez sur Marche pour couper.';
-    if (mode === 'demo') return iPt < chemin.length - 1 ? `Démonstration : ${PIECES[piece].art}.` : `Pièce finie : ${PIECES[piece].art}.`;
-    if (!geste && calme) return `Pièce finie : ${PIECES[piece].art}. Les volants sont à vous.`;
-    return marche ? 'À vous : glissez l’outil ou tournez les volants.' : 'Broche arrêtée.';
+    if (bloque > 0) return 'La broche est arrêtée. Appuyez sur « Marche » pour couper.';
+    if (mode === 'demo') return iPt < chemin.length - 1 ? `Le tour travaille seul : il façonne ${PIECES[piece].art}.` : `${PIECES[piece].nom} terminé${piece === 'toupie' ? 'e' : ''}.`;
+    if (!geste && calme) return `${PIECES[piece].nom} terminé. Appuyez sur « Nouveau barreau », puis tournez votre pièce.`;
+    return marche ? (outil.z > barreau.frole(outil.x) + 1.5 ? 'Maintenez « Avancer l’outil » pour entrer dans l’acier.' : 'Maintenez « Vers la gauche » pour enlever de la matière.') : 'La broche est arrêtée. Appuyez sur « Marche ».';
   };
   const lire = () => {
     const r = barreau.rayon(outil.x), d = r === null ? null : r * 2;
@@ -106,9 +111,12 @@ export function mount(el) {
   };
 
   const pupitre = creerPupitre(el.lastElementChild, {
-    broche(b) { main(); marche = b; eveil = 60; },
+    broche(b) { main(); if (marche !== b) { marche = b; dire({ clac: true }); } eveil = 60; },
     neuf() { main(); marche = true; barreauNeuf(); but.x = 226; but.z = 40; outil.z = Math.max(outil.z, 34); },
-    demo: () => demo(), piece: (k) => demo(k), saisie: main,
+    principal() { if (mode === 'demo') { main(); eveil = 60; pupitre.maj(lire(), true); } else demo(); },
+    tenir(t, oui) { if (oui) { main(); touches.add(t); } else touches.delete(t); },
+    pas(t) { const [a, s] = DIR[t]; main(); versBut(but.x + (a === 'x' ? s * 5 : 0), but.z + (a === 'z' ? s * 1 : 0)); },
+    piece: (k) => demo(k), saisie: main, balayer() { copeaux.balayer(); eveil = 60; },
     volant(axe, a) {
       const mm = (a / (2 * Math.PI)) * MM_TOUR[axe];
       main(); versBut(but.x + (axe === 'x' ? mm : 0), but.z - (axe === 'z' ? mm : 0));
@@ -161,7 +169,7 @@ export function mount(el) {
     const ax = etroit ? 0.33 : 0.56, bas = el.querySelector('.tour-pupitre').offsetTop, titre = etroit ? el.querySelector('.tour-sous') : h1, haut = titre.offsetTop + titre.offsetHeight;
     const ay = (etroit ? haut + (bas - haut) * 0.56 : haut + (bas - haut) * 0.62) / H;
     cam.setViewOffset(W, H, W / 2 - ax * W, H / 2 - ay * H, W, H);
-    gl.setPixelRatio(dpr); gl.setSize(W, H, false);
+    gl.setPixelRatio(dpr); gl.setSize(W, H, false); copeaux.taille(H * dpr);
     const px = para.cx, py = para.cy; para.cx = para.cy = 0; placerCam();
     v.set(0, AXE, 0).project(cam);
     const cx = ((v.x + 1) / 2) * W, cy = ((1 - v.y) / 2) * H;
@@ -190,18 +198,22 @@ export function mount(el) {
     const cibleO = marche ? TOURS : 0;
     omega += borne(cibleO - omega, -700 * dt, 420 * dt);
     tours += (omega / 60) * dt;
-    volume = 0; bloque = Math.max(0, bloque - dt);
+    volume = 0; profondeur = 0; bloque = Math.max(0, bloque - dt);
     if (mode === 'demo') pasDemo(dt);
     else {
-      for (const k of touches) { const [a, s] = DIR[k]; versBut(but.x + (a === 'x' ? s * 42 * dt : 0), but.z + (a === 'z' ? s * 16 * dt : 0)); }
+      for (const k of touches) { const [a, s] = DIR[k]; versBut(but.x + (a === 'x' ? s * 34 * dt : 0), but.z + (a === 'z' ? s * 11 * dt : 0)); }
       pasMain(dt);
     }
+    effort += (1 - Math.exp(-volume / dt / 30000) - effort) * Math.min(1, dt * 12);
+    if (effort < 0.004) effort = 0;
+    tDit += dt;
+    if (tDit > 0.125) { const m = `${Math.round(omega / 5)} ${effort.toFixed(2)}`; if (m !== dit) { dit = m; tDit = 0; dire(); } }
     recul = Math.max(0, recul - dt * 0.12);
     barreau.synchro();
     const x = outil.x / 1000, z = outil.z / 1000;
     barreau.groupe.rotation.x = (tours % 1) * Math.PI * 2;
-    copeaux.pas(dt, volume, v.set(x, AXE, z));
     const s = lire();
+    copeaux.pas(dt, volume, profondeur, v.set(x, AXE, z), s.vc);
     machine?.poser({ x, z, tours, volX: s.volX, volZ: s.volZ, vis: ((outil.x / 6) % 1) * Math.PI * 2, recul });
     pupitre.maj(s);
     if (volume || omega > 1 || copeaux.actifs || mode === 'demo') eveil = Math.max(eveil, 3);
@@ -219,25 +231,27 @@ export function mount(el) {
     lent = dt > 0.024 && dt < 0.2 ? lent + 1 : Math.max(0, lent - 2);
     if (lent > 50 && dpr > 1) { dpr = Math.max(1, dpr - 0.5); lent = 0; cadrer(); }
   }
-  const relancer = () => { cancelAnimationFrame(id); id = 0; if (visible && actif) { avant = performance.now(); eveil = 40; id = requestAnimationFrame(image); } };
+  const relancer = () => { cancelAnimationFrame(id); id = 0;
+    if (!visible || !actif) { dit = ''; window.dispatchEvent(new CustomEvent('machine', { detail: { source: 'tour', broche: 0, effort: 0 } })); }
+    if (visible && actif) { avant = performance.now(); eveil = 40; id = requestAnimationFrame(image); } };
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; relancer(); }); io.observe(hote);
   const vis = () => { actif = !document.hidden; relancer(); }; document.addEventListener('visibilitychange', vis);
-  const ro = new ResizeObserver(cadrer); ro.observe(el);
+  const ro = new ResizeObserver(cadrer); ro.observe(el); ro.observe(el.querySelector('.tour-pupitre'));
   document.fonts?.ready.then(cadrer);
 
   if (calme) { barreau.fini(profil(piece)); mode = 'main'; outil.x = but.x = 150; outil.z = but.z = 48; }
   else demo('pion');
   recul = 0;
   cadrer();
-  const pret = chargerMachine(import.meta.env.BASE_URL + 'modeles/tour.glb')
+  const pret = chargerMachine(import.meta.env.BASE_URL + 'modeles/tour.glb', gl)
     .then((m) => { brancher(m); source = 'modele'; })
-    .catch((e) => { console.warn('Tour : géométrie de secours,', e.message); brancher(machineSecours()); })
+    .catch((e) => { console.warn('Tour : géométrie de secours,', e.message); brancher(machineSecours(gl)); })
     .then(() => eclairage).then(() => { eveil = 60; el.dataset.pret = source; });
 
   return {
     pret,
     /** État courant : outil (mm), diamètre, vitesse, mode, coût des anneaux recalculés, triangles. */
-    etat: () => ({ ...lire(), mode, source, rayons: barreau.r, copeaux: copeaux.nombre, anneaux: { ...barreau.stats }, rendu: { ...gl.info.render }, dpr }),
+    etat: () => ({ ...lire(), mode, source, rayons: barreau.r, copeaux: copeaux.nombre, ruban: copeaux.ruban, anneaux: { ...barreau.stats }, rendu: { ...gl.info.render }, dpr }),
     /** Coordonnées écran (px, dans la fenêtre) d'un point usinage (mm). */
     ecran(x, z) { const b = hote.getBoundingClientRect(); v.set(x / 1000, AXE, z / 1000).project(cam); return [b.left + ((v.x + 1) / 2) * b.width, b.top + ((1 - v.y) / 2) * b.height]; },
     aller: versBut, demo, avancer: (s) => { for (let t = 0; t < s; t += 0.05) pas(0.05); eveil = 5; },

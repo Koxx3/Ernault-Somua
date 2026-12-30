@@ -1,5 +1,5 @@
 """Tour parallele H. Ernault-Somua Cholet 435 -> public/modeles/tour.glb
-Usage : blender -b -t 4 -P outils/blender/tour.py
+Usage : blender -b -t 2 -P outils/blender/tour.py
 Toute la geometrie est ecrite dans le repere du site (metres, Y en haut, operateur vers +Z),
 puis convertie pour Blender. Un maillage par couple (noeud, materiau).
 Cotes relevees a l'oeil sur photos, calees sur la hauteur d'axe 1.10 m et l'entre-pointes 1 m."""
@@ -7,7 +7,7 @@ import bpy, bmesh, math, os
 from mathutils import Vector, Matrix
 
 RACINE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-SORTIE = os.path.join(RACINE, 'public', 'modeles', 'tour.glb')
+FINAL = os.path.join(RACINE, 'public', 'modeles', 'tour.glb'); SORTIE = FINAL[:-4] + '.tmp.glb'      # ecrit a cote, puis renomme
 AXE = 1.10
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -764,8 +764,9 @@ sc = bpy.context.scene; objs = {}
 for n, (pa, o) in NOEUDS.items():
     e = bpy.data.objects.new(n, None); sc.collection.objects.link(e); objs[n] = e
     q = Vector(o) - (Vector(NOEUDS[pa][1]) if pa else Vector()); e.location = CONV @ q
-    if pa: e.parent = objs[pa]
     if n in ECLATE: e['eclate'] = [round(float(x), 4) for x in ECLATE[n][0]]; e['ordre'] = float(ECLATE[n][1])
+for n, (pa, o) in NOEUDS.items():
+    if pa: objs[n].parent = objs[pa]
 tris = {}
 # Occlusion ambiante par sommet. Un organe mobile n'assombrit pas ce qu'il quitte : le bati ignore chariot et contre-poupee.
 INTERNE = ('boite', 'moteur', 'poupee_poulie')
@@ -842,4 +843,4 @@ def alleger(chemin):
     g['buffers'][0]['byteLength'] = len(out); j = json.dumps(g, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
     open(chemin, 'wb').write(struct.pack('<4sIIII', b'glTF', 2, 28 + len(j) + len(out), len(j), 0x4E4F534A) + j + struct.pack('<II', len(out), 0x004E4942) + out)
 alleger(SORTIE)
-print('AO', round(time.time() - t0, 1), 's'); print({k: sum(len(q) - 2 for q in f) for k, (v, f) in GEO.items()}); print('TRIANGLES', sum(tris.values()), tris); print('POIDS', os.path.getsize(SORTIE), 'MAILLAGES', len(GEO))
+print('AO', round(time.time() - t0, 1), 's'); print({k: sum(len(q) - 2 for q in f) for k, (v, f) in GEO.items()}); print('TRIANGLES', sum(tris.values()), tris); print('POIDS', os.path.getsize(SORTIE), 'MAILLAGES', len(GEO)); os.replace(SORTIE, FINAL)

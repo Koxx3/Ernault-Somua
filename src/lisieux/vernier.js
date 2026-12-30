@@ -7,10 +7,10 @@ export function createVernier(host, { years, index = 0, label, onChange }) {
   host.classList.add('lis-vernier');
   host.innerHTML = `<svg class="lis-regle" aria-hidden="true"></svg>
     <span class="lis-ecart" aria-hidden="true"></span>
-    ${years.map((y, i) => `<button type="button" tabindex="-1" data-i="${i}" aria-hidden="true">${y}</button>`).join('')}
+    ${years.map((y, i) => `<span class="an" data-i="${i}" aria-hidden="true">${y}</span>`).join('')}
     <div class="lis-coulisse" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="${y0}" aria-valuemax="${y1}"><svg aria-hidden="true"></svg><b></b></div>`;
   const rule = host.querySelector('.lis-regle'), slide = host.querySelector('.lis-coulisse'), gap = host.querySelector('.lis-ecart');
-  const tag = slide.querySelector('b'), marks = [...host.querySelectorAll('button')];
+  const tag = slide.querySelector('b'), marks = [...host.querySelectorAll('.an')];
   let w = 0, sw = 104, span = 1, cur = index, drag = null;
   const xOf = (y) => L + (y - y0) / (y1 - y0) * span;
 

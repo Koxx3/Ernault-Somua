@@ -1,6 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 64px; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--fond); color: var(--creme); font: 400 1.0625rem/1.55 var(--texte); overflow-x: clip; }
+body { margin: 0; background: var(--fond); color: var(--creme); font: 400 1.125rem/1.55 var(--texte); overflow-x: clip; }
 h1, h2, h3 { font-family: var(--affiche); font-weight: 850; font-stretch: 130%; line-height: .98; letter-spacing: -.01em; text-wrap: balance; margin: 0; }
 p { margin: 0; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: .18em; }
@@ -15,7 +15,7 @@ main > section:empty { min-height: 0; }
 .haut { position: fixed; inset: 0 0 auto; z-index: 40; background: var(--fond-3); color: var(--creme); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 var(--marge); height: 52px; }
 .haut-marque { font: 900 1.25rem/1 var(--affiche); font-stretch: 140%; text-decoration: none; }
 .haut nav { display: flex; gap: clamp(14px, 2.2vw, 34px); overflow-x: auto; scrollbar-width: none; }
-.haut nav a { white-space: nowrap; text-decoration: none; font-size: .9375rem; font-weight: 550; padding: .5em 0; border-bottom: 2px solid transparent; }
+.haut nav a { white-space: nowrap; text-decoration: none; font-size: 1rem; font-weight: 550; padding: .75em 0; border-bottom: 2px solid transparent; }
 .haut nav a:hover, .haut nav a[aria-current] { border-color: var(--jaune); }
 .barreau { position: absolute; left: 0; right: 0; top: 100%; height: 12px; pointer-events: none; }
 .barreau svg { display: block; width: 100%; height: 100%; }

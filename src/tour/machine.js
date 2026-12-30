@@ -52,7 +52,52 @@ function secours() {
   return racine;
 }
 
-function preparer(racine) {
+// Relief vu de dessus (une case par centimètre) de trois couches : fixe, traînard, transversal.
+// Les copeaux s'y posent, s'y entassent et suivent le chariot.
+const COUCHES = [['bati', 'contre_pointe', 'vis_mere', 'barre_chariotage'], ['chariot', 'volant_chariot', 'volant_transversal'], ['transversal']];
+const NC = 120, CASE = 0.01, RX = -0.3, RZ = -0.45, HAUT = 1.35;
+function lireRelief(racine, gl) {
+  const cible = new THREE.WebGLRenderTarget(NC, NC), sc = new THREE.Scene(), d = (NC * CASE) / 2;
+  const cam = new THREE.OrthographicCamera(-d, d, d, -d, 0.001, HAUT + 0.1);
+  cam.position.set(RX + d, HAUT, RZ + d); cam.up.set(0, 0, -1); cam.lookAt(RX + d, 0, RZ + d);
+  sc.overrideMaterial = new THREE.ShaderMaterial({ side: THREE.DoubleSide, blending: THREE.NoBlending,
+    vertexShader: 'varying float vY; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'varying float vY; void main(){ float v = clamp(vY / 1.5, 0., 1.) * 255.; gl_FragColor = vec4(floor(v) / 255., fract(v), 0., 1.); }' });
+  const noms = new Set(COUCHES.flat().concat('broche', 'leviers')), mailles = [], px = new Uint8Array(NC * NC * 4);
+  racine.traverse((o) => { if (!o.isMesh) return; let p = o; while (p && !noms.has(p.name)) p = p.parent; mailles.push([o, p?.name]); });
+  sc.add(racine);
+  const fond = gl.getClearColor(new THREE.Color()), alpha = gl.getClearAlpha(), omb = gl.shadowMap.autoUpdate;
+  gl.shadowMap.autoUpdate = false; gl.setClearColor(0, 0);
+  const couches = COUCHES.map((liste) => {
+    for (const [o, n] of mailles) o.visible = liste.includes(n);
+    gl.setRenderTarget(cible); gl.clear(); gl.render(sc, cam); gl.readRenderTargetPixels(cible, 0, 0, NC, NC, px);
+    const h = new Float32Array(NC * NC);
+    for (let j = 0; j < NC; j++) for (let i = 0; i < NC; i++) { const o = ((NC - 1 - j) * NC + i) * 4; h[j * NC + i] = ((px[o] + px[o + 1] / 255) / 255) * 1.5; }
+    const tas = new Float32Array(NC * NC);
+    return { h, tas, dx: 0, dz: 0, bouge: false,
+      pente(c) { // direction de la plus forte pente, si elle dépasse le talus naturel
+        const ici = h[c] + tas[c], i = c % NC, j = (c / NC) | 0; let pire = CASE * 0.85, v = null;
+        if (i < 1 || j < 1 || i > NC - 2 || j > NC - 2) return v;
+        for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { if (!a && !b) continue; const k = c + a + b * NC, q = (ici - h[k] - tas[k]) / Math.hypot(a, b); if (q > pire) { pire = q; v = [a, b]; } }
+        return v;
+      } };
+  });
+  gl.setRenderTarget(null); gl.setClearColor(fond, alpha); gl.shadowMap.autoUpdate = omb;
+  for (const [o] of mailles) o.visible = true;
+  sc.remove(racine); sc.overrideMaterial.dispose(); cible.dispose();
+  const r = { y: 0, couche: null, cell: -1 };
+  return { couches, dessus(x, z) {
+    r.y = 0; r.couche = null; r.cell = -1;
+    for (const c of couches) {
+      const i = ((x - c.dx - RX) / CASE) | 0, j = ((z - c.dz - RZ) / CASE) | 0;
+      if (i < 0 || j < 0 || i >= NC || j >= NC) continue;
+      const k = j * NC + i; if (c.h[k] > 0.01 && c.h[k] + c.tas[k] > r.y) { r.y = c.h[k] + c.tas[k]; r.couche = c; r.cell = k; }
+    }
+    return r;
+  } };
+}
+
+function preparer(racine, gl) {
   const n = {};
   racine.updateMatrixWorld(true);
   racine.traverse((o) => { if (o.name) n[o.name] ??= o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -67,30 +112,26 @@ function preparer(racine) {
   const glisse = (o, axe, d) => { if (o) o.position[axe] = repos.get(o).p[axe] + d; };
   const q = new THREE.Quaternion();
   const tourne = (o, axe, a) => { if (o) o.quaternion.multiplyQuaternions(q.setFromAxisAngle(axe, a), repos.get(o).q); };
-  // Relief sous la zone de travail, pour poser les copeaux.
-  const NX = 9, NZ = 8, x0 = -0.08, z0 = -0.12, px = 0.06, pz = 0.06, h = new Float32Array(NX * NZ);
-  const ray = new THREE.Raycaster(), bas = new THREE.Vector3(0, -1, 0), o = new THREE.Vector3();
-  for (let i = 0; i < NX; i++) for (let k = 0; k < NZ; k++) {
-    ray.set(o.set(x0 + i * px, AXE - 0.03, z0 + k * pz), bas);
-    h[i * NZ + k] = ray.intersectObject(n.bati, true)[0]?.point.y ?? 0;
-  }
-  return {
-    racine, noeuds: Object.keys(n),
-    sol(x, z) {
-      const i = Math.round((x - x0) / px), k = Math.round((z - z0) / pz);
-      return i < 0 || k < 0 || i >= NX || k >= NZ ? 0 : h[i * NZ + k];
-    },
+  const api = {
+    racine, noeuds: Object.keys(n), relief: null,
     /** x, z : pointe de l'outil en m ; tours : tours de broche ; recul : dégagement de la contre-pointe en m. */
     poser({ x, z, tours, volX, volZ, vis, recul }) {
       glisse(n.chariot, 'x', x - pointe.x); glisse(n.transversal, 'z', z - pointe.z); glisse(n.contre_pointe, 'x', calage + recul);
       tourne(n.broche, X, tours * Math.PI * 2);
       tourne(n.volant_chariot, Z, -volX); tourne(n.volant_transversal, Z, -volZ);
       tourne(n.vis_mere, X, vis); tourne(n.barre_chariotage, X, vis);
+      if (!api.relief) return;
+      const [, c, t] = api.relief.couches, dx = x - pointe.x, dz = z - pointe.z;
+      c.bouge = Math.abs(c.dx - dx) > 1e-6; t.bouge = c.bouge || Math.abs(t.dz - dz) > 1e-6;
+      c.dx = t.dx = dx; t.dz = dz;
     },
     dispose() {
       racine.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); for (const t of [].concat(m.material)) t.dispose(); } });
     },
   };
+  api.poser({ x: pointe.x, z: pointe.z, tours: 0, volX: 0, volZ: 0, vis: 0, recul: 0 });
+  api.relief = lireRelief(racine, gl);
+  return api;
 }
 
 // Le premier écran montre la zone de coupe : on ôte du bâti les volumes isolés qui la masquent
@@ -125,14 +166,14 @@ export function degager(bati, journal) {
   });
 }
 
-export const machineSecours = () => preparer(secours());
+export const machineSecours = (gl) => preparer(secours(), gl);
 
-export async function chargerMachine(url) {
+export async function chargerMachine(url, gl) {
   const rep = await fetch(url);
   if (!rep.ok) throw new Error('modèle absent');
   const buf = await rep.arrayBuffer();
   if (buf.byteLength < 20 || new DataView(buf).getUint32(0, true) !== 0x46546c67) throw new Error('fichier glTF binaire attendu');
   const g = await new GLTFLoader().parseAsync(buf, '');
   const b = g.scene.getObjectByName('bati'); if (b) degager(b);
-  return preparer(g.scene);
+  return preparer(g.scene, gl);
 }

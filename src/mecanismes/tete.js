@@ -36,6 +36,7 @@ export default {
     <p>Ensemble, ces deux angles couchent la broche, la dressent ou la placent en oblique. On perce ou on fraise ainsi
     plusieurs faces d'une pièce en un seul bridage : moins de démontages, donc moins d'erreurs de reprise. C'est la tête qui
     descend vers la pièce. La table garde sa hauteur.</p>`,
+  aide: 'Choisissez une position, ou réglez les deux angles.',
   note: 'Cinématique relevée sur photos, formes simplifiées. Les limites des curseurs sont celles du dessin.',
   create({ svg, reglages, lectures, reduit }) {
     const e = { A: 30, B: 45, vA: 30, vB: 45 };
@@ -46,8 +47,8 @@ export default {
       pos.append(q); return q;
     });
     reglages.append(pos);
-    const cA = curseur(reglages, 'Premier joint, sur le montant', { min: -90, max: 90, pas: 1, val: 30 }, (v) => { e.A = e.vA = v; dessine(); });
-    const cB = curseur(reglages, 'Second joint, au bout de la cloche', { min: -30, max: 90, pas: 1, val: 45 }, (v) => { e.B = e.vB = v; dessine(); });
+    const cA = curseur(reglages, 'Premier joint, sur le montant', { min: -90, max: 90, pas: 1, saut: 5, val: 30 }, (v) => { e.A = e.vA = v; dessine(); });
+    const cB = curseur(reglages, 'Second joint, au bout de la cloche', { min: -30, max: 90, pas: 1, saut: 5, val: 45 }, (v) => { e.B = e.vB = v; dessine(); });
     const lit = lecture(lectures, ['Le long de la table', 'En hauteur', "Vers l'opérateur"]);
 
     // montant et table fixes ; tambour décalé, axe du tambour à z = 0

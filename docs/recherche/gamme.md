@@ -9,7 +9,7 @@ Les photos de référence sont dans `~/.cache/somua-ref/gamme/` : elles ne sont 
 | Machine | Longueur et hauteur du dessin | Origine des cotes |
 |---|---|---|
 | Tour Ernault (photo de 1928) | 2,3 × 1,3 m | [P] échelle approchée |
-| HN 200, 1 m entre pointes | 2267 × 1230 mm | [D] fiche de 1954 |
+| HN 200, 1 m entre pointes | 2267 × 1230 mm | [D] fiche de 1954, hauteur choisie entre 1230 et 1300 mm |
 | Somua FH1 | 1,4 × 1,7 m | [P] échelle approchée |
 | AC 280 | 1580 × 1190 mm | [A] trois annonces d'accord |
 | Cholet 435, 1 m entre pointes | 2670 × 1400 mm | [A] Exapro |
@@ -35,7 +35,7 @@ Deux documents numérisés sont joints à la discussion [HN 200 d'usinages.com](
 | Alésage de broche | 41 mm | 52 mm |
 
 - Pour les deux : 7 ch, 18 vitesses de 32 à 1600 tr/min. Longueur : 1267 mm plus l'entre-pointes.
-- Hauteur cotée « 1230 ou 1300 » : le dessin retient 1230 mm pour le HN 200.
+- Hauteur cotée « 1230 ou 1300 », sans dire quel modèle. Le dessin du HN 200 retient 1230 mm [P], et la fiche du site le signale.
 
 **Notice « Tour modèle HN, 250 de H.D.P. » [C]**, non datée, pages 6, 7, 11 et 12
 
@@ -61,6 +61,7 @@ Deux documents numérisés sont joints à la discussion [HN 200 d'usinages.com](
 ## AC 280 [A]
 
 - 1580 × 635 × 1190 mm : [CPMO](https://www.cpmo.fr/fr/tour-a-charioter-fileter-occasion/506-tour-a-charioter-fileter-ernault-batignolles-ac-280-occasion.html), [Exapro](https://www.exapro.com/sp/ernaultsomua-ac280-15961/) et Passion-Usinages.
+- 140 mm de hauteur de pointes, 500 mm entre pointes, 280 mm au-dessus du banc, 18 vitesses, 4 ch (CPMO).
 - 900 kg nets chez CPMO, 1050 kg chez Exapro.
 - Vitesse la plus basse : 25 tr/min chez CPMO, 50 chez Machines Service. Alésage : 22 ou 25 mm. Ces désaccords ne sont pas affichés.
 - La marque Ernault-Batignolles se lit sur le bâti des exemplaires CPMO, la marque Ernault-Somua sur celui d'Exapro.
@@ -73,10 +74,12 @@ Deux documents numérisés sont joints à la discussion [HN 200 d'usinages.com](
 
 ## Fraiseuses
 
-- **Z1C de 1969 [A]** : courses 710 × 250 × 400 mm, table 1200 × 300 mm ([Machineseeker](https://www.machineseeker.fr/mss/ernault)). Autres chiffres : voir `machines.md`, partie 2.
+- **Z1C de 1969 [A]** : courses 710 × 250 × 400 mm, table 1200 × 300 mm ([Machineseeker](https://www.machineseeker.fr/ernault-somua-z1c/i-20804767)). La même annonce donne 1,7 t et 2,1 × 2,0 × 1,6 m,
+  avec une tête Huron rapportée. Le poids affiché (1350 kg) vient de Kraffter et d'Aptint. Autres chiffres : voir `machines.md`, partie 2.
   Encombrement : 1500 mm de long chez Aptint, 2000 mm pour une Z1 chez [Exapro](https://www.exapro.com/sp/ernaultsomua-z1-15974/). Désaccord non levé.
 - **Z3 CL [A]** : voir `machines.md`, partie 6.
-- **Somua FH1 [A]** : silhouette relevée sur les photos de [cette discussion](https://www.usinages.com/threads/une-nouvelle-somua-fh1.92425/). Chiffres : voir `machines.md`, partie 6.
+- **Somua FH1 [A]** : silhouette relevée sur les photos de [cette discussion](https://www.usinages.com/threads/une-nouvelle-somua-fh1.92425/). Broche et moteur : voir `machines.md`, partie 6.
+  Poids en désaccord selon les propriétaires (1750 kg, 2050 kg, 2,2 t) : non affiché.
 - Somab publie une photo d'époque dont le fichier s'appelle « fhv1-1936 ». Un forum place la FHV1 vers 1952. **Aucune date n'est affichée.**
 
 ## Commande numérique

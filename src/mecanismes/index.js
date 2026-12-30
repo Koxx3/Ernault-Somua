@@ -26,11 +26,18 @@ export function mount(hote) {
     const w = Math.floor(pans[actif].querySelector('.meca-dessin').clientWidth);
     if (w && w !== larg[actif]) { larg[actif] = w; vues[actif].layout(w); }
   }
+  function monte(i) {
+    const p = pans[i], regl = p.querySelector('.meca-reglages');
+    regl.innerHTML = `<div class="meca-aide"><p>${PLANCHES[i].aide}</p><button type="button" class="meca-bouton">Revenir au début</button></div>`;
+    p.querySelector('.meca-lecture')?.remove();
+    regl.querySelector('button').addEventListener('click', () => { monte(i); larg[i] = 0; mesure(); regl.querySelector('button').focus(); });
+    vues[i] = PLANCHES[i].create({ svg: p.querySelector('svg'), reglages: regl, lectures: p.querySelector('.meca-lit'), reduit });
+  }
   function ouvre(i, focus) {
     if (i !== actif) {
       actif = i;
       onglets.forEach((o, j) => { o.setAttribute('aria-selected', j === i); o.tabIndex = j === i ? 0 : -1; pans[j].hidden = j !== i; });
-      if (!vues[i]) vues[i] = PLANCHES[i].create({ svg: pans[i].querySelector('svg'), reglages: pans[i].querySelector('.meca-reglages'), lectures: pans[i].querySelector('.meca-lit'), reduit });
+      if (!vues[i]) monte(i);
       mesure();
     }
     if (focus) onglets[i].focus();

@@ -6,6 +6,13 @@ Pas d’étiquettes en capitales espacées au-dessus des titres, pas de point m�
 pas de cartes identiques, un seul geste fort par section.
 **Titres mesurés** (retour du commanditaire, « trop gros ») : h2 de section `clamp(1.7rem, 3.4vw, 3.2rem)` au plus, sur une ou
 deux lignes ; seul le premier écran a un lettrage géant. Une section tient en un écran et demi au plus sur bureau.
+
+**Public : des personnes âgées, souvent d'anciens du métier (consigne du commanditaire).** Usage évident sans apprentissage, sans
+tout grossir (« ils ont de bons yeux ») : texte courant 17-18 px, jamais sous 16 px ; cibles d'au moins 44 px ; boutons nommés par un
+verbe clair (« Démonter », « Remonter », « Suivant ») ; jamais de geste obligatoire (glisser, pincer, survol) sans bouton équivalent ;
+une seule action principale par section, visible d'emblée, avec une phrase d'aide courte ; un bouton « Revenir au début » dès
+qu'on peut se perdre ; animations lentes et interruptibles ; rien ne disparaît tout seul ; vocabulaire d'atelier, pas d'anglais.
+
 Essai d'une section seule en dev : `/?seul=<lot>`.
 
 Site : Vite + three 0.188 + CSS nu, aucun framework. Jetons dans `src/tokens.css` (à utiliser, ne pas en créer

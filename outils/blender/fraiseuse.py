@@ -63,8 +63,8 @@ PARTS = {
     'glissieres': ('console', (0, .05, 0), .60),
     'semelle': ('transversal', (0, 0, TZ), .45), 'vis_transversale': ('transversal', (0, 0, .82), .40), 'tablier': ('transversal', (0, 0, .86), .25),
     'boite_avances': ('transversal', (-.35, 0, TZ), .30), 'carter_table': ('transversal', (-.80, 0, TZ), .15), 'flexibles': ('transversal', (-.35, -.12, TZ), .15),
-    'plateau': ('table', (0, .30, TZ), .35), 'vis_table': ('table', (0, .13, TZ), .40), 'ecrou': ('table', (.22, .13, TZ), .45),
-    'palier_gauche': ('table', (-.30, .30, TZ), .20), 'palier_droit': ('table', (.30, .30, TZ), .20),
+    'plateau': ('table', (0, .20, TZ), .35), 'vis_table': ('table', (0, .09, TZ), .40), 'ecrou': ('table', (.22, .09, TZ), .45),
+    'palier_gauche': ('table', (-.30, .20, TZ), .20), 'palier_droit': ('table', (.30, .20, TZ), .20),
     'volant_table_roue': ('volant_table', (0, 0, TZ + .42), .05), 'volant_table_vernier': ('volant_table', (0, 0, TZ + .22), .12),
     'volant_console_roue': ('volant_console', (0, 0, 1.28), .05), 'volant_console_vernier': ('volant_console', (0, 0, 1.08), .12),
     'volant_transversal_roue': ('volant_transversal', (0, 0, 1.28), .05), 'volant_transversal_vernier': ('volant_transversal', (0, 0, 1.08), .12),
@@ -79,11 +79,11 @@ GROUPS = set(NODES)
 for n, (q, e, k) in PARTS.items(): NODES[n] = (q, NODES[q][1], {'eclate': [round(v, 3) for v in e], 'ordre': k})
 HEADIN = ['arbre_broche', 'tirant', 'fraise', 'couple_conique', 'roulement_haut', 'roulement_bas', 'renvoi_tete']
 INNER = {n: [n] for n in ('boite_vitesses', 'vis_verticale', 'vis_table', 'ecrou', 'vis_transversale', 'couple_conique', 'renvoi_tete', 'roulement_haut', 'roulement_bas')}
-INNER.update({n: ['arbre_broche', 'tirant', 'fraise'] for n in ('arbre_broche', 'tirant', 'fraise')})     # hidden or rotating: own occlusion only
+INNER.update({n: [n] for n in ('arbre_broche', 'tirant', 'fraise')})     # hidden or rotating: own occlusion only
 BM = {n: bmesh.new() for n in NODES}
 
 # ---------------------------------------------------------------- primitives
-STEP = 0.052
+STEP = 0.060
 def add(node, mat, bm, bevel=0, seg=2, ang=30, recalc=True, grid=True, hook=None):
     if recalc: bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if bevel:
@@ -114,13 +114,13 @@ def frame(axis):
     u = (u - w * u.dot(w)).normalized()
     return u, w.cross(u), w
 
-def box(node, mat, x0, x1, y0, y1, z0, z1, b=0.003, seg=2, rot=None, grid=True):
+def box(node, mat, x0, x1, y0, y1, z0, z1, b=0.003, seg=2, rot=None, grid=True, hook=None):
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
     s = Vector((x1 - x0, y1 - y0, z1 - z0)); c = Vector((x0 + x1, y0 + y1, z0 + z1)) / 2
     for v in bm.verts:
         p = Vector((v.co.x * s.x, v.co.y * s.y, v.co.z * s.z))
         v.co = (rot @ p if rot else p) + c
-    add(node, mat, bm, min(b, min(abs(s.x), abs(s.y), abs(s.z)) * 0.3), seg, grid=grid)
+    add(node, mat, bm, min(b, min(abs(s.x), abs(s.y), abs(s.z)) * 0.3), seg, grid=grid, hook=hook)
 
 def prism(node, mat, pts, axis, a, b, bev=0.003, seg=2, hook=None):
     """Extrude a 2D polygon. axis 'x': pts=(z,y); 'y': pts=(x,z); 'z': pts=(x,y)."""
@@ -226,7 +226,7 @@ def loft(node, mat, rings, cap=True):
 def teeth(z, m, r):   # (angle, radial offset from the pitch circle) of one gear outline
     out = []
     for k in range(z):
-        for f, d in ((-.33, -1.2), (-.245, -.35), (-.17, .45), (-.10, 1.0), (.10, 1.0), (.17, .45), (.245, -.35), (.33, -1.2)): out.append(((k + f) * 2 * pi / z, d * m))
+        for f, d in ((-.32, -1.2), (-.225, -.1), (-.10, 1.0), (.10, 1.0), (.225, -.1), (.32, -1.2)): out.append(((k + f) * 2 * pi / z, d * m))
     return out
 
 def spur(node, x, y, z0, z1, z, m, ph=0, hub=.018, mat='acier'):
@@ -243,14 +243,14 @@ def bevelgear(node, apex, axis, r, z, ph=0, back=.010, mat='acier'):
     loft(node, mat, [ring(.66), ring(1)])
     lathe(node, mat, apex + w * (r - .001), axis, [(0, 0), (r * .93, 0), (r * .93, .002), (r * .72, back * .6), (r * .60, back), (0, back)], 36)
 
-def bearing(node, o, axis, ri, re, w, n=11):
+def bearing(node, o, axis, ri, re, w, n=11, k=36):
     """Open ball bearing centred on o."""
     a = Vector(axis).normalized(); o = Vector(o) - a * w / 2; g = (re - ri); rb = g * .26; rm = (ri + re) / 2; u, v, _ = frame(axis); c = .0008
     for r0, r1 in ((ri, ri + g * .30), (re - g * .30, re)):
         rings = [(r0, c), (r0 + c, 0), (r1 - c, 0), (r1, c), (r1, w - c), (r1 - c, w), (r0 + c, w), (r0, w - c), (r0, c)]
-        lathe(node, 'acier', o, axis, rings, 36)
-    lathe(node, 'laiton', o, axis, [(rm - .0012, w * .30), (rm + .0012, w * .30), (rm + .0012, w * .70), (rm - .0012, w * .70), (rm - .0012, w * .30)], 36)
-    for i in range(n): t = 2 * pi * i / n; ball(node, 'acier', o + a * w / 2 + (u * cos(t) + v * sin(t)) * rm, rb, 10)
+        lathe(node, 'acier', o, axis, rings, k)
+    lathe(node, 'laiton', o, axis, [(rm - .0012, w * .30), (rm + .0012, w * .30), (rm + .0012, w * .70), (rm - .0012, w * .70), (rm - .0012, w * .30)], k)
+    for i in range(n): t = 2 * pi * i / n; ball(node, 'acier', o + a * w / 2 + (u * cos(t) + v * sin(t)) * rm, rb, 8)
 
 def screw(node, mat, o, axis, r, L, pitch, n=12):
     """Trapezoidal lead screw, true helix."""
@@ -393,7 +393,6 @@ N = 'socle'
 seam(N, -.331, .331, .1365, .1385, -.801, .2355)
 N = 'colonne'
 seam(N, -.1365, .1365, .624, .6265, -.6415, -.2685)
-seam(N, -.1165, .1165, 1.5995, 1.6015, -.601, -.284)
 seam('carter_gauche', -.1185, -.1150, .8792, 1.3008, -.6008, -.3092)
 for s in (-1, 1): fillet(N, 'peinture', (s * .135, .605 + .02, -.64), (s * .135, .605 + .02, -.27), (s, 0, 0), (0, 1, 0), .022)
 N = 'socle'
@@ -417,7 +416,7 @@ N = 'pupitre'
 cyl(N, 'peinture', (.50, .424, .08), (0, 1, 0), .062, .012, 40, .002)
 for i in range(4): t = i * pi / 2 + .7; chc(N, (.50 + .05 * cos(t), .435, .08 + .05 * sin(t)), (0, 1, 0), .005)
 cyl(N, 'peinture', (.50, .434, .08), (0, 1, 0), .036, .05, 32, .004); flare(N, 'peinture', (.50, .4355, .08), (0, 1, 0), .036, .010)
-seam(N, .3235, .6045, .4115, .4135, -.5535, .2045)
+seam('coffret', .3235, .6045, .4115, .4135, -.5535, .2045)
 tube(N, 'noir', [(.70, .52, .22), (.68, .47, .24), (.63, .43, .19), (.605, .38, .12), (.60, .35, .06)], .0065, 8, k=8)
 cyl(N, 'noir', (.602, .35, .06), (1, 0, 0), .012, .014, 6, .002)
 tube(N, 'peinture', [(.50, .465, .08), (.58, .475, .13), (.72, .56, .27)], .021, 16)
@@ -466,6 +465,7 @@ N = 'carter_gauche'
 # articulated coolant hose, clear of the head at any angle
 hp = spline([(-.16, 1.29, -.36), (-.20, 1.40, -.30), (-.29, 1.42, -.22), (-.33, 1.30, -.15), (-.31, 1.16, -.11), (-.24, 1.09, -.07), (-.17, 1.075, -.04)], 5)
 cyl(N, 'laiton', (-.16, 1.295, -.36), (0, 1, 0), .013, .018, 6, .002)
+tube(N, 'noir', hp, .0072, 8, False)
 for a, b in zip(hp, hp[1:]): lathe(N, 'noir', a, b - a, [(0, 0), (.0075, 0), (.0115, .004), (.0125, .010), (.0110, .016), (.0085, .020), (0, .020)], 12)
 lathe(N, 'laiton', hp[-1], hp[-1] - hp[-2], [(0, 0), (.0105, .001), (.0105, .010), (.0055, .034), (.004, .034), (.004, .028), (0, .028)], 20)
 N = 'flexibles'
@@ -489,7 +489,7 @@ N = 'semelle'
 box(N, 'peinture', -.36, .36, .655, .858, -.17, .235, .010, 3)
 box(N, 'fonte', -.55, .55, .852, .876, -.135, .165, .003)
 box(N, 'peinture', .34, .545, .725, .853, -.13, .20, .010, 3)
-box(N, 'peinture', -.17, -.345, .69, .845, .225, .262, .005)
+box(N, 'peinture', -.345, -.17, .69, .845, .225, .262, .005)
 prism(N, 'peinture', rrect(-.335, -.18, .70, .835, .010), 'z', .260, .266, .001)
 for x, y in corners(-.335, -.18, .70, .835, .012): chc(N, (x, y, .266), (0, 0, 1), .005)
 N = 'semelle'
@@ -499,7 +499,7 @@ seam(N, .3405, .3425, .724, .854, -.1312, .2012)
 prism('tablier', 'noir', [(-.161, .464), (-.181, .4845), (-.181, .6655), (-.1205, .716), (.2355, .716), (.251, .7005), (.251, .5845), (.2255, .559), (.0855, .539), (.0305, .474), (.0155, .464)], 'z', .2345, .2365, 0)
 prism(N, 'noir', rrect(-.336, -.179, .699, .836, .0105), 'z', .2612, .2622, 0)
 prism('boite_avances', 'noir', rrect(-.593, -.362, .594, .843, .0105), 'z', .2447, .2460, 0)
-seam('carter_table', -.5995, -.5975, .584, .851, -.1012, .2462)
+seam('carter_table', -.5985, -.5970, .602, .838, -.094, .236)
 fillet('tablier', 'peinture', (-.12, .7150, .236), (.235, .7150, .236), (0, 0, 1), (0, 1, 0), .012)
 for x, y in ((-.27, .855), (.27, .855), (.46, .8455)): cyl(N, 'laiton', (x, y, .20), (0, 1, 0), .0055, .007, 6, .001); ball(N, 'laiton', (x, y + .008, .20), .003, 8)
 N = 'boite_avances'
@@ -580,7 +580,7 @@ for s in (-1, 1):
     e = L + .022
     prism(N, 'peinture', [(s * (e - .004), .868), (s * (e - .004), .882), (s * (e + .195), .866), (s * (e + .20), .862), (s * (e + .20), .846), (s * (e + .194), .846), (s * (e + .194), .858)], 'z', -.17, .17, .002)
     if s < 0: box(N, 'peinture', *sorted((s * (e - .002), s * (e + .195))), .868, .915, -.172, -.160, .003)
-screw('vis_table', 'acier', (-.575, .866, 0), (1, 0, 0), .0095, 1.15, .012)
+screw('vis_table', 'acier', (-.575, .866, 0), (1, 0, 0), .0095, 1.15, .015, 10)
 lathe('ecrou', 'laiton', (-.03, .866, 0), (1, 0, 0), [(.010, 0), (.0225, 0), (.0225, .008), (.0165, .009), (.0165, .058), (.0155, .060), (.010, .060), (.010, 0)], 36)
 for i in range(4): t = pi / 4 + i * pi / 2; chc('ecrou', (-.030, .866 + .0195 * sin(t), .0195 * cos(t)), (-1, 0, 0), .0022)
 
@@ -660,10 +660,10 @@ box(N, 'peinture', -.105, -.065, AY + .100, AY + .130, -.03, .01, .004); chc(N, 
 
 # ================================================================ TETE_B: spindle housing, turns about x
 N = 'bloc_broche'
-lathe(N, 'peinture', (BX + .0005, AY, 0), (1, 0, 0), [(0, .006), (.080, .006), (.086, 0), (RB + .001, 0), (RB + .003, .002), (RB + .003, .012), (RB, .016), (RB * .97, .030), (.095, .050), (.085, .072), (0, .076)], 72)
+lathe(N, 'peinture', (BX + .0005, AY, 0), (1, 0, 0), [(0, .066), (.082, .066), (.082, .004), (.086, 0), (RB + .001, 0), (RB + .003, .002), (RB + .003, .012), (RB, .016), (RB * .97, .030), (.095, .050), (.085, .072), (0, .076)], 72)
 def oct_(a, b, c): return [(-a + c, -b), (-a, -b + c), (-a, b - c), (-a + c, b), (a - c, b), (a, b - c), (a, -b + c), (a - c, -b)]
-prism(N, 'peinture', [(SX + p[0], p[1]) for p in oct_(.056, .060, .018)], 'y', AY - .158, AY + .132, .007, 3)
-box(N, 'peinture', .040, .105, AY - .085, AY + .085, -.103, .103, .020, 4)
+prism(N, 'peinture', [(SX + p[0], p[1]) for p in oct_(.056, .060, .018)], 'y', AY - .158, AY + .132, .007, 3, pocket(0, -1, (0, AY - .078, -.044), (0, AY + .078, .044), .085))
+box(N, 'peinture', .040, .105, AY - .085, AY + .085, -.103, .103, .020, 4, hook=pocket(0, -1, (0, AY - .070, -.066), (0, AY + .070, .066), .060))
 prism(N, 'peinture', [(SX + p[0], p[1]) for p in oct_(.050, .072, .018)], 'y', AY - .150, AY - .105, .006, 3)
 cyl(N, 'peinture', (SX, AY + .130, 0), (0, 1, 0), .046, .014, 40, .003); cyl(N, 'fonte', (SX, AY + .143, 0), (0, 1, 0), .030, .010, 32)
 for s in (-1, 1):
@@ -726,10 +726,9 @@ G1 = (MX, MY); G2 = (MX - .012, MY - math.sqrt(.075 ** 2 - .012 ** 2)); q = math
 def pair(a, b, za, zb, z0, w=.018):
     t = math.atan2(b[1] - a[1], b[0] - a[0]); spur(N, *a, z0, z0 + w, za, M, t); spur(N, *b, z0 + .001, z0 + w - .001, zb, M, t + pi + pi / zb)
 pair(G1, G2, 20, 40, -.525); pair(G1, G2, 26, 34, -.485); pair(G1, G2, 32, 28, -.445); pair(G2, G3, 24, 46, -.395, .022)
-G4 = (MX + .005, MY + .105); spur(N, *G4, -.50, -.482, 38, M); spur(N, *G4, -.455, -.437, 30, M)
-for (x, y), r in ((G1, .0110), (G2, .0120), (G3, .0130), (G4, .0110)):
+for (x, y), r in ((G1, .0110), (G2, .0120), (G3, .0130)):
     cyl(N, 'acier', (x, y, -.548), (0, 0, 1), r, .206, 28, .0012)
-    for z in (-.541, -.350): bearing(N, (x, y, z), (0, 0, 1), r, r + .0165, .011, 9)
+    for z in (-.541, -.350): bearing(N, (x, y, z), (0, 0, 1), r, r + .0165, .011, 9, 24)
 # selector forks and their rods
 for (x, y), z in (((MX - .045, MY + .052), -.4705), ((MX - .055, MY - .015), -.4235)):
     cyl(N, 'acier', (x, y, -.548), (0, 0, 1), .0055, .206, 16); cyl(N, 'laiton', (x, y, z - .011), (0, 0, 1), .0125, .022, 20)
@@ -822,5 +821,16 @@ for n, ob in objs.items():
     ob.data.calc_loop_triangles(); k = len(ob.data.loop_triangles); tot += k; print('TRI', n, k)
 bpy.ops.export_scene.gltf(filepath=TMP, export_format='GLB', export_yup=True, export_apply=True, export_extras=True,
                           export_texcoords=False, export_tangents=False, export_animations=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_cameras=False, export_lights=False)
+# COLOR_0 to 8 bits: a third of the weight of the attribute, no visible loss
+import struct, json, array
+raw = open(TMP, 'rb').read(); nj = struct.unpack('<I', raw[12:16])[0]; js = json.loads(raw[20:20 + nj]); bn = raw[28 + nj:]; col = {p['attributes'].get('COLOR_0') for m in js['meshes'] for p in m['primitives']}
+views, blob = [], bytearray()
+use = {a['bufferView']: i for i, a in enumerate(js['accessors'])}
+for i, v in enumerate(js['bufferViews']):
+    d = bn[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]; a = js['accessors'][use[i]]
+    if use[i] in col and a['componentType'] == 5123: d = bytes((x + 128) // 257 for x in array.array('H', d)); a['componentType'] = 5121; a['normalized'] = True
+    v['byteOffset'] = len(blob); v['byteLength'] = len(d); blob += d + b'\0' * (-len(d) % 4)
+js['buffers'] = [{'byteLength': len(blob)}]; h = json.dumps(js, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4)
+open(TMP, 'wb').write(struct.pack('<4sIII4s', b'glTF', 2, 28 + len(h) + len(blob), len(h), b'JSON') + h + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
 os.replace(TMP, OUT)     # atomic: the page never reads a half-written file
 print('SECONDS', round(time.time() - T0_, 1)); print('TOTAL', tot, 'triangles', os.path.getsize(OUT), 'octets')

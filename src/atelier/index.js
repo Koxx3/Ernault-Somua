@@ -82,8 +82,8 @@ export function mount(el) {
       legende.append(b)
     }
     if (r.curseurs) {
-      for (const [k, nom, max] of [['a', 'Rotation du corps', 90], ['b', 'Rotation de la tête', 90]]) {
-        const l = el$(`<label class="atl-angle"><span>${nom}</span><output>0°</output><input type="range" min="-${max}" max="${max}" step="1" data-tete="${k}"></label>`)
+      for (const [k, nom, min, max] of [['a', 'Rotation du corps', -90, 90], ['b', 'Rotation de la tête', -90, 45]]) {
+        const l = el$(`<label class="atl-angle"><span>${nom}</span><output>0°</output><input type="range" min="${min}" max="${max}" step="1" data-tete="${k}"></label>`)
         const i = l.querySelector('input')
         i.addEventListener('input', () => { tete[k] = +i.value; ecrireTete(); scene?.orienter(tete.a, tete.b) })
         legende.append(l)

@@ -110,6 +110,8 @@ export function mount(el) {
   <div class="rec-arbre" tabindex="0" role="region" aria-label="Schéma de filiation, défilable">${tree()}</div>
   <div class="rec-pied">
     <button type="button" class="rec-jouer"></button>
+    <button type="button" class="rec-pas" data-pas="-1">Date précédente</button>
+    <button type="button" class="rec-pas" data-pas="1">Date suivante</button>
     <label class="rec-regle"><span class="evite">Année</span><input type="range" min="0" max="1000" value="1000" aria-label="Avancer dans le temps"></label>
   </div>
   <div class="rec-legende"><b></b><p></p><figure hidden><img alt=""><figcaption></figcaption></figure></div>`;
@@ -151,7 +153,7 @@ export function mount(el) {
     let i = 0;
     events.forEach((e, k) => { if (x(e[0]) <= pos + 0.5) i = k; });
     dots.forEach((d, k) => d.classList.toggle('passe', x(events[k][0]) <= pos + 0.5));
-    if (running && i !== current) hold = 1500;
+    if (running && i !== current) hold = 2600;
     caption(i);
     if (running && box.scrollWidth > box.clientWidth) box.scrollLeft = (pos / 1420) * box.scrollWidth - box.clientWidth / 2;
   }
@@ -169,13 +171,20 @@ export function mount(el) {
 
   function set(on) {
     running = on;
-    play.textContent = on ? 'Arrêter' : 'Dérouler';
+    play.textContent = on ? 'Arrêter' : 'Dérouler l\'histoire';
     if (on) { if (pos >= x1 - 1) { pos = x0; current = -1; } last = performance.now(); requestAnimationFrame(tick); }
   }
 
   play.addEventListener('click', () => { set(!running); render(); });
   range.addEventListener('input', () => { set(false); pos = x0 + (range.value / 1000) * (x1 - x0); render(); });
   dots.forEach((d, i) => d.addEventListener('click', () => { set(false); pos = x(events[i][0]) + 1; render(); }));
+  el.querySelectorAll('.rec-pas').forEach((b) => b.addEventListener('click', () => {
+    set(false);
+    const i = Math.max(0, Math.min(events.length - 1, current + Number(b.dataset.pas)));
+    pos = x(events[i][0]) + 1;
+    render();
+    if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: (pos / 1420) * box.scrollWidth - box.clientWidth / 2, behavior: 'smooth' });
+  }));
   set(false);
   render();
 

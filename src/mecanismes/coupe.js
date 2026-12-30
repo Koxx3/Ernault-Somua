@@ -1,7 +1,7 @@
 import { tours, PLAGES, TAU } from './geom.js';
 import { el, set, d, f, rect, ligne, mot, cote, nb, choix, curseur, bouton, lecture } from './svg.js';
 
-const D0 = 8, D1 = 500, N0 = 20, N1 = 5000;
+const D0 = 8, D1 = 500, N0 = 10, N1 = 10000;
 const DROITES = [10, 16, 25, 40, 63, 100, 160, 250];
 
 export default {
@@ -12,13 +12,14 @@ export default {
     <p>À vitesse de coupe égale, une petite pièce doit tourner plus vite qu'une grande. En échelle logarithmique,
     chaque vitesse de coupe devient une droite : on part du diamètre, on monte jusqu'à la droite, on lit le nombre de tours.
     Un coup d'œil remplace le calcul.</p>`,
-  note: 'Vitesses de coupe : ordres de grandeur usuels en tournage. Rotation montrée vingt fois trop lente.',
+  aide: 'Choisissez la matière, l\'outil et le diamètre, puis lisez les tours par minute.',
+  note: 'Vitesses de coupe : ordres de grandeur usuels en tournage. Rotation ralentie vingt fois.',
   create({ svg, reglages, lectures, reduit }) {
     const e = { D: 60, mat: 'acier', out: 'ars', vc: 28, a: 0.4, marche: !reduit, tenu: false };
     const milieu = () => { const [a, b] = PLAGES[e.out][e.mat]; e.vc = Math.round(Math.sqrt(a * b)); cV.input.min = a; cV.input.max = b; };
     choix(reglages, 'mat', 'Matière', [['acier', 'Acier'], ['fonte', 'Fonte'], ['laiton', 'Laiton']], e.mat, (v) => { e.mat = v; milieu(); dessine(); });
     choix(reglages, 'outil', 'Outil', [['ars', 'Acier rapide (ARS)'], ['carbure', 'Carbure']], e.out, (v) => { e.out = v; milieu(); dessine(); });
-    const cD = curseur(reglages, 'Diamètre de la pièce', { min: 0, max: 1, pas: 0.005, val: 0 }, (v) => { e.D = Math.round(10 * Math.pow(30, v)); dessine(); });
+    const cD = curseur(reglages, 'Diamètre de la pièce', { min: 0, max: 1, pas: 0.005, saut: 0.05, val: 0 }, (v) => { e.D = Math.round(10 * Math.pow(30, v)); dessine(); });
     const cV = curseur(reglages, 'Vitesse de coupe', { min: 20, max: 35, pas: 1, val: 28 }, (v) => { e.vc = v; dessine(); });
     milieu();
     const lit = lecture(lectures, ['Calcul', 'Broche']);
@@ -34,7 +35,7 @@ export default {
       C = { r: Math.min(duo ? 150 : 128, wP / 2 - 44) };
       C.x = duo ? C.r + 14 : w / 2 - 28; C.y = duo ? C.r + 90 : C.r + 46;
       const hP = C.y + C.r + 54;
-      B = duo ? { x: wP + 66, y: 48, w: w - wP - 84, h: 420 } : { x: 54, y: hP + 48, w: w - 68, h: 360 };
+      B = duo ? { x: wP + 72, y: 48, w: w - wP - 90, h: 420 } : { x: 60, y: hP + 48, w: w - 74, h: 360 };
       const H = duo ? 530 : B.y + B.h + 62;
       set(svg, { viewBox: `0 0 ${f(w)} ${f(H)}`, height: f(H) });
       g = {};
@@ -52,12 +53,12 @@ export default {
       g.co = cote(svg, 0, 0, 'Ø 60 mm'); g.cvc = cote(svg, 0, 0, '26 m/min');
       // abaque
       const p = el('g', {}, svg);
-      mot(p, B.x - (duo ? 48 : 48), B.y - 24, 'Tours par minute', 'start', 'meca-titre-vue');
+      mot(p, B.x - 54, B.y - 24, 'Tours par minute', 'start', 'meca-titre-vue');
       const id = duo ? 'meca-ab-d' : 'meca-ab-m';
       rect(el('clipPath', { id }, el('defs', {}, p)), B.x, B.y, B.w, B.h, '');
       rect(p, B.x, B.y, B.w, B.h, 'meca-plein-2');
       for (const D of [10, 20, 50, 100, 200, 500]) { ligne(p, lx(D), B.y, lx(D), B.y + B.h, 'meca-grille'); mot(p, lx(D) - (D === 500 ? 6 : 0), B.y + B.h + 22, String(D), D === 500 && !duo ? 'middle' : 'middle'); }
-      for (const n of [20, 50, 100, 200, 500, 1000, 2000, 5000]) { ligne(p, B.x, ly(n), B.x + B.w, ly(n), 'meca-grille'); mot(p, B.x - 8, ly(n) + 5, nb(n), 'end'); }
+      for (const n of [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]) { ligne(p, B.x, ly(n), B.x + B.w, ly(n), 'meca-grille'); mot(p, B.x - 8, ly(n) + 5, nb(n), 'end'); }
       mot(p, B.x + B.w, B.y + B.h + 46, 'Diamètre en mm', 'end', 'meca-titre-vue');
       const dans = el('g', { 'clip-path': `url(#${id})` }, p);
       g.zone = el('path', { class: 'meca-zone' }, dans);

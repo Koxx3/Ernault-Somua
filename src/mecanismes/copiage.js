@@ -24,6 +24,7 @@ export default {
     jusqu'à refermer le tiroir. L'outil, porté par la même coulisse, refait donc le même trajet sur la pièce.</p>
     <p>Une pression légère suffit sur le gabarit : c'est l'huile qui fournit l'effort de coupe. Ernault présente son tour à copier
     en 1946. Le Pilote en prolonge l'idée avec des cycles automatiques.</p>`,
+  aide: 'Choisissez un gabarit. Vous pouvez aussi tirer ses points rouges.',
   note: 'Schéma de principe, cotes en exemple. La notice du S Pilote donne une coulisse inclinée à 30° : le dessin reprend cet angle, qui permet de monter les épaulements.',
   create({ svg, reglages, lectures, reduit }) {
     const e = { pts: FORMES.arbre.map((p) => [...p]), xc: 0, X: 10, s: 0, v: 0, q: 0, dep: 0, phase: 'passe', t: 0, marche: !reduit, tenu: -1 };
@@ -31,11 +32,11 @@ export default {
     const place = () => { e.X = contact(e.pts, e.xc); e.s = sortie(gabarit(e.pts, e.X)); };
     const neuf = () => { e.xc = xc0(); e.phase = 'passe'; e.t = 0; e.v = 0; place(); };
     neuf();
-    if (reduit) { e.X = 2.5; e.xc = 2.5 + sortie(gabarit(e.pts, 2.5)) * Math.sin(INCL); e.v = -1; }
+    if (reduit) { e.X = 2.5; e.xc = 2.5 + sortie(gabarit(e.pts, 2.5)) * Math.sin(INCL); place(); }
 
-    choix(reglages, 'forme', 'Gabarit de départ', [['arbre', 'Arbre épaulé'], ['quille', 'Quille'], ['cone', 'Cône']], 'arbre', (v) => { e.pts = FORMES[v].map((p) => [...p]); neuf(); if (!e.marche) { e.xc = 5; place(); } layout(large); });
+    choix(reglages, 'forme', 'Gabarit', [['arbre', 'Arbre épaulé'], ['quille', 'Quille'], ['cone', 'Cône']], 'arbre', (v) => { e.pts = FORMES[v].map((p) => [...p]); neuf(); if (!e.marche) { e.xc = 5; place(); } layout(large); });
     const barre = document.createElement('div'); barre.className = 'meca-barre'; reglages.append(barre);
-    const bM = bouton(barre, '', () => { e.marche = !e.marche; nom(); });
+    const bM = bouton(barre, '', () => { e.marche = !e.marche; if (!e.marche) e.v = 0; nom(); dessine(); });
     const nom = () => { bM.textContent = e.marche ? "Arrêter l'avance" : "Lancer l'avance"; }; nom();
     bouton(barre, 'Barre neuve', () => { neuf(); dessine(); });
     const lit = lecture(lectures, ['Tiroir', 'Outil', 'Rayon palpé et copié']);
@@ -43,7 +44,7 @@ export default {
     let large = 800, k, x0, yT, yW, g, H;
     function layout(w) {
       large = w; svg.replaceChildren();
-      const duo = w >= 640, wS = duo ? w * 0.62 : w;
+      const duo = w >= 640, wS = duo ? Math.min(w * 0.62, w - 296) : w;
       x0 = duo ? 56 : 40; k = (wS - x0 - (duo ? 92 : 62)) / 10;
       yT = 60 + COP.brut * k; yW = yT + (duo ? 150 : 128) + COP.brut * k;
       const hS = yW + COP.brut * k + 20;
@@ -94,7 +95,7 @@ export default {
           const b = svg.getBoundingClientRect(), z = large / b.width;
           deplace(i, ((ev.clientX - b.left) * z - x0) / k, (yT - (ev.clientY - b.top) * z) / k);
         });
-        const fin = () => { if (e.tenu === i) { e.tenu = -1; neuf(); dessine(); } };
+        const fin = () => { if (e.tenu === i) { e.tenu = -1; neuf(); if (!e.marche) { e.xc = 5; place(); } dessine(); } };
         h.addEventListener('pointerup', fin); h.addEventListener('pointercancel', fin);
         h.addEventListener('keydown', (ev) => {
           const m = { ArrowUp: [0, 0.1], ArrowDown: [0, -0.1], ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0] }[ev.key];
@@ -178,7 +179,7 @@ export default {
         const s = ((q.i * 34 + v * e.q) % t.l + t.l) % t.l, [x, y, an] = surLigne(t.pts, s);
         set(q.e, { visibility: 'visible', transform: `translate(${f(x)} ${f(y)}) rotate(${f(an + (v < 0 ? 180 : 0))})` });
       }
-      lit(sens ? (sens > 0 ? 'ouvert, vérin poussé' : 'ouvert, vérin rappelé') : 'au milieu, fermé', sens ? (sens > 0 ? "plonge vers l'axe" : "s'écarte de l'axe") : 'suit un cylindre',
+      lit(sens ? (sens > 0 ? 'ouvert, vérin poussé' : 'ouvert, vérin rappelé') : 'au milieu, fermé', sens ? (sens > 0 ? "plonge vers l'axe" : "s'écarte de l'axe") : e.marche ? 'suit un cylindre' : "à l'arrêt",
         `${nb(r * 10, 1)} mm`);
     }
     function tick(dt) {

@@ -258,11 +258,14 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
       bouge = s.vitesse.pas(dt) || bouge
       if (s.vitesse.v) { s.angle += s.vitesse.v * dt; bouge = true }
     }
-    machine.lev.cible = g.leviers || 0
+    suivreRegime(g.tourne?.broche || 0)
+    const lev = g.leviers || 0
+    if (Math.sign(lev) !== Math.sign(machine.lev.cible) && lev) signaler(true)
+    machine.lev.cible = lev
     bouge = machine.lev.pas(dt) || bouge
     if (film) avancerFilm(dt)
     bouge = eclat.pas(dt) || bouge || !!film
-    demonter(machine, eclat.v)
+    if (demonter(machine, eclat.v)) signaler(true)
     if (eclat.v > 0.05 && joue) { tournerPignons(machine, dt); bouge = bouge || machine.pignons.length > 0 }
     if (r.tete_a) { r.tete_a.tete.cible = tete.a * RAD; bouge = r.tete_a.tete.pas(dt) || bouge }
     if (r.tete_b) { r.tete_b.tete.cible = tete.b * RAD; bouge = r.tete_b.tete.pas(dt) || bouge }
@@ -282,6 +285,16 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
   }
   // Démontage joué seul : on ouvre, on laisse regarder, on remonte.
   let film = null
+  // La bande son écoute ces annonces : régime de broche, bruit sec d'un levier ou d'une pièce qui se détache.
+  let regime = 0
+  function signaler(clac = false) {
+    if (clac && !visible) return
+    window.dispatchEvent(new CustomEvent('machine', { detail: { source: cle === 'fraiseuse' ? 'fraiseuse' : 'atelier', broche: regime, effort: 0, ...(clac && { clac: true }) } }))
+  }
+  function suivreRegime(w) {
+    const n = visible && joue ? Math.round((w * 30) / Math.PI) : 0
+    if (n !== regime) { regime = n; signaler() }
+  }
   function avancerFilm(dt) {
     film.t += dt
     const [ouvre, pause, ferme] = [9, 4, 7], t = film.t
@@ -416,7 +429,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
       surEtat('charge')
       const m = await charger(k)
       if (cle !== k) return
-      if (machine) scene.remove(machine.racine)
+      if (machine) { suivreRegime(0); scene.remove(machine.racine) }
       vedette.montrer(null); film = null; eclat.poser(0)
       machine = m; actif = null; tGeste = 0; tete = { a: 0, b: 0 }
       scene.add(m.racine)
@@ -452,7 +465,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     zoomer(f) { cam.zoom.cible = borne(cam.zoom.cible * f, 0.6, 3.2); if (reduit) cam.zoom.poser(cam.zoom.cible); sale = true },
     tourner(a) { cam.az.cible += a; if (reduit) cam.az.poser(cam.az.cible); sale = true },
     ensemble() { actif = null; viserEnsemble() },
-    visible(oui) { if (oui && !visible) { visible = true; sale = true; avant = performance.now(); requestAnimationFrame(image) } else if (!oui) visible = false },
+    visible(oui) { if (oui && !visible) { visible = true; sale = true; avant = performance.now(); requestAnimationFrame(image) } else if (!oui) { visible = false; suivreRegime(0) } },
     // Avance la scène d'un coup puis dessine une seule image (contrôles sur machine lente).
     avancer(s) {
       for (let t = 0; t < s; t += 0.05) { poser(0.05); for (const k in cam) cam[k].pas(0.05) }

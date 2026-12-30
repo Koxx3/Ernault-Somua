@@ -9,6 +9,7 @@ export default {
     <p>Changer de pas, c'est changer le rapport des roues. En fin de passe, l'outil se dégage et la broche s'inverse sans
     ouvrir l'écrou : l'outil revient dans le même filet, puis creuse un peu plus. Une boîte d'avances évite de démonter les
     roues : le Cholet 435 de l'IUT Nancy-Brabois offre 28 pas métriques, de 0,5 à 7 mm.</p>`,
+  aide: 'Choisissez un pas, puis regardez les roues et le chariot.',
   note: 'Exemple : vis-mère au pas de 4 mm, roue de vis de 80 dents.',
   create({ svg, reglages, lectures, reduit }) {
     const e = { p: 1.5, theta: 0, s: 0, passe: 0, phase: 'passe', t: 0, recul: 0, embraye: true, attente: false, thetaD: 0, marche: !reduit };

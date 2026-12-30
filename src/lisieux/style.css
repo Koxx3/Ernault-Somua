@@ -4,7 +4,7 @@
 .lis-tete p { max-width: 60ch; font-size: 1.125rem; }
 
 /* photo bord à bord */
-.lis-scene { position: relative; height: clamp(460px, 58vh, 640px); overflow: hidden; background: var(--fond-3); touch-action: pan-y; user-select: none; cursor: ew-resize; }
+.lis-scene { position: relative; height: clamp(500px, 58vh, 640px); overflow: hidden; background: var(--fond-3); touch-action: pan-y; user-select: none; cursor: ew-resize; }
 .lis-scene.seul { cursor: default; }
 .lis-plan { position: absolute; left: 0; top: 0; width: 1920px; height: 1280px; transform-origin: 0 0; }
 .lis-couche, .lis-couche img, .lis-couche svg, .lis-couche > div { position: absolute; inset: 0; width: 1920px; height: 1280px; max-width: none; pointer-events: none; }
@@ -16,7 +16,7 @@
 .lis-l.rue { stroke: var(--jaune); }
 .lis-l.rail { stroke: var(--creme); stroke-dasharray: 16 11; }
 .lis-l.route { stroke: var(--b1); }
-.lis-repere { position: absolute; left: 0; top: 0; padding: .2em .55em; background: var(--fond-3); color: var(--creme); font-size: .9375rem; font-weight: 600; white-space: nowrap; pointer-events: none; border-left: 5px solid var(--creme); }
+.lis-repere { position: absolute; left: 0; top: 0; padding: .2em .55em; background: var(--fond-3); color: var(--creme); font-size: 1rem; font-weight: 600; white-space: nowrap; pointer-events: none; border-left: 5px solid var(--creme); }
 .lis-repere.usine { border-color: var(--minium); }
 .lis-repere.rue { border-color: var(--jaune); }
 .lis-repere.route { border-color: var(--b1); }
@@ -37,20 +37,31 @@
 .lis-machine { position: relative; }
 .lis-legende { position: absolute; left: 0; bottom: 0; z-index: 1; width: calc(var(--marge) + 320px); padding: 20px 26px 8px var(--marge); background: var(--fond-3); }
 .lis-legende h3 { font-size: 1.5rem; }
-.lis-legende p { margin-top: 8px; font-size: 1rem; min-height: 7.8em; }
+.lis-legende p { margin-top: 8px; font-size: 1rem; min-height: 6.4em; }
 .lis-vues { display: flex; margin-bottom: 18px; }
 .lis-vues button { flex: 1; height: 44px; padding: 0 8px; border: 0; background: var(--fond-2); color: var(--creme); font-weight: 600; cursor: pointer; }
 .lis-vues button[aria-pressed="true"] { background: var(--creme); color: var(--encre); }
 #lisieux [hidden] { display: none; }
 
-/* pupitre et pied à coulisse */
-.lis-pupitre { background: var(--fond-3); padding: 18px var(--marge) 24px; display: grid; gap: 14px; }
+.lis-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.lis-choix button { min-height: 48px; padding: 4px 8px; border: 2px solid var(--trait); border-radius: 6px; background: var(--fond-2); color: var(--creme); font-size: 1rem; font-weight: 600; line-height: 1.15; cursor: pointer; }
+.lis-choix button[aria-pressed="true"] { border-color: var(--creme); }
+.lis-choix button:hover, .lis-dates button:hover { border-color: var(--jaune); }
+.lis-boutons button:last-child { grid-column: 1 / -1; }
+.lis-compare.inutile { visibility: hidden; }
+
+/* pupitre : les dates en boutons, puis le pied à coulisse */
+.lis-dates { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 8px; }
+.lis-dates p { font-size: 1.125rem; font-weight: 600; margin-right: 14px; }
+.lis-dates button { min-width: 92px; min-height: 48px; padding: 0 18px; border: 2px solid var(--creme-2); border-radius: 6px; background: var(--fond-2); color: var(--creme); font-size: 1.125rem; font-weight: 700; cursor: pointer; }
+.lis-dates button[aria-pressed="true"] { background: var(--jaune); border-color: var(--jaune); color: var(--encre); }
+.lis-pupitre { background: var(--fond-3); padding: 18px var(--marge) 22px; display: grid; gap: 6px; }
 .lis-vernier { position: relative; touch-action: pan-y; user-select: none; cursor: pointer; }
 .lis-regle { display: block; width: 100%; }
 .lis-regle .corps { fill: var(--creme); }
 .lis-vernier .grad { stroke: var(--encre); stroke-width: 1.5; fill: none; }
-.lis-vernier button { position: absolute; height: 40px; padding: 0; border: 0; background: none; color: var(--encre); font: 700 1.125rem/1 var(--affiche); font-stretch: 85%; cursor: pointer; }
-.lis-vernier button.on { font-weight: 900; text-decoration: underline 3px var(--minium); text-underline-offset: 4px; }
+.lis-vernier .an { position: absolute; padding-top: 11px; color: var(--encre); font: 700 1.125rem/1 var(--affiche); font-stretch: 85%; cursor: pointer; }
+.lis-vernier .an.on { font-weight: 900; text-decoration: underline 3px var(--minium); text-underline-offset: 4px; }
 .lis-coulisse { position: absolute; left: 0; top: 0; cursor: grab; transition: transform .28s cubic-bezier(.2, .8, .3, 1); pointer-events: none; }
 .lis-coulisse svg { display: block; pointer-events: none; }
 .lis-coulisse .corps { fill: var(--jaune); pointer-events: auto; }
@@ -60,13 +71,15 @@
 .tire .lis-coulisse { transition: none; cursor: grabbing; }
 .lis-ecart { position: absolute; text-align: center; color: var(--creme-2); font-size: 1rem; font-weight: 600; border-bottom: 1px solid var(--acier); padding-bottom: 5px; }
 .lis-ecart:empty { border: 0; }
-.lis-reperes { border: 0; margin: 0; padding: 0; margin-top: 10px; }
+.lis-reperes { border: 0; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1.25fr; gap: 0 14px; }
 .lis-reperes legend { padding: 0; margin-bottom: 2px; color: var(--creme-2); }
-.lis-reperes label { display: flex; align-items: center; gap: 12px; min-height: 30px; cursor: pointer; }
-.lis-reperes input { appearance: none; margin: 0; width: 34px; height: 12px; border: 2px solid var(--k); flex: none; cursor: pointer; }
+.lis-reperes label { display: flex; align-items: center; gap: 9px; line-height: 1.15; font-size: 1rem; min-height: 44px; cursor: pointer; }
+.lis-reperes input { appearance: none; margin: 0; width: 24px; height: 24px; border: 2px solid var(--k); flex: none; cursor: pointer; }
 .lis-reperes input:checked { background: var(--k); }
 .lis-reperes .usine { --k: var(--minium); } .lis-reperes .rue { --k: var(--jaune); } .lis-reperes .rail { --k: var(--creme); } .lis-reperes .route { --k: var(--b1); }
-.lis-credit { grid-column: 1 / -1; color: var(--creme-2); font-size: .9375rem; max-width: none; }
+.lis-credit { grid-column: 1 / -1; color: var(--creme-2); font-size: 1rem; max-width: none; }
+
+.lis-prudence { font-size: 1.125rem; font-weight: 600; }
 
 /* récit : trois noms, trois bandes */
 .lis-recit { display: grid; grid-template-columns: 1.55fr .75fr 1.55fr; }
@@ -77,16 +90,13 @@
 .lis-recit .quand { margin: 4px 0 14px; color: var(--c); font-weight: 600; }
 .lis-recit ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 1rem; line-height: 1.45; }
 .lis-recit li b { color: var(--c); font-weight: 700; margin-right: .3em; }
-.lis-recit small { font-size: .9375rem; color: var(--creme-2); }
+.lis-recit small { font-size: 1rem; color: var(--creme-2); }
 
 /* maquette */
-.lis-maquette { position: relative; height: clamp(460px, 58vh, 640px); background: var(--fond-3); cursor: grab; }
+.lis-maquette { position: relative; height: clamp(500px, 58vh, 640px); background: var(--fond-3); cursor: grab; }
 .lis-maquette:active { cursor: grabbing; }
 .lis-maquette canvas { display: block; position: absolute; inset: 0; }
 .lis-attente { position: absolute; inset: 40% var(--marge) auto; text-align: center; color: var(--creme-2); }
-.lis-boutons { position: absolute; right: var(--marge); bottom: 14px; display: flex; gap: 6px; }
-.lis-boutons button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--fond-2); color: var(--creme); cursor: pointer; }
-.lis-boutons button:hover { background: var(--jaune); color: var(--encre); }
 
 .lis-preuves { padding: 18px var(--marge) 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 10px clamp(32px, 6vw, 100px); align-items: start; }
 .lis-preuves h3 { font-size: clamp(1.3rem, 1.8vw, 1.7rem); margin: 0; }
@@ -102,11 +112,11 @@
   .lis-scene, .lis-maquette { height: 56vh; }
   .lis-legende { position: static; width: auto; padding: 18px var(--marge) 0; }
   .lis-legende p { min-height: 6em; }
-  .lis-reperes { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 24px; }
 }
 @media (max-width: 600px) {
-  .lis-vernier button { font-size: .9375rem; font-stretch: 70%; }
+  .lis-dates p { flex: 1 0 100%; }
+  .lis-dates button { flex: 1 0 28%; min-width: 0; padding: 0 8px; }
+  .lis-vernier .an { font-size: 1rem; font-stretch: 70%; }
   .lis-coulisse b { font-size: 1.25rem; font-stretch: 90%; }
-  .lis-reperes label { gap: 8px; } .lis-reperes input { width: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .lis-coulisse, .lis-couche.avant img { transition: none; } }

@@ -11,11 +11,12 @@ export default {
     <p>La Z1C prend le parti inverse. Son banc repose au sol, la table reste à la même hauteur et c'est la tête qui descend le
     long de la colonne. La vis porte toujours le même poids, avec ou sans pièce. L'opérateur garde aussi sa pièce à hauteur
     constante pour la brider et la mesurer.</p>`,
+  aide: 'Alourdissez la pièce, puis rapprochez l\'outil sur les deux machines.',
   note: 'Masses données en exemple. La flexion de la console est très exagérée.',
   create({ svg, reglages, lectures }) {
     const e = { h: 45, m: 250 };
-    const cH = curseur(reglages, "Rapprocher l'outil de la pièce", { min: 0, max: 100, pas: 1, val: e.h }, (v) => { e.h = v; dessine(); });
-    const cM = curseur(reglages, 'Masse de la pièce', { min: 20, max: 500, pas: 10, val: e.m }, (v) => { e.m = v; dessine(); });
+    const cH = curseur(reglages, "Rapprocher l'outil de la pièce", { min: 0, max: 100, pas: 1, saut: 10, val: e.h }, (v) => { e.h = v; dessine(); });
+    const cM = curseur(reglages, 'Masse de la pièce', { min: 20, max: 500, pas: 10, saut: 40, val: e.m }, (v) => { e.m = v; dessine(); });
     const lit = lecture(lectures, ['Banc fixe, la vis porte', 'Console, la vis porte']);
     let g, z, C;
     function machine(x, y, t, titre) {

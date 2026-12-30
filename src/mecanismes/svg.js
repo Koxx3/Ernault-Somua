@@ -13,12 +13,12 @@ export function mot(p, x, y, s, a = 'start', c = '') {
 }
 /* Cote : étiquette jaune, texte encre. */
 export function cote(p, x, y, s, larg) {
-  const g = el('g', {}, p), w = larg || s.length * 8.4 + 16;
+  const g = el('g', {}, p), w = larg || s.length * 8.7 + 16;
   const r = rect(g, -w / 2, -13, w, 26, 'meca-cote', 4);
   const t = mot(g, 0, 5.5, s, 'middle', 'meca-mot-cote');
   g.maj = (xx, yy, ss) => {
     set(g, { transform: `translate(${f(xx)} ${f(yy)})` });
-    if (ss !== undefined && ss !== t.textContent) { t.textContent = ss; const l = ss.length * 8.4 + 16; set(r, { x: -l / 2, width: l }); }
+    if (ss !== undefined && ss !== t.textContent) { t.textContent = ss; const l = ss.length * 8.7 + 16; set(r, { x: -l / 2, width: l }); }
   };
   g.maj(x, y);
   return g;
@@ -35,11 +35,14 @@ export function choix(hote, nom, legende, options, valeur, cb) {
   hote.append(fs);
   return fs;
 }
+let rang = 0;
 export function curseur(hote, legende, a, cb) {
-  const l = document.createElement('label');
+  const l = document.createElement('div'), id = 'meca-c' + ++rang;
   l.className = 'meca-curseur';
-  l.innerHTML = `<span>${legende}</span><output></output><input type="range">`;
+  l.innerHTML = `<label for="${id}">${legende}</label><output for="${id}"></output>
+    <button type="button" aria-label="Diminuer : ${legende}">−</button><input type="range" id="${id}"><button type="button" aria-label="Augmenter : ${legende}">+</button>`;
   const i = l.querySelector('input'), o = l.querySelector('output');
+  l.querySelectorAll('button').forEach((b, k) => b.addEventListener('click', () => { i.value = +i.value + (k ? 1 : -1) * (a.saut || a.pas); cb(+i.value); }));
   Object.assign(i, { min: a.min, max: a.max, step: a.pas, value: a.val });
   const maj = (v, s) => { i.value = v; o.textContent = s; i.setAttribute('aria-valuetext', s); i.style.setProperty('--part', ((i.value - i.min) / (i.max - i.min)) * 100 + '%'); };
   i.addEventListener('input', () => cb(+i.value));

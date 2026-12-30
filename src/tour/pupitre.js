@@ -29,28 +29,33 @@ function silhouette(cle) {
 export function creerPupitre(el, on) {
   el.className = 'tour-pupitre';
   el.innerHTML = `
-    <div class="tour-volants">${volant('x', 'chariot')}${volant('z', 'transversal')}</div>
-    <div class="tour-cotes">
+    <div class="tour-ligne">
       <p class="tour-etat" aria-live="polite"></p>
       <dl>
-        <div><dt>Diamètre</dt><dd><b data-c="d"></b> mm</dd></div>
-        <div><dt>Position X</dt><dd><b data-c="x"></b> mm</dd></div>
-        <div><dt>Broche</dt><dd><b data-c="n"></b> tr/min</dd></div>
-        <div><dt title="Vc = π × D × n / 1000">Vitesse de coupe</dt><dd><b data-c="v"></b> m/min</dd></div>
+        <div class="tour-fort"><dt>Diamètre</dt><dd><b data-c="d"></b> mm</dd></div>
+        <div class="tour-fort"><dt>Broche</dt><dd><b data-c="n"></b> tr/min</dd></div>
+        <div><dt>Coupe</dt><dd title="Vc = π × D × n / 1000"><b data-c="v"></b> m/min</dd></div>
+        <div><dt>Position</dt><dd><b data-c="x"></b> mm</dd></div>
       </dl>
     </div>
+    <button type="button" class="tour-principal"></button>
+    <div class="tour-pieces" role="group" aria-label="Pièce à tourner">
+      ${Object.entries(PIECES).map(([k, p]) => `<button type="button" data-piece="${k}">${silhouette(k)}<span>${p.nom}</span></button>`).join('')}
+    </div>
+    <div class="tour-pad" role="group" aria-label="Déplacer l'outil">
+      <button type="button" data-t="ArrowUp">Avancer l’outil</button>
+      <button type="button" data-t="ArrowDown">Reculer l’outil</button>
+      <button type="button" data-t="ArrowLeft">Vers la gauche</button>
+      <button type="button" data-t="ArrowRight">Vers la droite</button>
+    </div>
+    <div class="tour-volants">${volant('x', 'chariot')}${volant('z', 'transversal')}</div>
     <div class="tour-broche" role="group" aria-label="Broche">
       <button type="button" class="tour-rond tour-marche"><i></i><span>Marche</span></button>
       <button type="button" class="tour-rond tour-arret"><i></i><span>Arrêt</span></button>
     </div>
-    <div class="tour-choix">
-      <div class="tour-pieces" role="group" aria-label="Pièce tournée par la démonstration">
-        ${Object.entries(PIECES).map(([k, p]) => `<button type="button" data-piece="${k}">${silhouette(k)}<span>${p.nom}</span></button>`).join('')}
-      </div>
-      <div class="tour-actions">
-        <button type="button" data-a="neuf">Nouveau barreau</button>
-        <button type="button" data-a="demo">Reprendre la démonstration</button>
-      </div>
+    <div class="tour-actions">
+      <button type="button" data-a="neuf">Nouveau barreau</button>
+      <button type="button" data-a="balai">Balayer les copeaux</button>
     </div>`;
   const q = (s) => el.querySelector(s);
   const c = Object.fromEntries([...el.querySelectorAll('[data-c]')].map((b) => [b.dataset.c, b]));
@@ -58,7 +63,17 @@ export function creerPupitre(el, on) {
   marche.onclick = () => on.broche(true);
   arret.onclick = () => on.broche(false);
   q('[data-a=neuf]').onclick = on.neuf;
-  q('[data-a=demo]').onclick = on.demo;
+  const principal = q('.tour-principal');
+  principal.onclick = () => on.principal();
+  // Boutons de déplacement : maintenus appuyés, l'outil avance ; au clavier, un appui fait un pas.
+  for (const t of el.querySelectorAll('[data-t]')) {
+    const lache = () => { on.tenir(t.dataset.t, false); t.classList.remove('tour-tenu'); };
+    t.addEventListener('pointerdown', (e) => { if (e.button) return; t.setPointerCapture(e.pointerId); t.classList.add('tour-tenu'); on.tenir(t.dataset.t, true); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) t.addEventListener(n, lache);
+    t.addEventListener('contextmenu', (e) => e.preventDefault());
+    t.addEventListener('click', (e) => { if (e.detail === 0) on.pas(t.dataset.t); });
+  }
+  q('[data-a=balai]').onclick = on.balayer;
   const pieces = [...el.querySelectorAll('[data-piece]')];
   for (const b of pieces) b.onclick = () => on.piece(b.dataset.piece);
 
@@ -93,7 +108,7 @@ export function creerPupitre(el, on) {
       const t = performance.now();
       if (!force && t - dernier < 80) return;
       dernier = t;
-      mettre(c.d, s.d === null ? '0,0' : fr(s.d)); mettre(c.x, fr(s.x)); mettre(c.n, String(Math.round(s.n))); mettre(c.v, fr(s.vc));
+      mettre(c.d, s.d === null ? '0,0' : fr(s.d)); mettre(c.x, fr(s.x)); mettre(c.n, String(Math.round(s.n))); mettre(c.v, fr(s.vc, 0));
       mettre(etat, s.etat);
       for (const [k, v, u] of [['x', s.x, 'X'], ['z', s.z, 'Rayon']]) {
         const r = roues[k].roue; r.setAttribute('aria-valuenow', v.toFixed(1)); r.setAttribute('aria-valuetext', `${u} ${fr(v)} mm`);
@@ -101,6 +116,7 @@ export function creerPupitre(el, on) {
       marche.setAttribute('aria-pressed', s.marche); arret.setAttribute('aria-pressed', !s.marche);
       for (const b of pieces) b.setAttribute('aria-pressed', s.demo && b.dataset.piece === s.piece);
       el.classList.toggle('tour-en-demo', s.demo);
+      mettre(principal, s.demo ? 'Prendre les commandes' : 'Reprendre la démonstration');
     },
   };
 }

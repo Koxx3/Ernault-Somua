@@ -1,16 +1,18 @@
-.gam { --pm: clamp(98px, 9.4vw, 158px); --sol: 102px; background: var(--fond-2); padding: clamp(32px, 4vh, 56px) 0 clamp(24px, 3.4vh, 48px); overflow: hidden; }
+.gam { --pm: clamp(98px, 9.4vw, 158px); --sol: 108px; background: var(--fond-2); padding: clamp(32px, 4vh, 56px) 0 clamp(24px, 3.4vh, 48px); overflow: hidden; }
 
-.gam h2 { flex: 1 0 100%; font-size: clamp(1.7rem, 3vw, 2.7rem); }
+.gam h2 { font-size: clamp(1.7rem, 2.8vw, 2.5rem); }
 
-.gam-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; padding: 0 var(--marge); }
+.gam-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding: 0 var(--marge); }
 .gam-tete p { color: var(--creme-2); }
-.gam-outils { display: flex; flex-wrap: wrap; gap: 10px 32px; }
-.gam-filtre, .gam-pas { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.gam-outils button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 0 7px; color: var(--creme-2); font-size: 1rem; font-weight: 600; cursor: pointer; }
-.gam-outils button:hover:not(:disabled) { color: var(--creme); border-color: var(--trait); }
-.gam-filtre button[aria-pressed="true"], .gam-filtre button[aria-pressed="true"]:hover:not(:disabled) { color: var(--creme); border-color: var(--jaune); }
-.gam-pas button { color: var(--creme); }
-.gam-pas button:disabled { color: var(--acier); cursor: default; }
+.gam-filtre, .gam-pas { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.gam-pas { gap: 10px; }
+.gam-filtre button { min-height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 0 7px; color: var(--creme-2); font-size: 1rem; font-weight: 600; cursor: pointer; }
+.gam-filtre button:hover { color: var(--creme); border-color: var(--trait); }
+.gam-filtre button[aria-pressed="true"], .gam-filtre button[aria-pressed="true"]:hover { color: var(--creme); border-color: var(--jaune); }
+.gam-pas button { min-height: 46px; min-width: 188px; padding: 8px 18px; border: 2px solid var(--creme); border-radius: var(--rayon); background: none; color: var(--creme); font-weight: 650; cursor: pointer; }
+.gam-pas button:hover:not(:disabled) { background: var(--trait); }
+.gam-pas [data-pas="1"], .gam-pas [data-pas="1"]:hover:not(:disabled) { background: var(--jaune); border-color: var(--jaune); color: var(--encre); }
+.gam-pas button:disabled { color: var(--acier); border-color: var(--trait); cursor: default; }
 
 .gam-frise { margin-top: clamp(4px, 1vh, 16px); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-color: var(--trait) var(--fond-3); scrollbar-width: thin; background: linear-gradient(var(--fond-3), var(--fond-3)) bottom / 100% var(--sol) no-repeat; }
 .gam-piste { position: relative; width: max-content; min-width: 100%; height: calc(var(--pm) * 2.36 + var(--sol)); }
@@ -31,24 +33,26 @@
 .gam-nom { margin-top: 34px; white-space: nowrap; font: 850 1.3rem/1.1 var(--affiche); font-stretch: 135%; color: var(--creme); text-decoration: 4px underline transparent; text-underline-offset: 5px; }
 .gam-machine:hover .gam-nom { text-decoration-color: var(--trait); }
 .gam-machine[aria-pressed="true"] .gam-nom { text-decoration-color: var(--minium); }
-.gam-type { margin-top: 7px; min-width: 134px; font-size: .9375rem; line-height: 1.2; color: var(--creme-2); }
+.gam-type { margin-top: 7px; min-width: 150px; font-size: 1rem; line-height: 1.2; color: var(--creme-2); }
 
 .gam-regle { position: absolute; left: 0; right: 0; top: calc(100% - var(--sol)); height: 30px; border-top: 3px solid var(--creme); pointer-events: none; }
 .gam-regle::before { content: ""; position: absolute; inset: 0 0 auto var(--x0, 0); height: 7px; background: repeating-linear-gradient(90deg, var(--acier) 0 1px, transparent 1px calc(var(--pm) / 10)); }
-.gam-regle span { position: absolute; top: 0; padding: 7px 0 0 5px; border-left: 2px solid var(--jaune); font-size: .9375rem; line-height: 1; color: var(--creme-2); font-variant-numeric: tabular-nums; }
+.gam-regle span { position: absolute; top: 0; padding: 7px 0 0 5px; border-left: 2px solid var(--jaune); font-size: 1rem; line-height: 1; color: var(--creme-2); font-variant-numeric: tabular-nums; }
 
 .gam-fiche { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr); gap: 20px clamp(28px, 5vw, 80px); align-items: start; padding: clamp(18px, 2.4vh, 30px) var(--marge) 0; min-height: 264px; }
 .gam-fiche h3 { font-size: 1.6rem; font-stretch: 140%; }
 .gam-fiche p { margin-top: .55rem; max-width: 62ch; }
 .gam-quand { color: var(--jaune); }
-.gam-fiche .gam-note, .gam-sources { color: var(--creme-2); font-size: .9375rem; line-height: 1.45; }
+.gam-fiche .gam-note, .gam-sources { color: var(--creme-2); font-size: 1rem; line-height: 1.45; }
+.gam-sources a, .gam-photo a { display: inline-flex; align-items: center; min-height: 44px; }
+.gam-fiche .gam-sources { margin-top: .1rem; }
 .gam-cotes { margin: 0; columns: 2; column-gap: clamp(24px, 3vw, 48px); }
 .gam-cotes div { break-inside: avoid; padding: .42rem 0; border-bottom: 1px solid var(--trait); }
-.gam-cotes dt { color: var(--creme-2); font-size: .9375rem; line-height: 1.3; }
+.gam-cotes dt { color: var(--creme-2); font-size: 1rem; line-height: 1.3; }
 .gam-cotes dd { margin: 0; font-weight: 650; line-height: 1.35; }
 .gam-photo { margin: 0; }
 .gam-photo img { display: block; width: 100%; height: 212px; object-fit: cover; object-position: 50% 42%; border-radius: var(--rayon); }
-.gam-photo figcaption { margin-top: 6px; font-size: .9375rem; color: var(--creme-2); }
+.gam-photo figcaption { margin-top: 6px; font-size: 1rem; color: var(--creme-2); }
 
 /* Peinture des machines : une teinte par machine, l'ombre et la lumière en dérivent. */
 .gam [data-ton="vert"] { --p: var(--b2); }
@@ -102,6 +106,11 @@
   .gam-fiche { grid-template-columns: minmax(0, 1fr); min-height: 0; }
 }
 @media (max-width: 520px) {
+  .gam { --sol: 128px; }
+  .gam-tete > p { order: 1; }
+  .gam-filtre { order: 2; }
+  .gam-pas { order: 3; width: 100%; margin-top: 8px; }
+  .gam-pas button { flex: 1; min-width: 0; padding: 8px 6px; }
   .gam-cotes { columns: 1; }
   .gam-cotes div { display: grid; grid-template-columns: 1fr 1.1fr; gap: 12px; }
   .gam-photo img { height: auto; }

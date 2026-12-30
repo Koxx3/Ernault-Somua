@@ -27,10 +27,12 @@
 .rec-fil { stroke: var(--minium); stroke-width: 2; }
 .rec-arbre .rec-pointe { fill: var(--minium); }
 .rec-copeau { stroke: var(--creme); stroke-width: 2; stroke-linejoin: round; }
-.rec-pied { margin: 12px var(--marge) 0; display: flex; align-items: center; gap: 22px; }
-.rec-jouer { min-width: 112px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--b3); color: var(--encre); font-weight: 650; cursor: pointer; }
+.rec-pied { margin: 12px var(--marge) 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.rec-jouer { min-width: 190px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--b3); color: var(--encre); font-weight: 650; cursor: pointer; }
+.rec-pas { min-height: 44px; padding: 0 18px; border: 2px solid var(--trait); border-radius: 22px; background: none; color: var(--creme); font-weight: 600; cursor: pointer; }
+.rec-pas:hover { border-color: var(--creme); }
 .rec-jouer:hover { background: var(--creme); }
-.rec-regle { flex: 1; display: flex; }
+.rec-regle { flex: 1 1 220px; margin-left: 10px; display: flex; }
 .rec-regle input { width: 100%; height: 44px; margin: 0; accent-color: var(--minium); cursor: ew-resize; }
 .rec-legende { margin: 14px var(--marge) 0; min-height: 132px; display: grid; grid-template-columns: auto minmax(0, 52ch) minmax(0, 1fr); gap: 8px clamp(20px, 3vw, 44px); align-items: start; }
 .rec-legende b { font: 900 clamp(2.4rem, 5vw, 4.4rem)/.9 var(--affiche); font-stretch: 130%; font-variant-numeric: tabular-nums; }
@@ -38,10 +40,10 @@
 .rec-legende[data-voie="s"] b { color: var(--b3); }
 .rec-legende[data-voie="l"] b { color: var(--minium); }
 .rec-legende p { font-size: 1.125rem; }
-.rec-legende a { color: var(--creme-2); font-size: .9375rem; }
+.rec-legende a { color: var(--creme-2); font-size: 1rem; }
 .rec-legende figure { margin: 0; justify-self: end; display: flex; gap: 14px; align-items: end; }
 .rec-legende img { height: 132px; width: auto; max-width: 220px; object-fit: cover; border-radius: 8px; display: block; order: 2; }
-.rec-legende figcaption { font-size: .9375rem; color: var(--creme-2); max-width: 20ch; text-align: right; }
+.rec-legende figcaption { font-size: 1rem; color: var(--creme-2); max-width: 20ch; text-align: right; }
 @media (max-width: 760px) {
   .rec-legende { grid-template-columns: minmax(0, 1fr); min-height: 330px; align-content: start; }
   .rec-legende figure { justify-self: start; flex-direction: row-reverse; }

@@ -6,6 +6,28 @@ const PART = 0.34 // part du trajet total prise par chaque pièce : les départs
 const lisse = (t) => t * t * t * (t * (t * 6 - 15) + 10)
 const nomDe = (o) => o.userData.name || o.name || ''
 
+// Pièces nommées une à une : [nom d'atelier, étiquette toujours visible]. Les autres sont nommées au survol.
+const PIECES = {
+  boite_vitesses: ['Boîte de vitesses', 1], capot_moteur: ['Capot du moteur', 1], carter_gauche: ['Carter des leviers de vitesse', 1], coffret: ['Coffret électrique', 1],
+  colonne: ['Colonne', 1], lampe: ['Lampe d’atelier', 0], moteur: ['Moteur', 1], potence: ['Potence', 1], pupitre: ['Pupitre', 1], socle: ['Socle', 1], trappe: ['Trappe de visite', 0],
+  vis_verticale: ['Vis de montée et descente', 1], glissieres: ['Glissières du banc', 1], boite_avances: ['Boîte des avances', 1], carter_table: ['Carter gauche', 1],
+  flexibles: ['Flexibles de câblage', 0], semelle: ['Chariot transversal', 1], ecrou: ['Écrou de table', 0], palier_droit: ['Palier de vis, à droite', 0], palier_gauche: ['Palier de vis, à gauche', 0],
+  plateau: ['Table à rainures en T', 1], vis_table: ['Vis de la table', 1], vis_transversale: ['Vis transversale', 0],
+  volant_console_roue: ['Volant', 1], volant_table_roue: ['Volant', 1], volant_transversal_roue: ['Volant', 1],
+  volant_console_vernier: ['Tambour gradué', 1], volant_table_vernier: ['Tambour gradué', 1], volant_transversal_vernier: ['Tambour gradué', 1],
+  bride_tete: ['Bride de la tête', 0], chariot_tete: ['Coulisseau porte-tête', 1], bride_graduee: ['Bride graduée', 1], cloche: ['Cloche de tête', 1], corps_tete: ['Corps de tête', 1],
+  renvoi_tete: ['Renvoi d’angle', 0], bloc_broche: ['Tête de broche', 1], fraise: ['Fraise', 1], tirant: ['Tirant', 1], couple_conique: ['Couple conique', 1],
+  roulement_bas: ['Roulement du nez', 1], roulement_haut: ['Roulement arrière', 0],
+  protecteur: ['Protecteur de mandrin', 1], grille_g: ['Grille', 0], grille_d: ['Grille', 0], grille_moteur: ['Grille du moteur', 0], poupee_capot: ['Capot de poupée', 1],
+  poupee_porte: ['Porte de la poupée', 1], dosseret: ['Dosseret', 1], armoire: ['Armoire électrique', 1], poupee_poulie: ['Poulie', 1], mors_1: ['Mors', 1], mors_2: ['Mors', 1], mors_3: ['Mors', 1],
+  mandrin: ['Corps de mandrin', 1], contre_pointe: ['Contre-poupée', 0], corps_cp: ['Corps de contre-poupée', 1], fourreau: ['Fourreau', 1], volant_cp: ['Volant de contre-poupée', 0],
+  chariot: ['Traînard', 0], trainard: ['Traînard', 1], transversal: ['Chariot transversal', 0], coulisse: ['Coulisse transversale', 1], petit_chariot: ['Petit chariot', 1],
+  tourelle: ['Tourelle', 1], porte_outil: ['Porte-outil', 1], poupee_facade: ['Façade de la poupée', 1], leviers: ['Leviers', 0], volant_chariot: ['Volant du traînard', 1],
+  volant_transversal: ['Manivelle transversale', 0], tablier: ['Tablier', 1], vis_mere: ['Vis-mère', 1], barre_chariotage: ['Barre de chariotage', 1], barre_commande: ['Barre de commande', 0],
+  palier_barres: ['Palier des barres', 0], frein: ['Barre au pied', 1], bac: ['Bac à copeaux', 1], poupee: ['Carter de poupée', 1], banc: ['Banc', 1], cremaillere: ['Crémaillère', 1],
+  arbre_broche: ['Arbre de broche', 1], roulement_av: ['Roulement avant', 1], roulement_ar: ['Roulement arrière', 0], palier_av: ['Palier avant', 0], boite: ['Boîte de vitesses', 1],
+  socle_g: ['Socle de poupée', 1], socle_d: ['Socle de contre-poupée', 1], piece: ['Pièce à tourner', 1],
+}
 // Noms d'atelier, du plus précis au plus général. Le second champ dit si la pièce mérite son étiquette.
 const NOMS = [
   [/chapeau/, 'Chapeau de palier', 0], [/roulement|palier/, 'Roulement de broche', 1], [/mors/, 'Mors', 1], [/mandrin/, 'Corps de mandrin', 1],
@@ -31,11 +53,12 @@ export function relever(racine, noeuds, def, creme) {
 
   const parObjet = new Map(), parNoeud = new Map(Object.values(noeuds).map((n) => [n.o, n]))
   const pieces = trouves.map(([o, d, ordre], id) => {
-    const nom = nomDe(o).toLowerCase(), connu = NOMS.find(([motif]) => motif.test(nom))
+    const nom = nomDe(o).toLowerCase(), motif = NOMS.find(([m]) => m.test(nom))
+    const connu = PIECES[nom] || (motif && [motif[1], motif[2]])
     const p = {
       id, o, pos: o.position.clone(), dir: new Vector3(...d), ordre: Math.min(1, Math.max(0, +ordre || 0)), v: 0, trajet: new Vector3(),
-      nom: o.userData.nom || connu?.[1] || nom.replace(/[_.\d]+/g, ' ').trim().replace(/^./, (c) => c.toUpperCase()),
-      principal: o.userData.principal ?? !!connu?.[2], boite: new Box3(),
+      nom: o.userData.nom || connu?.[0] || nom.replace(/[_.\d]+/g, ' ').trim().replace(/^./, (c) => c.toUpperCase()),
+      principal: o.userData.principal ?? !!connu?.[1], boite: new Box3(),
     }
     parObjet.set(o, p)
     const n = parNoeud.get(o)
@@ -105,8 +128,11 @@ export function relever(racine, noeuds, def, creme) {
 const estDans = (o, parent) => { for (; o; o = o.parent) if (o === parent) return true; return false }
 
 export function demonter(m, e) {
+  let detachee = false
   for (const p of m.pieces) {
+    const avant = p.v
     p.v = lisse(Math.min(1, Math.max(0, (e - p.ordre * (1 - PART)) / PART)))
+    if (p.dir.lengthSq() > 0 && (avant < 0.004) !== (p.v < 0.004)) detachee = true
     p.o.position.copy(p.pos).addScaledVector(p.dir, p.v)
     if (p.axe) {
       p.axe.visible = p.v > 0.02
@@ -121,6 +147,7 @@ export function demonter(m, e) {
     p.trajet.copy(p.dir).multiplyScalar(p.v)
     for (const q of p.parents) p.trajet.addScaledVector(q.dir, q.v)
   }
+  return detachee
 }
 
 const q = new Quaternion(), d = new Vector3()

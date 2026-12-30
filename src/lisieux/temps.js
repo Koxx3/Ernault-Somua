@@ -28,7 +28,7 @@ export function mountTime(stage, site) {
   const plan = stage.querySelector('.lis-plan'), before = stage.querySelector('.avant'), after = stage.querySelector('.apres');
   const shade = before.querySelector('div'), grip = stage.querySelector('.lis-volet'), left = grip.querySelector('.g');
   const imgs = [...before.querySelectorAll('img')], tags = LABELS.map(([k]) => stage.querySelector(`.lis-repere.${k}`));
-  let s = 1, tx = 0, ty = 0, cut = null, i = 0;
+  let solo = false, s = 1, tx = 0, ty = 0, cut = null, i = 0;
 
   function layout() {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w) return;
@@ -54,12 +54,12 @@ export function mountTime(stage, site) {
     if (!imgs[i].getAttribute('src')) imgs[i].src = src(y);
     imgs.forEach((im, k) => im.classList.toggle('on', k === i));
     shade.innerHTML = over(y); left.textContent = y;
-    stage.classList.toggle('seul', i === LAST);
+    stage.classList.toggle('seul', solo || i === LAST);
     stage.setAttribute('aria-label', `Photo aérienne du ${EPOCHS[i].date}`);
   }
   let drag = false;
   const at = (e) => wipe((e.clientX - stage.getBoundingClientRect().left) / stage.clientWidth);
-  stage.addEventListener('pointerdown', (e) => { if (e.button || i === LAST) return; drag = true; stage.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse' || e.target.closest('.lis-volet')) at(e); });
+  stage.addEventListener('pointerdown', (e) => { if (e.button || solo || i === LAST) return; drag = true; stage.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse' || e.target.closest('.lis-volet')) at(e); });
   stage.addEventListener('pointermove', (e) => { if (drag) at(e); });
   for (const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, () => { drag = false; });
   grip.addEventListener('keydown', (e) => {
@@ -68,5 +68,5 @@ export function mountTime(stage, site) {
   set(0); layout(); new ResizeObserver(layout).observe(stage);
   /* les autres époques se chargent ensuite, pour un curseur sans attente */
   setTimeout(() => EPOCHS.forEach((e, k) => { if (!imgs[k].getAttribute('src')) imgs[k].src = src(e.y); }), 1200);
-  return { set, toggle(k, on) { stage.classList.toggle(`sans-${k}`, !on); } };
+  return { set, compare(on) { solo = !on; set(i); }, toggle(k, on) { stage.classList.toggle(`sans-${k}`, !on); } };
 }
