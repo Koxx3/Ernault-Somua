@@ -22,7 +22,7 @@ export async function scene3d(host) {
   gl.setPixelRatio(Math.min(2, devicePixelRatio));
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
-  const target = new THREE.Vector3(0, 0.335, 0);
+  const target = new THREE.Vector3(-0.02, 0.33, 0);
   const [gltf] = await Promise.all([new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'modeles/boite.glb'), studio(gl, scene, { intensity: 0.75 })]);
   gl.toneMappingExposure = 1.05;
   const root = gltf.scene;
@@ -43,20 +43,20 @@ export async function scene3d(host) {
     m.customProgramCacheKey = src.customProgramCacheKey;
     if (m.name === 'acier') Object.assign(m, { roughness: 0.24, clearcoat: 0.85, clearcoatRoughness: 0.08 });
     if (m.name === 'laiton') Object.assign(m, { clearcoat: 0.5, clearcoatRoughness: 0.15 });
-    if (group) { m.emissive = new THREE.Color(css.getPropertyValue(PARTS[group][1]).trim()); m.emissiveIntensity = 0; (glow[group] ||= []).push(m); }
+    if (group && m.name !== 'noir') { m.emissive = new THREE.Color(css.getPropertyValue(PARTS[group][1]).trim()); m.emissiveIntensity = 0; (glow[group] ||= []).push(m); }
     mesh.material = m;
   };
   const node = {};
   root.traverse((o) => { if (!o.isMesh) node[o.name] = o; });
   for (const n in node) for (const c of node[n].children) if (c.isMesh) {
     if (PARTS[n]) own(c, n);
-    else { own(c); if (n === 'carter') c.material.side = THREE.DoubleSide; }
+    else { own(c); if (n === 'carter') Object.assign(c.material, { roughness: 0.62, clearcoat: 0.12, side: THREE.DoubleSide }); }
   }
 
   const kin = chain({ im: phi('I', 'M'), mo: phi('M', 'O'), de: phi('D', 'E'), ef: phi('E', 'D') });
   const pos = {}, goal = {}, light = {}, aim = {};
   let range = 'V', col = 0, first = true, wide = 1;
-  const view = { a: 0.42, e: 0.2, d: 1, ta: 0.42, te: 0.2, td: 1 };
+  const view = { a: 0.5, e: 0.2, d: 1, ta: 0.5, te: 0.2, td: 1 };
 
   function select(r, c) {
     range = r; col = c;
@@ -79,13 +79,13 @@ export async function scene3d(host) {
       node[p].rotation.x = kin.t[PARTS[p][0]] % (2 * Math.PI);
       const d = aim[p] - light[p];
       if (Math.abs(d) < 0.01 || quick) light[p] = aim[p]; else { light[p] += d * Math.min(1, dt * 5); moving = true; }
-      for (const m of glow[p]) m.emissiveIntensity = 0.17 * light[p];
+      for (const m of glow[p]) m.emissiveIntensity = 0.075 * light[p];
     }
     for (const [v, t] of [['a', 'ta'], ['e', 'te'], ['d', 'td']]) {
       const d = view[t] - view[v];
       if (Math.abs(d) < 0.001 || quick) view[v] = view[t]; else { view[v] += d * Math.min(1, dt * 5); moving = true; }
     }
-    const r = 1.98 * view.d * wide;
+    const r = 1.62 * view.d * wide;
     cam.position.set(target.x + r * Math.sin(view.a) * Math.cos(view.e), target.y + r * Math.sin(view.e), target.z + r * Math.cos(view.a) * Math.cos(view.e));
     cam.lookAt(target);
     gl.render(scene, cam);
@@ -105,7 +105,7 @@ export async function scene3d(host) {
     turn(d) { view.ta = clamp(view.ta + d, -1.1, 1.25); },
     tilt(d) { view.te = clamp(view.te + d, 0.02, 0.9); },
     zoom(k) { view.td = clamp(view.td * k, 0.38, 1.15); },
-    reset() { Object.assign(view, { ta: 0.42, te: 0.2, td: 1 }); },
+    reset() { Object.assign(view, { ta: 0.5, te: 0.2, td: 1 }); },
   };
   canvas.className = 'boi-3d';
   canvas.setAttribute('role', 'img');

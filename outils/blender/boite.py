@@ -20,11 +20,19 @@ NOEUDS = {'carter': (0, 0, 0), 'fixe': (0, 0, 0), 'courroies': (0, 0, 0),
 GEO = {}; N = 'carter'
 def noeud(n):
     global N; N = n
-def add(mat, v, f):
+def volume(v, f):
+    s = 0.
+    for q in f:
+        a = Vector(v[q[0]])
+        for i in range(1, len(q) - 1): s += a.dot(Vector(v[q[i]]).cross(Vector(v[q[i + 1]])))
+    return s
+def add(mat, v, f, sens=None):
+    """Chaque appel est une piece fermee, d'enroulement coherent : on l'oriente vers l'exterieur par son volume signe."""
+    if (volume(v, f) if sens is None else sens) < 0: f = [tuple(q)[::-1] for q in f]
     V, F = GEO.setdefault((N, mat), ([], [])); o = len(V); V.extend(Vector(p) for p in v); F.extend([o + i for i in q] for q in f)
 
 # ------------------------------------------------ volumes de revolution autour de X, centres sur l'axe du noeud
-def tour(mat, prof, n=48, c=(0, 0), trou=None):
+def tour(mat, prof, n=48, c=(0, 0), rend=False):
     """prof : [(x, r)] ferme si le premier point est repris. c : centre (y, z)."""
     v, f = [], []
     for x, r in prof:
@@ -33,6 +41,7 @@ def tour(mat, prof, n=48, c=(0, 0), trou=None):
     for k in range(len(prof) - 1):
         for i in range(n):
             j = (i + 1) % n; f.append((k * n + i, (k + 1) * n + i, (k + 1) * n + j, k * n + j))
+    if rend: return v, f
     add(mat, v, f)
 def cyl(mat, x0, x1, r, ch=1.2, n=40, c=(0, 0), r0=0):
     p = [(x0, r0), (x0, r - ch), (x0 + ch, r), (x1 - ch, r), (x1, r - ch), (x1, r0)]
@@ -42,6 +51,7 @@ def pave(mat, x0, x1, y0, y1, z0, z1, b=2):
     import bmesh
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
     for w in bm.verts: w.co = Vector(((x0 + x1) / 2 + w.co.x * (x1 - x0), (y0 + y1) / 2 + w.co.y * (y1 - y0), (z0 + z1) / 2 + w.co.z * (z1 - z0)))
+    if not b and x1 - x0 > 100 and mat != 'rouge': bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=7, use_grid_fill=True)
     if b: bmesh.ops.bevel(bm, geom=list(bm.edges), offset=b, offset_type='OFFSET', segments=2, profile=.5, affect='EDGES')
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.verts.index_update()
     add(mat, [w.co.copy() for w in bm.verts], [[w.index for w in q.verts] for q in bm.faces]); bm.free()
@@ -71,13 +81,14 @@ def roue(mat, z, r, x, w, bore, moyeu=None, voile=None):
     for q in range(5):
         for i in range(n):
             j = (i + 1) % n; f.append((q * n + i, (q + 1) * n + i, (q + 1) * n + j, q * n + j))
-    add(mat, v, f)
-    s = 64 if r > 40 else 40
-    if r < 30: tour(mat, [(x - w / 2, rj), (x - w / 2, bore), (x + w / 2, bore), (x + w / 2, rj)], s); return
-    rh = moyeu or bore + 9; e = (voile or w * .42) / 2
-    for sg in (-1, 1):
-        P = [(x + sg * w / 2, rj), (x + sg * (w / 2 - 1.2), rj - 1.2), (x + sg * (e + 2), rj - 2.4), (x + sg * e, rj - 5), (x + sg * e, rh + 4), (x + sg * (e + 2.5), rh), (x + sg * (w / 2 - 1), rh), (x + sg * w / 2, rh - 1), (x + sg * w / 2, bore)] if rj - rh > 14 else [(x + sg * w / 2, rj), (x + sg * w / 2, bore)]
-        tour(mat, P if sg < 0 else P[::-1], s)
+    s = 64 if r > 40 else 40; P = [(x + w / 2, rj)]
+    if r >= 30 and rj - (moyeu or bore + 9) > 14:
+        rh = moyeu or bore + 9; e = (voile or w * .42) / 2
+        c = [(w / 2 - 1.2, rj - 1.2), (e + 2, rj - 2.4), (e, rj - 5), (e, rh + 4), (e + 2.5, rh), (w / 2 - 1, rh), (w / 2, rh - 1), (w / 2, bore)]
+        P += [(x + a, b) for a, b in c] + [(x - a, b) for a, b in c[::-1]]
+    else: P += [(x + w / 2, bore), (x - w / 2, bore)]
+    v2, f2 = tour(mat, P + [(x - w / 2, rj)], s, rend=True); o = len(v)
+    add(mat, v + v2, f + [tuple(q + o for q in t) for t in f2])
 def percages(z, r, x, w, bore, nb, rt, d):                                  # bouchons sombres figurant les trous d'allegement
     for i in range(nb):
         a = 2 * PI * (i + .5) / nb; cyl('noir', x - w * .21 - .25, x + w * .21 + .25, d, .2, 24, (rt * math.cos(a), rt * math.sin(a)))
@@ -90,7 +101,7 @@ def cannele(mat, x0, x1, r, n=6, h=2.6):
     for xx, dr in ((x0, 1), (x0 + 1, 0), (x1 - 1, 0), (x1, 1)): v += [(xx, (q - dr) * math.cos(a), (q - dr) * math.sin(a)) for q, a in pr]
     for q in range(3):
         for i in range(k): j = (i + 1) % k; f.append((q * k + i, (q + 1) * k + i, (q + 1) * k + j, q * k + j))
-    f.append(tuple(range(k - 1, -1, -1))); f.append(tuple(range(3 * k, 4 * k))); add(mat, v, f)
+    f.append(tuple(range(k))); f.append(tuple(range(4 * k - 1, 3 * k - 1, -1))); add(mat, v, f)
 
 def roulement(x, w, ri, re, c, rouleaux=False):
     e = (re - ri); rm = (ri + re) / 2; h = w / 2
@@ -116,10 +127,10 @@ def cloison(x0, x1, coupe, dos, mat='peinture_2'):
     rouge[-1] = False
     P += dos; rouge += [False] * len(dos); n = len(P)
     v = [(x0, *p) for p in P] + [(x1, *p) for p in P]
-    add(mat, v, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n) if not rouge[i]])
-    add('rouge', v, [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n) if rouge[i]])
+    cap = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]; bord = [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]; vol = volume(v, cap + bord)
+    add(mat, v, cap + [b for b, q in zip(bord, rouge) if not q], vol); add('rouge', v, [b for b, q in zip(bord, rouge) if q], vol)
 def plaque_(x0, x1, y0, y1, z0, z1):                                          # paroi horizontale : tranche avant rouge
-    pave('peinture', x0, x1, y0, y1, z0, z1 - .4, 0); pave('rouge', x0, x1, y0, y1, z1 - .4, z1, 0)
+    pave('peinture_2', x0, x1, y0, y1, z0, z1 - .4, 0); pave('rouge', x0, x1, y0, y1, z1 - .4, z1, 0)
 
 # ================================================ carters
 noeud('carter')
@@ -176,7 +187,7 @@ for i in range(41):
 # ================================================ harnais (E)
 noeud('harnais')
 cyl('acier', 284, 345, 11, 1); cannele('acier', 345, 604, 13); cyl('acier', 604, 628, 11, 1)
-roue('acier', 112, 140 * 112 / 153, 321, 22, 11, 26, 8); percages(112, 0, 321, 19, 11, 8, 62, 16)
+roue('acier', 112, 140 * 112 / 153, 321, 22, 11, 26, 8); percages(112, 0, 321, 19, 11, 8, 61, 17)
 noeud('bal_harnais')
 roue('acier', 43, 140 * 43 / 106, 0, 22, 13, 25); roue('acier', 14, 140 * 14 / 96, 41, 22, 13); cyl('acier', 11, 14, 24, .5, r0=13); cyl('acier', 14, 27, 17, .3, r0=13); cyl('acier', 27, 30, 22, .5, r0=13)
 # ================================================ boite a six rapports
@@ -233,7 +244,6 @@ MATS = {'peinture': (.32, .48, .40, 0, .45), 'peinture_2': (.25, .38, .31, 0, .5
 for k, (r, g_, b, me, ru) in MATS.items():
     mt = bpy.data.materials.new(k); mt.use_nodes = True; s = mt.node_tree.nodes['Principled BSDF']
     s.inputs['Base Color'].default_value = (r, g_, b, 1); s.inputs['Metallic'].default_value = me; s.inputs['Roughness'].default_value = ru; mt.use_backface_culling = True
-def pose(p, n): return Vector(((p.x - 430) / 1000, (p.y + (500 if n else 0)) / 1000, p.z / 1000))
 CONV = Matrix.Rotation(PI / 2, 4, 'X')
 NR = 20; DIRS = [(math.sqrt((i + .5) / NR), 2.399963 * i) for i in range(NR)]; DIRS = [(math.sqrt(1 - a * a), a * math.cos(t), a * math.sin(t)) for a, t in DIRS]
 def bvh(noms):
@@ -248,10 +258,6 @@ for (n, mat), (v, f) in GEO.items():
     me = bpy.data.meshes.new(n + '_' + mat); lie = n in ('carter', 'fixe')
     glisse = n.startswith('bal') or n in ('clabot',) or n.startswith('f_')
     me.from_pydata([CONV @ (Vector((p.x / 1000 if glisse else (p.x - 430) / 1000, p.y / 1000, p.z / 1000))) for p in v], [], f); me.validate()
-    import bmesh
-    bm = bmesh.new(); bm.from_mesh(me)
-    if mat != 'rouge' and not (n == 'carter' and mat == 'peinture_2'): bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(me); bm.free()
     me.materials.append(bpy.data.materials[mat]); me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(35))
     k = 'carter' if lie else n
     if k not in arb: arb[k] = bvh(('carter', 'fixe') if lie else (n,))

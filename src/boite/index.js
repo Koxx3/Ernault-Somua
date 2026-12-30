@@ -226,6 +226,7 @@ export function mount(el) {
       el.boite3d = s;
       eye.hidden = false;
       show(false);
+      for (const ms of [500, 1500, 4000]) setTimeout(() => flat || s.frame(0, 0, false), ms);      // textures du sol arrivées après coup
       new ResizeObserver(() => { if (flat) return; s.resize(); s.frame(0, 0, false); }).observe($('.boi-scene'));
       let from = null;
       s.canvas.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; s.canvas.setPointerCapture(e.pointerId); });

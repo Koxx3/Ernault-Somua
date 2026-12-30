@@ -12,21 +12,27 @@ const W = {
   senat: 'https://www.senat.fr/rap/1984-1985/i1984_1985_0069_03_23.pdf',
 };
 
+const PUB = ['photos/publicite-autobus-somua.jpg', 'Publicité Somua, 1927'];
+const TOUR = ['photos/tour-parallele-ernault-institut-electromecanique.jpg', 'Élève au tour parallèle Ernault, agence Meurisse, 1928'];
+const L47 = ['lisieux/1947.webp', "Le quartier de l'usine de Lisieux en 1947, photo IGN"];
+const L72 = ['lisieux/1972.webp', "Le quartier de l'usine de Lisieux en 1972, photo IGN"];
+const CN = ['photos/machine-cn-hes-lycee-albert-claveille.jpg', 'Machine à commande numérique H. Ernault-Somua, photo Cjp24, 2017'];
+
 /* [année, voie du schéma, texte, source, photo, légende de la photo] */
 const events = [
-  [1861, 's', "Étienne Bouhey fonde l'atelier de machines-outils d'où sortira Somua.", W.somab],
-  [1863, 'a', 'Alexandre Colmant construit un tour parallèle de précision. Henri Ernault reprendra sa maison en 1892.', W.ern],
-  [1914, 's', "Naissance de la Société d'outillage mécanique et d'usinage d'artillerie, sous l'égide de Schneider. Ses initiales font SOMUA.", W.berliet, 'somua-1925.jpg', 'Bon de 500 francs, 1925'],
-  [1928, 'a', "Un tour Ernault sert à la formation dans un institut électromécanique. L'agence Meurisse photographie la leçon.", 'https://commons.wikimedia.org/wiki/Category:Lathes_in_France', 'tour-parallele-ernault-institut-electromecanique.jpg', 'Agence Meurisse, 1928'],
-  [1934, 'a', 'La crise a fragilisé Ernault. Batignolles-Châtillon entre au capital, la marque devient H. Ernault-Batignolles.', W.somab],
-  [1939, 'l', 'Noël Ernault, qui a créé sa propre société à Paris fin 1938, achète une usine à Lisieux. Les premiers tours en sortent en mars 1940.', W.worms],
-  [1946, 'a', 'Ernault présente un tour à copier. Il mènera au Pilote, à cycles automatiques.', W.ern],
-  [1953, 'l', 'Somua absorbe Noël Ernault. Lisieux entre dans le groupe.', W.norois],
-  [1955, 's', 'Somua cède ses poids lourds, qui partent chez Saviem.', W.berliet, 'autobus-somua-op5.jpg', 'Autobus Somua OP5 de 1955'],
-  [1962, 'g', "H. Ernault et Somua réunissent leurs machines-outils : six usines, 2\u00a0500 personnes, 3\u00a0000 machines par an.", W.aab],
-  [1983, 'g', "Le groupe perd 239 millions de francs dans l'année.", W.senat],
-  [1985, 'g', "Le japonais Toyoda reprend l'affaire. Cholet devient Ernault-Toyoda, Moulins devient la Somab.", W.somab, 'machine-cn-hes-lycee-albert-claveille.jpg', 'Machine à commande numérique H.E.S.'],
-  [2007, 'a', "L'entreprise de Cholet est liquidée. Elle comptait encore 82 salariés.", 'https://agence-api.ouest-france.fr/article/ernault-vers-une-liquidation-judiciaire'],
+  [1861, 's', "Étienne Bouhey fonde l'atelier de machines-outils d'où sortira Somua.", W.somab, ...PUB],
+  [1863, 'a', 'Alexandre Colmant construit un tour parallèle de précision. Henri Ernault reprendra sa maison en 1892.', W.ern, ...TOUR],
+  [1914, 's', "Naissance de la Société d'outillage mécanique et d'usinage d'artillerie, sous l'égide de Schneider. Ses initiales font SOMUA.", W.berliet, 'photos/somua-1925.jpg', 'Bon de 500 francs de la Somua, 1925'],
+  [1928, 'a', "Un tour Ernault sert à la formation dans un institut électromécanique. L'agence Meurisse photographie la leçon.", 'https://commons.wikimedia.org/wiki/Category:Lathes_in_France', ...TOUR],
+  [1934, 'a', 'La crise a fragilisé Ernault. Batignolles-Châtillon entre au capital, la marque devient H. Ernault-Batignolles.', W.somab, ...TOUR],
+  [1939, 'l', 'Noël Ernault, qui a créé sa propre société à Paris fin 1938, achète une usine à Lisieux. Les premiers tours en sortent en mars 1940.', W.worms, ...L47],
+  [1946, 'a', 'Ernault présente un tour à copier. Il mènera au Pilote, à cycles automatiques.', W.ern, ...L47],
+  [1953, 'l', 'Somua absorbe Noël Ernault. Lisieux entre dans le groupe.', W.norois, ...L47],
+  [1955, 's', 'Somua cède ses poids lourds, qui partent chez Saviem.', W.berliet, 'photos/autobus-somua-op5.jpg', 'Autobus Somua OP5 de 1955, photo Oxam Hartog'],
+  [1962, 'g', "H. Ernault et Somua réunissent leurs machines-outils : six usines, 2\u00a0500 personnes, 3\u00a0000 machines par an.", W.aab, ...L72],
+  [1983, 'g', "Le groupe perd 239 millions de francs dans l'année.", W.senat, ...CN],
+  [1985, 'g', "Le japonais Toyoda reprend l'affaire. Cholet devient Ernault-Toyoda, Moulins devient la Somab.", W.somab, ...CN],
+  [2007, 'a', "L'entreprise de Cholet est liquidée. Elle comptait encore 82 salariés.", 'https://agence-api.ouest-france.fr/article/ernault-vers-une-liquidation-judiciaire', 'photos/atelier-machine-cn-hes-lycee-albert-claveille.jpg', 'Une machine H.E.S. encore en place dans un lycée de Périgueux, photo Cjp24, 2017'],
 ];
 
 /* Échelle des années : resserrée avant 1930, où il se passe peu de choses sur le schéma. */
@@ -42,9 +48,9 @@ const join = (year, y0, y1, w = 60) => `M${x(year) - w} ${y0}C${x(year) - w / 3}
 const band = (cls, d, w) => `<path class="${cls}" d="${d}" stroke-width="${w}"/>`;
 const text = (px, py, s, cls = '') => `<text x="${px}" y="${py}" class="${cls}">${s}</text>`;
 
-/* Les repères sont posés sur le bord haut des bandes, pour ne pas couvrir les noms. */
-const LANES = { a: 127, s: 377, l: 300, g: 191 };
-const dotY = ([year, lane]) => (lane === 'l' && year > 1950 ? 377 : lane === 'a' && year > 1985 ? 212 : LANES[lane]);
+/* Repères au milieu des bandes, noms au-dessus : rien ne se recouvre quand l'outil s'arrête sur une date. */
+const LANES = { a: 150, s: 400, l: 320, g: 235 };
+const dotY = ([year, lane]) => (lane === 'l' && year > 1950 ? 390 : lane === 'a' && year > 1985 ? 235 : LANES[lane]);
 
 function bands() {
   const A = 150, H = 235, B = 320, C = 400, M = 62;
@@ -58,22 +64,19 @@ function bands() {
     ${band('m', `M${x(1985) - 4} ${H - 38}C${x(1985) + 40} ${H - 38} ${x(1985) + 20} ${M} ${x(1985) + 76} ${M}H${x(2009)}`, 12)}
     ${band('l', run(1939, 1950, B), 40)}
     ${band('l', `M${x(1950) - 1} ${B}C${x(1953) + 6} ${B} ${x(1953) - 12} ${C - 10} ${x(1953) + 40} ${C - 10}H${x(1962) - 60}C${x(1962) - 20} ${C - 10} ${x(1962) - 40} ${H + 30} ${x(1962)} ${H + 30}H${x(1980)}`, 9)}
-    ${band('l pointille', `M${x(1980) + 6} ${H + 30}H${x(1985) - 6}`, 9)}
-    ${text(x(1863) + 16, A + 7, 'Colmant, puis H. Ernault', 'sur')}
-    ${text(x(1934) + 8, A + 7, 'H. Ernault-Batignolles', 'sur')}
-    ${text(x(1861) + 16, C + 7, 'Bouhey', 'sur')}
-    ${text(x(1914) + 14, C + 7, 'Somua', 'sur')}
-    ${text(x(1939) + 12, B + 6, 'Noël Ernault', 'sur clair')}
-    ${text(x(1939) + 18, B - 32, 'Lisieux', 'lieu l')}
-    ${text(x(1962) + 26, H + 4, 'H. Ernault-Somua', 'gros')}
-    ${text(x(1985) + 12, H + 6, 'Ernault-Toyoda, CATO', 'sur petit')}
-    ${text(x(2009) - 88, M - 16, 'Somab', 'lieu')}
-    ${text(x(1957) - 206, M + 5, 'Moulins, 1957', 'lieu')}
-    ${text(x(1966) + 12, 487, 'Saviem (camions)', 'lieu')}
-    ${text(x(1863) + 18, A - 34, 'Paris, puis Cholet', 'lieu')}
-    ${text(x(1861), C + 46, 'Saint-Ouen', 'lieu')}
-    ${text(x(1980) - 6, H + 78, 'fin de Lisieux : date non trouvée', 'lieu l')}`;
+    ${band('l pointille', `M${x(1980) + 6} ${H + 30}H${x(1985) - 6}`, 9)}`;
 }
+
+/* [année d'apparition, x, y, texte, classe] */
+const names = [
+  [1863, x(1863) - 8, 116, 'Colmant, puis H. Ernault', 'nom'], [1934, x(1934) + 8, 116, 'H. Ernault-Batignolles', 'nom'],
+  [1863, x(1863) - 8, 196, 'Paris, puis Cholet', 'lieu'],
+  [1861, x(1861) - 8, 366, 'Bouhey', 'nom'], [1914, x(1914) - 8, 366, 'Somua', 'nom'], [1861, x(1861) - 8, 447, 'Saint-Ouen', 'lieu'],
+  [1939, x(1939) - 8, 290, 'Noël Ernault', 'nom'], [1939, x(1939) - 8, 363, 'Lisieux', 'lieu l'],
+  [1962, x(1962) + 2, 178, 'H. Ernault-Somua', 'nom gros'], [1985, x(1985) + 14, 283, 'Ernault-Toyoda, CATO', 'nom'],
+  [1985, x(2009) - 58, 44, 'Somab', 'lieu'], [1957, x(1957) - 206, 67, 'Moulins, 1957', 'lieu'], [1955, x(1966) + 12, 488, 'Saviem (camions)', 'lieu'],
+  [1980, x(1980) - 130, 313, 'fin de Lisieux : date non trouvée', 'lieu l'],
+];
 
 function tree() {
   const years = [1870, 1890, 1910, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000];
@@ -85,8 +88,9 @@ function tree() {
     <g class="rec-axe">${years.map((y) => `<path d="M${x(y)} 24V500"/>${text(x(y), 530, y)}`).join('')}</g>
     <g class="rec-veille" aria-hidden="true">${bands()}</g>
     <g clip-path="url(#rec-clip)">${bands()}</g>
-    <g class="rec-points">${events.map((e, i) => `<circle data-i="${i}" cx="${x(e[0])}" cy="${dotY(e)}" r="8"/>`).join('')}</g>
     <g class="rec-outil"><path class="rec-fil" d="M0 24V500"/><path class="rec-pointe" d="M0 24l-13-22h26z"/><path class="rec-copeau" d=""/></g>
+    <g class="rec-noms">${names.map(([, px, py, t, c]) => text(px, py, t, c)).join('')}</g>
+    <g class="rec-points">${events.map((e, i) => `<circle data-i="${i}" cx="${x(e[0])}" cy="${dotY(e)}" r="8"/>`).join('')}</g>
   </svg>`;
 }
 
@@ -114,7 +118,8 @@ export function mount(el) {
     <button type="button" class="rec-pas" data-pas="1">Date suivante</button>
     <label class="rec-regle"><span class="evite">Année</span><input type="range" min="0" max="1000" value="1000" aria-label="Avancer dans le temps"></label>
   </div>
-  <div class="rec-legende"><b></b><p></p><figure hidden><img alt=""><figcaption></figcaption></figure></div>`;
+  <div class="rec-legende"><b></b><p></p><figure><button type="button" class="rec-photo" aria-label="Agrandir la photo"><img alt=""></button><figcaption></figcaption></figure></div>
+  <dialog class="rec-grand"><img alt=""><p></p><button type="button">Fermer</button></dialog>`;
 
   const $ = (s) => el.querySelector(s);
   const win = $('.rec-fenetre');
@@ -124,6 +129,10 @@ export function mount(el) {
   const play = $('.rec-jouer');
   const box = $('.rec-arbre');
   const dots = [...el.querySelectorAll('.rec-points circle')];
+  const labels = [...el.querySelectorAll('.rec-noms text')];
+  const big = $('.rec-grand');
+  $('.rec-photo').addEventListener('click', () => { set(false); big.showModal(); });
+  big.addEventListener('click', () => big.close());
   const x0 = x(1859), x1 = x(2010);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let pos = x1, running = false, last = 0, current = -1, hold = 0;
@@ -135,13 +144,8 @@ export function mount(el) {
     $('.rec-legende').dataset.voie = lane;
     $('.rec-legende b').textContent = year;
     $('.rec-legende p').innerHTML = `${t} <a href="${src}" rel="noopener">source</a>`;
-    const fig = $('.rec-legende figure');
-    fig.hidden = !photo;
-    if (photo) {
-      fig.querySelector('img').src = `${base}photos/${photo}`;
-      fig.querySelector('img').alt = alt;
-      fig.querySelector('figcaption').textContent = alt;
-    }
+    for (const img of el.querySelectorAll('.rec-legende img, .rec-grand img')) { img.src = base + photo; img.alt = alt; }
+    $('.rec-legende figcaption').textContent = $('.rec-grand p').textContent = alt;
     dots.forEach((d, k) => d.classList.toggle('actif', k === i));
   }
 
@@ -153,6 +157,7 @@ export function mount(el) {
     let i = 0;
     events.forEach((e, k) => { if (x(e[0]) <= pos + 0.5) i = k; });
     dots.forEach((d, k) => d.classList.toggle('passe', x(events[k][0]) <= pos + 0.5));
+    labels.forEach((t, k) => t.classList.toggle('passe', x(names[k][0]) <= pos + 0.5));
     if (running && i !== current) hold = 2600;
     caption(i);
     if (running && box.scrollWidth > box.clientWidth) box.scrollLeft = (pos / 1420) * box.scrollWidth - box.clientWidth / 2;

@@ -6,7 +6,7 @@ import './style.css';
 const KEY = 'somua-son';
 const URL_BASE = `${import.meta.env.BASE_URL}sons/`;
 const PAD = 0.25;      // les boucles sont prolongées d'autant à chaque bout : le retard de décodage du MP3 ne s'entend pas
-const VOLUME = 0.7;
+const VOLUME = 1;       // mesuré : environ −28 dBFS au repos, −26 en coupe, crêtes sous −6
 
 const LOOPS = ['atelier', 'usine', 'tour', 'copeau', 'fraiseuse'];
 const CLACS = ['clac-1', 'clac-2', 'clac-3', 'clac-4', 'clac-5'];

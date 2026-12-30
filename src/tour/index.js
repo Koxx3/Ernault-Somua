@@ -174,7 +174,7 @@ export function mount(el) {
     // On recule tant que le capot de la poupée mord trop sur le titre.
     for (let i = 0; i < 12; i++) {
       dist = H / (2 * Math.tan((cam.fov * Math.PI) / 360) * ppm); placerCam();
-      if (etroit || ((1 - v.set(-0.5, 1.29, -0.3).project(cam).y) / 2) * H > haut - 26) break;
+      if (etroit || ((1 - v.set(-0.5, 1.29, -0.3).project(cam).y) / 2) * H > haut - 32) break;
       ppm *= 0.965;
     }
     gl.setPixelRatio(dpr); gl.setSize(W, H, false); copeaux.taille(H * dpr);
