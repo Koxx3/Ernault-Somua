@@ -13,8 +13,9 @@ const tourneZ = (p, x, y, z) => { // voyant d'huile : bague laiton, verre ambré
   mesh(new THREE.CircleGeometry(0.018, 36), new THREE.MeshPhysicalMaterial({ color: 0x8a4c10, roughness: 0.05, clearcoat: 1 }), p, x, y, z + 0.002);
 };
 
-export async function creer3d({ scene, camera, controls, etiquette, finish, lumieres, sol }) {
-  const G = new THREE.Group(); G.name = 'filetage';
+/* Le même tour sert à la planche « Copier ». */
+export const TOUR = { YA, ZA };
+export function bati(G) {
   // ---- bâti : poupée, banc, pieds
   bloc(G, 'peinture', -0.6, -0.27, 0.42, YA + 0.17, ZA - 0.2, ZA + 0.18, 0.03);
   bloc(G, 'peinture', -0.6, -0.27, YA + 0.16, YA + 0.188, ZA - 0.17, ZA + 0.15, 0.012);
@@ -34,6 +35,29 @@ export async function creer3d({ scene, camera, controls, etiquette, finish, lumi
   [[-0.27, 0.42], [-0.23, 0.42], [-0.215, 0.437], [-0.2, 0.42], [-0.15, 0.42], [-0.15, 0.39], [-0.03, 0.39], [-0.03, 0.42], [0.0, 0.42], [0.018, 0.44], [0.036, 0.42], [0.05, 0.42], [0.05, 0.37], [0.03, 0.35], [0.03, 0.23], [0.05, 0.21], [-0.27, 0.21], [-0.25, 0.23], [-0.25, 0.35], [-0.27, 0.37]].forEach(([z, y], i) => profil[i ? 'lineTo' : 'moveTo'](z, -y));
   mesh(plaque(profil, 1.5, 0.002), 'fonte', G, 0.15, 0, 0);
   for (const [a, b] of [[-0.6, -0.2], [0.55, 0.9]]) bloc(G, 'peinture_2', a, b, 0.0, 0.215, ZA - 0.2, ZA + 0.16, 0.02);
+}
+export function mandrin(tourn, R) {
+  tourne(tourn, 'acier', [[-0.255, 0], [-0.255, 0.12], [-0.24, 0.155], [-0.165, 0.155], [-0.16, 0.15], [-0.16, 0.045]], 0, 0, 0, 96);
+  for (let i = 0; i < 3; i++) {
+    const j = new THREE.Group(); j.rotation.x = (i * TAU) / 3 + 0.5; tourn.add(j);
+    bloc(j, 'acier_brut', -0.162, -0.156, 0.05, 0.15, -0.021, 0.021, 0.002);
+    bloc(j, 'acier', -0.158, -0.13, R + 0.036, R + 0.076, -0.018, 0.018, 0.003);
+    bloc(j, 'acier', -0.158, -0.1, R, R + 0.038, -0.018, 0.018, 0.003);
+    const vi = mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.01, 20), 'noir', j); vi.position.set(-0.2, 0.152, 0);
+    vi.rotation.x = 0;
+  }
+}
+export function poupeeMobile(G) {
+  const poup = new THREE.Group(); poup.position.set(0, YA, ZA); G.add(poup);
+  tourne(poup, 'acier', [[XFIN - 0.012, 0], [XFIN + 0.05, 0.034], [XFIN + 0.075, 0.034], [XFIN + 0.075, 0.044], [XFIN + 0.079, 0.048], [XFIN + 0.26, 0.048]]);
+  bloc(G, 'peinture', 0.63, 0.88, YA - 0.09, YA + 0.09, ZA - 0.09, ZA + 0.09, 0.05);
+  bloc(G, 'peinture', 0.62, 0.89, 0.44, YA - 0.03, ZA - 0.13, ZA + 0.1, 0.03);
+  arbre(G, 'acier', 0.88, 0.93, 0.02, YA, ZA);
+}
+
+export async function creer3d({ scene, camera, controls, etiquette, finish, lumieres, sol }) {
+  const G = new THREE.Group(); G.name = 'filetage';
+  bati(G);
   // paliers de la vis
   for (const [a, b] of [[-0.6, -0.54], [0.82, 0.88]]) { bloc(G, 'peinture', a, b, YV - 0.055, YV + 0.055, 0.03, ZV + 0.055, 0.02); }
   for (const y of [-0.035, 0.035]) sixpans(G, 'acier_brut', -0.604, 0.008, 0.01, YV + y, ZV - 0.06);
@@ -62,22 +86,10 @@ export async function creer3d({ scene, camera, controls, etiquette, finish, lumi
 
   // ---- mandrin, pièce, contre-pointe
   const tourn = new THREE.Group(); tourn.position.set(0, YA, ZA); G.add(tourn);
-  tourne(tourn, 'acier', [[-0.255, 0], [-0.255, 0.12], [-0.24, 0.155], [-0.165, 0.155], [-0.16, 0.15], [-0.16, 0.045]], 0, 0, 0, 96);
-  for (let i = 0; i < 3; i++) {
-    const j = new THREE.Group(); j.rotation.x = (i * TAU) / 3 + 0.5; tourn.add(j);
-    bloc(j, 'acier_brut', -0.162, -0.156, 0.05, 0.15, -0.021, 0.021, 0.002);
-    bloc(j, 'acier', -0.158, -0.13, R + 0.036, R + 0.076, -0.018, 0.018, 0.003);
-    bloc(j, 'acier', -0.158, -0.1, R, R + 0.038, -0.018, 0.018, 0.003);
-    const vi = mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.01, 20), 'noir', j); vi.position.set(-0.2, 0.152, 0);
-    vi.rotation.x = 0;
-  }
+  mandrin(tourn, R);
   const piece = filet({ x0: -0.15, x1: XFIN, r: R, nx: 520, na: 72 }); tourn.add(piece);
   const up = piece.userData.u;
-  const poup = new THREE.Group(); poup.position.set(0, YA, ZA); G.add(poup);
-  tourne(poup, 'acier', [[XFIN - 0.012, 0], [XFIN + 0.05, 0.034], [XFIN + 0.075, 0.034], [XFIN + 0.075, 0.044], [XFIN + 0.079, 0.048], [XFIN + 0.26, 0.048]]);
-  bloc(G, 'peinture', 0.63, 0.88, YA - 0.09, YA + 0.09, ZA - 0.09, ZA + 0.09, 0.05);
-  bloc(G, 'peinture', 0.62, 0.89, 0.44, YA - 0.03, ZA - 0.13, ZA + 0.1, 0.03);
-  arbre(G, 'acier', 0.88, 0.93, 0.02, YA, ZA);
+  poupeeMobile(G);
 
   // ---- chariot
   const ch = new THREE.Group(); G.add(ch);

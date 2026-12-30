@@ -148,7 +148,12 @@ export default {
     }
 
     function dessine() {
-      if (!g) return;
+      const lev = e.phase === 'retour' || e.phase === 'fin' ? e.dep : 0;
+      const r = COP.brut - (e.s - lev) * Math.cos(INCL), X = e.xc - (e.s - lev) * Math.sin(INCL);
+      const off = 14 * Math.max(-1, Math.min(1, e.v)), ouvert = Math.abs(off) > 0.6, sens = Math.sign(off) * ouvert;
+      lit(sens ? (sens > 0 ? 'ouvert, vérin poussé' : 'ouvert, vérin rappelé') : 'au milieu, fermé', sens ? (sens > 0 ? "plonge vers l'axe" : "s'écarte de l'axe") : e.marche ? 'suit un cylindre' : "à l'arrêt",
+        `${nb(r * 10, 1)} mm`);
+      if (!g || e.masque) return;
       const px = (x) => x0 + x * k, yg = (r) => yT - r * k;
       set(g.gab, { d: d([[px(0) - 22, yg(e.pts[0][1])], ...e.pts.map((p) => [px(p[0]), yg(p[1])]), [px(10) + 30, yg(e.pts[5][1])], [px(10) + 30, yT + 44], [px(0) - 22, yT + 44]]) });
       const mr = Math.max(0, Math.min(10, e.phase === 'tire' ? 0 : e.phase === 'passe' ? e.X : 0));
@@ -156,13 +161,10 @@ export default {
       const haut = [[px(0) - 14, COP.brut], ...(mr > 0 ? [[px(mr), COP.brut]] : [[px(0), COP.brut]]), ...prof.map((p) => [px(p[0]), p[1]])];
       set(g.piece, { d: d([...haut.map(([x, r]) => [x, yW - r * k]), ...haut.slice().reverse().map(([x, r]) => [x, yW + r * k])]) });
       set(g.aret, { d: haut.slice(1, -1).map(([x, r]) => `M${f(x)} ${f(yW - r * k)}V${f(yW + r * k)}`).join('') });
-      const lev = e.phase === 'retour' || e.phase === 'fin' ? e.dep : 0;
-      const r = COP.brut - (e.s - lev) * Math.cos(INCL), X = e.xc - (e.s - lev) * Math.sin(INCL);
       set(g.cha, { transform: `translate(${f(px(e.xc))} 0)` });
       for (const q of [g.cou, g.ptes]) set(q, { transform: `translate(${f(px(X))} ${f(yg(r))})` });
       e.pts.forEach((p, i) => set(g.pts[i], { transform: `translate(${f(px(p[0]))} ${f(yg(p[1]))})`, 'aria-valuenow': f(p[1]), 'aria-valuetext': `rayon ${nb(p[1] * 10, 1)}, position ${nb(p[0] * 10)}` }));
       // tiroir et huile : v > 0, l'outil avance vers l'axe
-      const off = 14 * Math.max(-1, Math.min(1, e.v)), ouvert = Math.abs(off) > 0.6, sens = Math.sign(off) * ouvert;
       set(g.tir, { transform: `translate(${f(off)} 0)` });
       const a = 81 + off, b = 171 + off;
       set(g.ch.G, { x: 34, width: f(a - 34) }); set(g.ch.M, { x: f(a + 28), width: f(b - a - 28) }); set(g.ch.D, { x: f(b + 28), width: f(246 - b - 28) });
@@ -179,8 +181,6 @@ export default {
         const s = ((q.i * 34 + v * e.q) % t.l + t.l) % t.l, [x, y, an] = surLigne(t.pts, s);
         set(q.e, { visibility: 'visible', transform: `translate(${f(x)} ${f(y)}) rotate(${f(an + (v < 0 ? 180 : 0))})` });
       }
-      lit(sens ? (sens > 0 ? 'ouvert, vérin poussé' : 'ouvert, vérin rappelé') : 'au milieu, fermé', sens ? (sens > 0 ? "plonge vers l'axe" : "s'écarte de l'axe") : e.marche ? 'suit un cylindre' : "à l'arrêt",
-        `${nb(r * 10, 1)} mm`);
     }
     function tick(dt) {
       if (e.tenu >= 0 || e.phase === 'tire') { e.q += Math.abs(e.v) * 60 * dt; e.v *= Math.exp(-dt * 3); if (e.tenu < 0) neuf(); dessine(); return; }
@@ -201,6 +201,9 @@ export default {
       e.q += Math.min(1, Math.abs(e.v)) * 60 * dt;
       dessine();
     }
+    // la planche en volume tire les mêmes points
+    e.deplace = (i, x, r) => { e.tenu = i; deplace(i, x, r); };
+    e.lacher = () => { e.tenu = -1; neuf(); if (!e.marche) { e.xc = 5; place(); } dessine(); };
     return { layout, tick, etat: e };
   },
 };
