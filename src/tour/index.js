@@ -6,7 +6,7 @@ import { studio, lights, finish } from '../studio.js';
 import { PIECES, L, R0, profil, trajectoire } from './profils.js';
 import { creerBarreau } from './barreau.js';
 import { creerCopeaux } from './copeaux.js';
-import { machineSecours, chargerMachine } from './machine.js';
+import { machineSecours, chargerMachine, fusionner } from './machine.js';
 import { creerPupitre } from './pupitre.js';
 
 const AXE = 1.1, TOURS = 400, XMIN = 9, XMAX = 232, ZMIN = 3, ZMAX = 62;
@@ -44,7 +44,7 @@ export function mount(el) {
   const barreau = creerBarreau(); barreau.groupe.position.y = AXE; scene.add(barreau.groupe);
   const copeaux = creerCopeaux(scene);
   let machine = null, source = 'secours';
-  const brancher = (m) => { if (machine) { scene.remove(machine.racine); machine.dispose(); } machine = m; finish(m.racine); scene.add(m.racine); copeaux.surRelief(m.relief); eveil = 40; };
+  const brancher = (m) => { if (machine) { scene.remove(machine.racine); machine.dispose(); } machine = m; finish(m.racine); fusionner(m.racine); scene.add(m.racine); copeaux.surRelief(m.relief); eveil = 40; };
 
   // ---------- évènements pour la bande son : window « machine » { source, broche, effort, chute?, clac? }
   let dit = '', tDit = 0, tChute = 0;
@@ -164,14 +164,20 @@ export function mount(el) {
   function cadrer() {
     W = hote.clientWidth; H = hote.clientHeight; if (!W || !H) return;
     etroit = W < 760;
-    const ppm = etroit ? W * 1.9 : borne(Math.min(W * 0.74, H * 1.12), 640, 1400);
-    dist = H / (2 * Math.tan((cam.fov * Math.PI) / 360) * ppm);
+    let ppm = etroit ? W * 1.9 : borne(Math.min(W * 0.74, H * 1.18), 640, 1400);
     cam.aspect = W / H;
-    const ax = etroit ? 0.33 : 0.56, bas = etroit ? el.querySelector('.tour-pupitre').offsetTop : H - 188, titre = etroit ? el.querySelector('.tour-sous') : h1, haut = titre.offsetTop + titre.offsetHeight;
-    const ay = (etroit ? haut + (bas - haut) * 0.56 : haut + (bas - haut) * 0.6) / H;
+    const titre = etroit ? el.querySelector('.tour-sous') : h1, haut = titre.offsetTop + titre.offsetHeight;
+    const bas = etroit ? el.querySelector('.tour-pupitre').offsetTop : H - 188;
+    const ax = etroit ? 0.33 : 0.56, ay = (haut + (bas - haut) * (etroit ? 0.56 : 0.6)) / H;
     cam.setViewOffset(W, H, W / 2 - ax * W, H / 2 - ay * H, W, H);
+    const px = para.cx, py = para.cy; para.cx = para.cy = 0;
+    // On recule tant que le capot de la poupée mord trop sur le titre.
+    for (let i = 0; i < 12; i++) {
+      dist = H / (2 * Math.tan((cam.fov * Math.PI) / 360) * ppm); placerCam();
+      if (etroit || ((1 - v.set(-0.5, 1.29, -0.3).project(cam).y) / 2) * H > haut - 26) break;
+      ppm *= 0.965;
+    }
     gl.setPixelRatio(dpr); gl.setSize(W, H, false); copeaux.taille(H * dpr);
-    const px = para.cx, py = para.cy; para.cx = para.cy = 0; placerCam();
     v.set(0, AXE, 0).project(cam);
     const cx = ((v.x + 1) / 2) * W, cy = ((1 - v.y) / 2) * H;
     para.cx = px; para.cy = py;

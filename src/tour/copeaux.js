@@ -44,7 +44,7 @@ function matiere(mesh, cle) {
 }
 
 // Teinte d'oxydation selon la vitesse de coupe : acier clair, paille, bronze, bleu.
-const TEINTES = [[0, 0xc9ccca], [22, 0xcfc3a2], [38, 0xc79f58], [50, 0x8c6470], [62, 0x4a6796], [80, 0x35588f]].map(([v, c]) => [v, new THREE.Color(c)]);
+const TEINTES = [[0, 0xc9ccca], [22, 0xcfc3a2], [38, 0xbf9d66], [50, 0x86766a], [62, 0x4a6796], [80, 0x35588f]].map(([v, c]) => [v, new THREE.Color(c)]);
 function teinte(vc, out) {
   let i = 1; while (i < TEINTES.length - 1 && vc > TEINTES[i][0]) i++;
   const [a, ca] = TEINTES[i - 1], [b, cb] = TEINTES[i];
@@ -52,9 +52,9 @@ function teinte(vc, out) {
 }
 
 const LOTS = [
-  { max: 620, ep: 0.0024, geo: { tours: 0.85, rayon: 4.2, pas: 3, large: 3.6, evase: 0.35, graine: 1, parTour: 10 } },
-  { max: 420, ep: 0.0052, geo: { tours: 2.7, rayon: 5.2, pas: 4.6, large: 3.7, evase: 0.4, graine: 2, parTour: 10 } },
-  { max: 220, ep: 0.0066, geo: { tours: 8, rayon: 6.6, pas: 5.4, large: 4.3, evase: 0.18, graine: 3, parTour: 11 } },
+  { max: 900, ep: 0.0024, geo: { tours: 0.85, rayon: 4.2, pas: 3, large: 3.6, evase: 0.35, graine: 1, parTour: 10 } },
+  { max: 620, ep: 0.0052, geo: { tours: 2.7, rayon: 5.2, pas: 4.6, large: 3.7, evase: 0.4, graine: 2, parTour: 10 } },
+  { max: 320, ep: 0.0066, geo: { tours: 8, rayon: 6.6, pas: 5.4, large: 4.3, evase: 0.18, graine: 3, parTour: 11 } },
 ];
 const NOEUDS = 14, PAR_TOUR = 12, SEGS = 500;
 
@@ -80,7 +80,7 @@ export function creerCopeaux(scene) {
     k.q.setFromEuler(eu.set(al(0, 6), al(0, 6), al(0, 6)));
     k.f.setFromEuler(eu.set(al(-0.3, 0.3), al(0, TAU), al(0, TAU), 'YXZ'));
     k.s = s; k.la = k.vif = true; k.pose = false; k.retard = -1; k.age = 0;
-    l.mesh.setColorAt(l.suiv, teinte(vc + al(-14, 10), col).multiplyScalar(al(0.8, 1.1)));
+    l.mesh.setColorAt(l.suiv, teinte(vc + al(-7, 6), col).multiplyScalar(al(0.8, 1.1)));
     l.mesh.instanceColor.needsUpdate = true;
     l.suiv = (l.suiv + 1) % l.max; l.mesh.count = Math.min(l.max, Math.max(l.mesh.count, l.suiv || l.max));
   }
@@ -246,7 +246,7 @@ export function creerCopeaux(scene) {
       const tours = Math.min(24, (Math.max(vc, 12) * 1000) / 60 / 2.3 / (TAU * fil.r)) * d;
       fil.u += tours; fil.long += tours * fil.pas;
       if (fil.long > fil.max || fil.long / fil.pas > SEGS / PAR_TOUR) casser(d);
-      reserve += vol / 560;
+      reserve += vol / 360;
       let n = Math.min(14, Math.floor(reserve)); reserve = Math.min(reserve - n, 30);
       while (n-- > 0) {
         const h = Math.random(), type = h < 0.52 ? 0 : h < 0.9 ? 1 : 2, f = 0.75 + Math.min(prof, 9) * 0.07;

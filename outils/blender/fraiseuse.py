@@ -41,12 +41,13 @@ SX, NY = 0.095, 1.185                 # spindle axis x, spindle nose y
 NODES = {
     'bati': (None, (0, 0, 0), {}),
     'console': (None, (0, 0.64, 0), {'mouvement': 'fixe'}),
-    'transversal': ('console', (0, 0.66, 0), {'mouvement': 'translation', 'axe': 'z', 'min': -0.03, 'max': 0.10}),
+    'transversal': ('console', (0, 0.66, 0), {'mouvement': 'fixe'}),
+    'colonne_mobile': ('bati', (0, 0.80, 0), {'mouvement': 'translation', 'axe': 'z', 'min': -0.19, 'max': 0.06}),
     'table': ('transversal', (0, 0.95, 0), {'mouvement': 'translation', 'axe': 'x', 'min': -0.30, 'max': 0.30}),
     'volant_table': ('transversal', (0.43, 0.79, 0.44), {'mouvement': 'rotation', 'axe': 'z'}),
     'volant_console': ('transversal', (-0.05, 0.50, 0.60), {'mouvement': 'rotation', 'axe': 'z'}),
     'volant_transversal': ('transversal', (0.115, 0.635, 0.56), {'mouvement': 'rotation', 'axe': 'z'}),
-    'coulisseau': (None, (0, AY, -0.24), {'mouvement': 'translation', 'axe': 'y', 'min': -0.12, 'max': 0.03}),
+    'coulisseau': ('colonne_mobile', (0, AY, -0.24), {'mouvement': 'translation', 'axe': 'y', 'min': -0.12, 'max': 0.03}),
     'tete_a': ('coulisseau', (AX, AY, AZ), {'mouvement': 'rotation', 'axe': 'z', 'min': -90, 'max': 90}),
     'tete_b': ('tete_a', (BX, AY, 0), {'mouvement': 'rotation', 'axe': 'x', 'min': -90, 'max': 45}),
     'broche': ('tete_b', (SX, AY, 0), {'mouvement': 'rotation', 'axe': 'y'}),
@@ -60,57 +61,57 @@ def part(name, parent, e, k, nom, inner=False): P[name] = (parent, e, k, nom, in
 part('socle', 'bati', (0, 0, 0), 0, 'Socle')
 part('plaque_constructeur', 'bati', (-.22, 0, .30), .02, 'Plaque constructeur')
 part('trappe', 'bati', (.10, 0, .30), .04, "Trappe d'accès")
-part('colonne', 'bati', (0, UP, 0), .62, 'Colonne')
-part('trappe_colonne', 'bati', (.16, UP, 0), .10, 'Couvercle de visite')
+part('colonne', 'colonne_mobile', (0, UP, 0), .62, 'Colonne')
+part('trappe_colonne', 'colonne_mobile', (.16, UP, 0), .10, 'Couvercle de visite')
 part('coffret', 'bati', (.40, 0, 0), .10, 'Coffret électrique')
 part('porte_coffret', 'bati', (.62, 0, 0), .04, 'Porte du coffret')
 part('pupitre', 'bati', (.55, .10, .12), .03, 'Pupitre de commande')
 part('potence', 'bati', (-.40, 0, -.60), 0, 'Potence')
-part('lampe', 'bati', (0, UP + .14, 0), 0, "Lampe d'atelier")
-part('carter_gauche', 'bati', (-1.05, UP, 0), .22, 'Carter de boîte de vitesses')
-part('tuyau_arrosage', 'bati', (-1.05, UP + .22, 0), .06, "Tuyau d'arrosage")
-for i, dz in enumerate((.0, .0, .0)): part('levier_vitesse_%d' % (i + 1), 'bati', (-1.22, UP, 0), .10 + .02 * i, 'Levier de vitesses %d' % (i + 1))
-part('capot_ventilateur', 'bati', (0, UP, -.98), .10, 'Capot du ventilateur')
-part('ventilateur', 'bati', (0, UP, -.86), .16, 'Ventilateur', True)
-part('rotor', 'bati', (0, UP, -.62), .22, 'Rotor et arbre moteur', True)
-part('moteur', 'bati', (0, UP, -.26), .30, 'Carcasse du moteur')
-part('boite_vitesses', 'bati', (-.52, UP, 0), .46, 'Boîte de vitesses')
-part('vis_verticale', 'bati', (0, UP + .60, 0), .66, 'Vis de montée de la tête', True)
-part('ecrou_vertical', 'bati', (0, UP + .60, 0), .66, 'Écrou de la vis de montée', True)
-part('roulement_vertical', 'bati', (0, UP + .72, 0), .56, 'Roulement de la vis de montée', True)
-part('glissieres', 'console', (0, .05, 0), .62, 'Glissières du banc')
-part('semelle', 'transversal', (0, 0, TZ), .48, 'Chariot transversal')
-part('vis_transversale', 'transversal', (0, 0, .80), .42, 'Vis transversale', True)
-part('ecrou_transversal', 'transversal', (0, 0, .87), .40, 'Écrou de la vis transversale', True)
-part('roulement_transversal', 'transversal', (0, 0, .82), .38, 'Roulement de la vis transversale', True)
-part('tablier', 'transversal', (0, 0, .86), .28, 'Tablier des volants')
-part('selecteur', 'transversal', (0, .20, .86), .16, "Sélecteur d'avance")
-part('boite_avances', 'transversal', (-.35, 0, TZ), .32, "Boîte d'avances")
-part('couvercle_avances', 'transversal', (-.35, 0, TZ + .16), .20, "Couvercle de la boîte d'avances")
-for i in (1, 2): part('levier_avance_%d' % i, 'transversal', (-.35, 0, TZ + .30), .10 + .03 * i, "Levier d'avance %d" % i)
-part('carter_table', 'transversal', (-.80, 0, TZ), .16, 'Carter de commande de table')
-part('flexibles', 'transversal', (-.35, -.12, TZ), .14, 'Gaines et câbles')
-part('plateau', 'table', (0, .20, TZ), .36, 'Table à rainures en T')
+part('lampe', 'colonne_mobile', (0, UP + .14, 0), 0, "Lampe d'atelier")
+part('carter_gauche', 'colonne_mobile', (-1.05, UP, 0), .22, 'Carter de boîte de vitesses')
+part('tuyau_arrosage', 'colonne_mobile', (-1.05, UP + .22, 0), .06, "Tuyau d'arrosage")
+for i, dz in enumerate((.0, .0, .0)): part('levier_vitesse_%d' % (i + 1), 'colonne_mobile', (-1.22, UP, 0), .10 + .02 * i, 'Levier de vitesses %d' % (i + 1))
+part('capot_ventilateur', 'colonne_mobile', (0, UP, -.98), .10, 'Capot du ventilateur')
+part('ventilateur', 'colonne_mobile', (0, UP, -.86), .16, 'Ventilateur', True)
+part('rotor', 'colonne_mobile', (0, UP, -.62), .22, 'Rotor et arbre moteur', True)
+part('moteur', 'colonne_mobile', (0, UP, -.26), .30, 'Carcasse du moteur')
+part('boite_vitesses', 'colonne_mobile', (-.52, UP, 0), .46, 'Boîte de vitesses')
+part('vis_verticale', 'colonne_mobile', (0, UP + .60, 0), .66, 'Vis de montée de la tête', True)
+part('ecrou_vertical', 'colonne_mobile', (0, UP + .60, 0), .66, 'Écrou de la vis de montée', True)
+part('roulement_vertical', 'colonne_mobile', (0, UP + .72, 0), .56, 'Roulement de la vis de montée', True)
+part('glissieres', 'console', (0, .08, 0), .62, 'Glissières de la colonne')
+part('semelle', 'transversal', (0, .03, 0), .66, 'Banc supérieur')
+part('vis_transversale', 'transversal', (0, .05, -.66), .72, 'Vis transversale', True)
+part('ecrou_transversal', 'transversal', (0, .05, -.58), .72, 'Écrou de la vis transversale', True)
+part('roulement_transversal', 'transversal', (0, .05, -.50), .72, 'Roulement de la vis transversale', True)
+part('tablier', 'transversal', (0, .03, .30), .28, 'Tablier des volants')
+part('selecteur', 'transversal', (0, .03, .58), .16, "Sélecteur d'avance")
+part('boite_avances', 'transversal', (-.32, .03, 0), .32, "Boîte d'avances")
+part('couvercle_avances', 'transversal', (-.32, .03, .18), .20, "Couvercle de la boîte d'avances")
+for i in (1, 2): part('levier_avance_%d' % i, 'transversal', (-.32, .03, .34), .08 + .06 * i, "Levier d'avance %d" % i)
+part('carter_table', 'transversal', (-.75, .03, 0), .16, 'Carter de commande de table')
+part('flexibles', 'transversal', (-.32, -.10, .12), .14, 'Gaines et câbles')
+part('plateau', 'table', (0, .20, TZ), .30, 'Table à rainures en T')
 part('butees', 'table', (0, .20, TZ + .10), .12, 'Butées de table')
 part('vis_table', 'table', (0, .09, TZ), .42, 'Vis de table', True)
 part('ecrou', 'table', (.22, .09, TZ), .48, 'Écrou de la vis de table', True)
 part('palier_gauche', 'table', (-.34, .20, TZ), .20, 'Palier gauche et bac'); part('palier_droit', 'table', (.34, .20, TZ), .20, 'Palier droit et bac')
 part('roulement_table_gauche', 'table', (-.16, .09, TZ), .30, 'Roulement gauche de la vis de table', True); part('roulement_table_droit', 'table', (.16, .09, TZ), .30, 'Roulement droit de la vis de table', True)
-for w, a, b, n in (('volant_table', TZ + .20, TZ + .40, 'de table'), ('volant_console', 1.06, 1.26, 'de montée'), ('volant_transversal', 1.06, 1.26, 'transversal')):
-    part(w + '_roue', w, (0, 0, b), .04, 'Volant ' + n); part(w + '_vernier', w, (0, 0, a), .12, 'Vernier du volant ' + n)
+for w, a, b, n in (('volant_table', .20, .42, 'de table'), ('volant_console', .50, .72, 'de montée'), ('volant_transversal', .50, .72, 'transversal')):
+    part(w + '_roue', w, (0, .03, b), .04, 'Volant ' + n); part(w + '_vernier', w, (0, .03, a), .12, 'Vernier du volant ' + n)
 part('chariot_tete', 'coulisseau', (0, UP, .12), .60, 'Chariot vertical de tête')
 part('boite_graissage', 'coulisseau', (0, UP + .16, .12), .20, 'Boîte de graissage')
 part('bride_tete', 'coulisseau', (0, UP, .19), .56, 'Bride graduée du chariot')
 part('corps_tete', 'tete_a', (0, UP, .26), .52, 'Corps de tête')
 part('arbre_renvoi', 'tete_a', (0, UP, .19), .48, 'Arbre de renvoi', True)
-part('roulement_renvoi', 'tete_a', (0, UP, .31), .46, "Roulement de l'arbre de renvoi", True)
-part('pignon_conique_1', 'tete_a', (0, UP, HZ - .01), .44, 'Pignon conique de renvoi', True)
-part('pignon_conique_2', 'tete_a', (-.05, UP, HZ + .02), .42, 'Pignon conique horizontal', True)
+part('roulement_renvoi', 'tete_a', (0, UP, .34), .46, "Roulement de l'arbre de renvoi", True)
+part('pignon_conique_1', 'tete_a', (0, UP, HZ - .01), .46, 'Pignon conique de renvoi', True)
+part('pignon_conique_2', 'tete_a', (-.05, UP, HZ + .02), .46, 'Pignon conique horizontal', True)
 part('cloche', 'tete_a', (-.34, UP, HZ), .34, 'Cloche'); part('couvercle_cloche', 'tete_a', (-.50, UP, HZ), .18, 'Couvercle de la cloche')
-part('bride_graduee', 'tete_a', (-.13, UP, HZ), .40, "Bride graduée d'inclinaison")
+part('bride_graduee', 'tete_a', (-.13, UP, HZ), .42, "Bride graduée d'inclinaison")
 part('bloc_broche', 'tete_b', (.38, UP, HZ), .46, 'Bloc de broche')
-part('couple_conique', 'tete_b', (.02, UP, HZ), .50, "Pignon conique d'attaque", True)
-part('roue_conique', 'tete_b', (.02, UP + .05, HZ), .48, 'Roue conique de broche', True)
+part('couple_conique', 'tete_b', (.02, UP, HZ), .46, "Pignon conique d'attaque", True)
+part('roue_conique', 'tete_b', (.02, UP + .05, HZ), .46, 'Roue conique de broche', True)
 part('ecrou_roulement', 'tete_b', (0, UP + .26, HZ), .26, 'Écrou de serrage des roulements', True)
 part('roulement_haut', 'tete_b', (0, UP + .19, HZ), .30, 'Roulement haut de broche', True)
 part('roulement_bas_1', 'tete_b', (0, UP - .13, HZ), .34, 'Roulement bas de broche 1', True); part('roulement_bas_2', 'tete_b', (0, UP - .17, HZ), .32, 'Roulement bas de broche 2', True)
@@ -120,7 +121,7 @@ part('mandrin', 'broche', (0, UP - .40, HZ), .20, 'Mandrin porte-pince', True); 
 # inside of the gearbox: shaft index, x, y and the parts threaded on each shaft
 MX, MY = -.045, 1.10
 q = math.radians(38); G1 = (MX, MY); G2 = (MX - .012, MY - math.sqrt(.075 ** 2 - .012 ** 2)); G3 = (G2[0] + .0875 * cos(q), G2[1] + .0875 * sin(q))
-SHAFTS = [('entree', "d'entrée", G1, .0110, .15, 0), ('intermediaire', 'intermédiaire', G2, .0120, -.13, -.05), ('sortie', 'de sortie', G3, .0130, .01, -.16)]
+SHAFTS = [('entree', "d'entrée", G1, .0110, .15, 0), ('intermediaire', 'intermédiaire', G2, .0120, -.13, -.05), ('sortie', 'de sortie', G3, .0130, .01, .17)]
 GEARS = [(0, 20, -.525, .018), (0, 26, -.485, .018), (0, 32, -.445, .018), (1, 40, -.524, .016), (1, 34, -.484, .016), (1, 28, -.444, .016), (1, 24, -.395, .022), (2, 46, -.394, .020)]
 for i, (a, nom, c, r, dy, dx) in enumerate(SHAFTS):
     part('arbre_' + a, 'boite_vitesses', (dx, dy, 0), .60, 'Arbre ' + nom, True); g = [k for k in GEARS if k[0] == i]
@@ -134,7 +135,7 @@ INNER = {n: [n] for n in P if P[n][4] and n not in GROUPS}     # hidden or rotat
 BM = {n: bmesh.new() for n in NODES}
 
 # ---------------------------------------------------------------- primitives
-STEP = 0.060
+STEP = 0.066
 def add(node, mat, bm, bevel=0, seg=2, ang=30, recalc=True, grid=True, hook=None):
     if recalc: bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if bevel:
@@ -294,7 +295,7 @@ def bevelgear(node, apex, axis, r, z, ph=0, back=.010, mat='acier'):
     loft(node, mat, [ring(.66), ring(1)])
     lathe(node, mat, apex + w * (r - .001), axis, [(0, 0), (r * .93, 0), (r * .93, .002), (r * .72, back * .6), (r * .60, back), (0, back)], 36)
 
-def bearing(node, o, axis, ri, re, w, n=11, k=36):
+def bearing(node, o, axis, ri, re, w, n=11, k=30):
     """Open ball bearing centred on o."""
     a = Vector(axis).normalized(); o = Vector(o) - a * w / 2; g = (re - ri); rb = g * .26; rm = (ri + re) / 2; u, v, _ = frame(axis); c = .0008
     for r0, r1 in ((ri, ri + g * .30), (re - g * .30, re)):
@@ -379,22 +380,25 @@ for s in (-1, 1):
 
 N = 'colonne'
 # column, slightly tapered foot, steel ways in front
-prism(N, 'peinture', [(-.60, .60), (-.60, 1.58), (-.575, 1.605), (-.29, 1.605), (-.285, 1.60), (-.285, .60)], 'x', -.115, .115, .012, 3, pocket(0, -1, (0, .905, -.555), (0, 1.275, -.335), .20))
-prism(N, 'peinture', [(-.64, .60), (-.64, .78), (-.60, .86), (-.27, .86), (-.27, .60)], 'x', -.135, .135, .008)
-box(N, 'fonte', -.128, .128, .82, 1.585, -.288, -.24, .004)          # hardened slide
-prism(N, 'fonte', [(-.128, -.240), (-.075, -.232), (.075, -.232), (.128, -.240)], 'y', .82, 1.583, .001, 1)
+prism(N, 'peinture', [(-.60, .83), (-.60, 1.58), (-.575, 1.605), (-.29, 1.605), (-.285, 1.60), (-.285, .83)], 'x', -.115, .115, .012, 3, pocket(0, -1, (0, .905, -.555), (0, 1.275, -.335), .20))
+prism(N, 'peinture', [(-.645, .830), (-.645, .862), (-.635, .872), (-.262, .872), (-.252, .862), (-.252, .830)], 'x', -.318, .318, .006, 3)
+for s in (-1, 1):
+    for z in (-.60, -.45, -.30): hexb(N, (s * .285, .872, z), (0, 1, 0), .011)
+    box(N, 'fonte', *sorted((s * .322, s * .300)), .803, .834, -.640, -.257, .003)
+box(N, 'fonte', -.128, .128, .85, 1.585, -.288, -.24, .004)          # hardened slide
+prism(N, 'fonte', [(-.128, -.240), (-.075, -.232), (.075, -.232), (.128, -.240)], 'y', .85, 1.583, .001, 1)
 for y in (.99, 1.10): 
     cyl(N, 'fonte', (0, y, -.233), (0, 0, 1), .021, .0016, 32, .0005)
     cyl(N, 'noir', (0, y, -.2318), (0, 0, 1), .004, .0010, 12, .0003)
-box(N, 'fonte', -.112, .112, .86, 1.57, -.624, -.598, .003)           # rear steel ways
+box(N, 'fonte', -.112, .112, .875, 1.57, -.624, -.598, .003)           # rear steel ways
 for y in (.95, 1.12, 1.30, 1.48):
     for s in (-1, 1): chc(N, (s * .112, y, -.611), (s, 0, 0), .0055)
 # wiper box at the foot of the slide, with copper oil pipes
-box(N, 'peinture', -.138, .138, .70, .845, -.30, -.205, .006)
-box(N, 'noir', -.132, .132, .844, .850, -.296, -.222, .001)
-for i, x in enumerate((-.10, -.06, .06, .10)): chc(N, (x, .83, -.205), (0, 0, 1), .0045)
-tube(N, 'laiton', [(-.142, .85, -.25), (-.144, .82, -.21), (-.13, .79, -.200), (-.05, .785, -.200), (0, .80, -.200)], .0028, 6)
-tube(N, 'laiton', [(-.142, .85, -.27), (-.150, .80, -.22), (-.146, .755, -.20), (-.08, .745, -.200), (-.02, .755, -.200)], .0028, 6)
+box(N, 'peinture', -.140, .140, .835, .905, -.30, -.214, .006)
+box(N, 'noir', -.134, .134, .904, .910, -.296, -.222, .001)
+for i, x in enumerate((-.10, -.06, .06, .10)): chc(N, (x, .893, -.214), (0, 0, 1), .0045)
+tube(N, 'laiton', [(-.142, .915, -.25), (-.146, .895, -.214), (-.13, .872, -.210), (-.05, .868, -.210), (0, .880, -.211)], .0028, 6)
+tube(N, 'laiton', [(-.142, .915, -.27), (-.152, .880, -.222), (-.146, .855, -.210), (-.08, .850, -.210), (-.02, .856, -.211)], .0028, 6)
 # right side of the column: round cover, cast Z1C plate, clamping lever
 N = 'trappe_colonne'
 cyl(N, 'peinture', (.114, 1.17, -.43), (1, 0, 0), .078, .008, 48, .002)
@@ -444,16 +448,17 @@ cyl('ventilateur', 'noir', (MX, MY, -.818), (0, 0, -1), .024, .036, 28)
 for i in range(7):
     t = 2 * pi * i / 7; box('ventilateur', 'noir', MX + .055 * cos(t) - .034, MX + .055 * cos(t) + .034, MY + .055 * sin(t) - .002, MY + .055 * sin(t) + .002, -.852, -.822, .001, 1, Matrix.Rotation(t, 3, 'Z'), False)
 box(N, 'peinture', MX - .19, MX - .10, MY - .045, MY + .055, -.75, -.66, .006)
-tube(N, 'noir', [(MX - .16, MY - .04, -.70), (MX - .17, .95, -.71), (MX - .17, .75, -.72), (-.30, .58, -.72), (-.335, .52, -.70)], .008, 8)
+tube(N, 'noir', [(MX - .16, MY - .04, -.70), (MX - .18, 1.00, -.705), (MX - .19, .93, -.69), (MX - .18, .885, -.66), (MX - .17, .872, -.62)], .008, 8)
 
 # steel ways of the bed, on both sides of the column (see photo from the right side)
 N = 'socle'
 # assembly joints and casting fillets
 seam(N, -.331, .331, .1365, .1385, -.801, .2355)
-N = 'colonne'
-seam(N, -.1365, .1365, .624, .6265, -.6415, -.2685)
 seam('carter_gauche', -.1185, -.1150, .8792, 1.3008, -.6008, -.3092)
-for s in (-1, 1): fillet(N, 'peinture', (s * .135, .605 + .02, -.64), (s * .135, .605 + .02, -.27), (s, 0, 0), (0, 1, 0), .022)
+N = 'colonne'
+for s in (-1, 1): fillet(N, 'peinture', (s * .115, .872, -.60), (s * .115, .872, -.285), (s, 0, 0), (0, 1, 0), .020)
+fillet(N, 'peinture', (.115, .872, -.60), (-.115, .872, -.60), (0, 0, -1), (0, 1, 0), .020)
+N = 'carter_gauche'
 N = 'socle'
 for z in (-.50, -.18):    # lifting bosses on both sides of the base
     for s in (-1, 1): flare(N, 'peinture', (s * .329, .565, z), (s, 0, 0), .020, .008, 28); cyl(N, 'peinture', (s * .329, .565, z), (s, 0, 0), .020, .014, 28, .003); cyl(N, 'noir', (s * .3425, .565, z), (s, 0, 0), .011, .001, 20)
@@ -540,16 +545,20 @@ for i in (0, 1): tube(N, 'peinture_2', [(-.50 + i * .05, .56, .16), (-.48 + i * 
 # ================================================================ CONSOLE: fixed slideways of the bed
 N = 'glissieres'
 for s in (-1, 1):
-    a, b = sorted((s * .325, s * .165))
-    prism(N, 'fonte', [(a, .622), (b, .622), (b, .648), (b - .012 if s > 0 else b - .03, .662), (a + .03 if s > 0 else a + .012, .662), (a, .648)], 'z', -.62, .285, .002)
-    box(N, 'peinture', *sorted((s * .345, s * .20)), .60, .69, -.66, -.60, .004)
-box(N, 'fonte', -.10, .10, .622, .645, -.19, .28, .003)
-screw('vis_transversale', 'acier', (0, .650, -.14), (0, 0, 1), .0115, .33, .010); lathe('ecrou_transversal', 'laiton', (0, .650, .02), (0, 0, 1), [(.0118, 0), (.024, 0), (.024, .008), (.018, .009), (.018, .045), (.0118, .045), (.0118, 0)], 32)
-bearing('roulement_transversal', (0, .650, .200), (0, 0, 1), .0095, .022, .012, 9)
+    x = lambda *v: sorted(s * q_ for q_ in v)
+    box(N, 'fonte', *x(.165, .296), .797, .830, -.795, -.185, .003); box(N, 'fonte', *x(.180, .280), .790, .800, -.795, -.185, 0)
+    for k in range(5): chc(N, (s * .305, .8005, -.76 + k * .13), (0, 1, 0), .006)
+screw('vis_transversale', 'acier', (0, .816, -.75), (0, 0, 1), .0115, .53, .014); lathe('ecrou_transversal', 'laiton', (0, .816, -.45), (0, 0, 1), [(.0118, 0), (.024, 0), (.024, .008), (.018, .009), (.018, .045), (.0118, .045), (.0118, 0)], 32)
+bearing('roulement_transversal', (0, .816, -.215), (0, 0, 1), .0095, .022, .012, 9)
 
 # ================================================================ TRANSVERSAL: saddle, feed box, front apron
 N = 'semelle'
-box(N, 'peinture', -.36, .36, .655, .858, -.17, .235, .010, 3)
+box(N, 'peinture', -.36, .36, .608, .858, -.185, .235, .010, 3)
+box(N, 'peinture', -.345, .345, .608, .800, -.80, -.16, .010, 3)
+seam(N, -.3315, .3315, .604, .609, -.7985, .2362)
+for z in (-.70, -.52, -.36):
+    for s in (-1, 1): cyl(N, 'fonte', (s * .344, .70, z), (s, 0, 0), .013, .012, 20, .002); chc(N, (s * .356, .70, z), (s, 0, 0), .008)
+for s in (-1, 1): fillet(N, 'peinture', (s * .345, .640, -.186), (s * .345, .795, -.186), (s, 0, 0), (0, 0, -1), .012)
 box(N, 'fonte', -.55, .55, .852, .876, -.135, .165, .003)
 box(N, 'peinture', .34, .545, .725, .853, -.13, .20, .010, 3)
 box(N, 'peinture', -.345, -.17, .69, .845, .225, .262, .005)

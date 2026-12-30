@@ -104,12 +104,12 @@ def decoupe(bm):
     for k in range(3):
         c = [v.co[k] for v in bm.verts]; lo, hi = min(c), max(c)
         if hi - lo < .07: continue
-        n = int((hi - lo) / (PAS_AO if N not in FIXES else .062) + .5); no = Vector((0, 0, 0)); no[k] = 1
+        n = int((hi - lo) / (PAS_AO if N not in FIXES else .074) + .5); no = Vector((0, 0, 0)); no[k] = 1
         for i in range(1, n):
             q = lo + (hi - lo) * i / n; F_ = []
             for f in bm.faces:
                 e = [v.co[k] for v in f.verts]; a, b = min(e), max(e)
-                if a < q - 1e-3 and b > q + 1e-3 and b - a > (.065 if N not in FIXES else .08): F_.append(f)
+                if a < q - 1e-3 and b > q + 1e-3 and b - a > (.065 if N not in FIXES else .095): F_.append(f)
             if F_:
                 g = set(F_)
                 for f in F_: g.update(f.edges); g.update(f.verts)
@@ -538,7 +538,8 @@ def pignon(mat, x, c, z, larg=.022, phase=0., al=.0135, m=MOD, plein=False, ch=.
     rows = [[P_(x, a, ri) for a, r in ct], [P_(x, a, max(rf - .0004, r - ch)) for a, r in ct], [P_(x + ch, a, r) for a, r in ct],
             [P_(x + larg - ch, a, r) for a, r in ct], [P_(x + larg, a, max(rf - .0004, r - ch)) for a, r in ct], [P_(x + larg, a, ri) for a, r in ct]]
     n = len(ct)
-    for A, B in zip(rows, rows[1:] + rows[:1]):
+    if z >= 60: rows = [rows[0], rows[2], rows[3], rows[5]]
+    for A, B in zip(rows, rows[1:] + ([] if voile else rows[:1])):
         for i in range(n): bm.faces.new((A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]))
     add(mat, bm)
     if voile:
@@ -552,7 +553,7 @@ def engrene(z1, p1, c1, z2, c2):
     """Phase du second pignon pour que ses creux recoivent les dents du premier."""
     th = math.atan2(c2[1] - c1[1], c2[0] - c1[0]); f = ((th - p1) * z1 / (2 * math.pi)) % 1
     return th + math.pi - (.5 - f) * 2 * math.pi / z2
-def arbre_cannele(x0, x1, c, r=.0125, z=14):
+def arbre_cannele(x0, x1, c, r=.0125, z=12):
     pignon('acier', x0, c, z, x1 - x0, 0, .0001, 2 * r / (z + 2), True, .0015)
 def roulement(x, c, ri, re, w, n=10, rouleaux=False):
     e = (re - ri) * .28; p = (x, c[0], c[1]); d = (1, 0, 0); rm = (ri + re) / 2; rb = (re - ri) / 2 - e * .62
@@ -619,7 +620,7 @@ def flasque(x, e):
             g.append(p)
         h += g[:-1]
     prism('fonte', h, 'x', x, x + e, .002, 2)
-    for c in (A1, A2, A3): roulement(x - .0015, c, .0130, .031, e + .003, 9)
+    for c in (A1, A2, A3): roulement(x - .0015, c, .0130, .031, e + .003, 8)
     for y, z in ((.130, -.212), (.130, .030), (.250, .030), (.400, .030)): vis((x, y, z), (-1, 0, 0), .007, .005)
 noeud('flasque_g'); flasque(-.812, .012)
 noeud('flasque_d'); flasque(-.520, .012)
@@ -655,8 +656,8 @@ for k in range(6): a = k * math.pi / 3; cyl('noir', (-.4838, MO[0] + .021 * math
 noeud('courroies')
 for i in range(6):                                                      # six courroies trapezoidales
     x = -.8925 + .0012 + i * .0118; r1, r2 = .0655, .0760; h = S_[0] - A3[0]; al = math.asin((r1 - r2) / h); pts = []
-    for k in range(15): a = -al + (math.pi + 2 * al) * k / 14; pts.append((math.cos(a), math.sin(a), S_[0], S_[1], r1))
-    for k in range(15): a = math.pi + al + (math.pi - 2 * al) * k / 14; pts.append((math.cos(a), math.sin(a), A3[0], A3[1], r2))
+    for k in range(13): a = -al + (math.pi + 2 * al) * k / 12; pts.append((math.cos(a), math.sin(a), S_[0], S_[1], r1))
+    for k in range(13): a = math.pi + al + (math.pi - 2 * al) * k / 12; pts.append((math.cos(a), math.sin(a), A3[0], A3[1], r2))
     bm = bmesh.new(); rows = []
     for cz, sy, y0, z0, r in pts: rows.append([bm.verts.new((x + dx, y0 + (r + dr) * sy, z0 + (r + dr) * cz)) for dx, dr in ((.0004, .0018), (.0084, .0018), (.0060, -.0062), (.0028, -.0062))])
     for A, B in zip(rows, rows[1:] + rows[:1]):

@@ -101,7 +101,7 @@
 .lis-preuves { padding: 18px var(--marge) 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 10px clamp(32px, 6vw, 100px); align-items: start; }
 .lis-preuves h3 { font-size: clamp(1.3rem, 1.8vw, 1.7rem); margin: 0; }
 .lis-preuves p { max-width: 96ch; }
-.lis-preuves summary { width: fit-content; margin-top: 12px; padding: 6px 0; cursor: pointer; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+.lis-preuves summary { width: fit-content; margin-top: 10px; padding: 9px 0; cursor: pointer; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
 .lis-preuves summary::marker { color: var(--jaune); }
 .lis-preuves details p { margin-top: 12px; }
 

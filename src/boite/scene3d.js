@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { studio, finish, lights, floor } from '../studio.js';
-import { chain, stage } from './train.js';
+import { chain } from './train.js';
 
 const X = (x) => (x - 430) / 1000;
 /* Mêmes positions que le schéma. */
@@ -50,10 +50,8 @@ export async function scene3d(host) {
   root.traverse((o) => { if (!o.isMesh) node[o.name] = o; });
   for (const n in node) for (const c of node[n].children) if (c.isMesh) {
     if (PARTS[n]) own(c, n);
-    else if (n === 'carter') { c.material = c.material.clone(); c.material.onBeforeCompile = finishHook(c.material, c); c.material.side = THREE.DoubleSide; }
-    else own(c);
+    else { own(c); if (n === 'carter') c.material.side = THREE.DoubleSide; }
   }
-  function finishHook(m) { return m.onBeforeCompile; }
 
   const kin = chain({ im: phi('I', 'M'), mo: phi('M', 'O'), de: phi('D', 'E'), ef: phi('E', 'D') });
   const pos = {}, goal = {}, light = {}, aim = {};

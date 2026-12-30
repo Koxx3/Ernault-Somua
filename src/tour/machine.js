@@ -1,6 +1,7 @@
 // La machine : modèle glTF du contrat, ou géométrie de secours portant les mêmes nœuds.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const AXE = 1.1;
@@ -164,6 +165,29 @@ export function degager(bati, journal) {
     }
     if (ote.size) o.geometry.setIndex(Array.from(ix).filter((_, i) => !ote.has(tete(id[ix[i - (i % 3)]]))));
   });
+}
+
+// Une seule maille par matériau dans chaque nœud mobile : quelques dizaines d'appels de dessin au lieu de centaines.
+export function fusionner(racine) {
+  const noms = new Set([...COUCHES.flat(), 'broche', 'leviers']), lots = new Map(), inv = new THREE.Matrix4();
+  racine.updateMatrixWorld(true);
+  racine.traverse((o) => {
+    if (!o.isMesh || Array.isArray(o.material)) return;
+    let n = o.parent; while (n && !noms.has(n.name)) n = n.parent;
+    if (!n) return;
+    const a = o.geometry.attributes, cle = [n.uuid, o.material.uuid, Object.keys(a).sort().map((k) => k + a[k].itemSize + a[k].normalized + a[k].array.constructor.name), !!o.geometry.index].join();
+    if (!lots.has(cle)) lots.set(cle, { n, m: o.material, l: [] });
+    lots.get(cle).l.push(o);
+  });
+  for (const { n, m, l } of lots.values()) {
+    if (l.length < 2 || l.some((o) => o.children.length)) continue;
+    inv.copy(n.matrixWorld).invert();
+    const g = mergeGeometries(l.map((o) => o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld))));
+    if (!g) continue;
+    const f = new THREE.Mesh(g, m); f.castShadow = f.receiveShadow = true;
+    for (const o of l) { o.removeFromParent(); o.geometry.dispose(); }
+    n.add(f);
+  }
 }
 
 export const machineSecours = (gl) => preparer(secours(), gl);

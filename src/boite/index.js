@@ -28,7 +28,8 @@ export function mount(el) {
       <div class="boi-pas"><button type="button" data-pas="-1">Vitesse précédente</button><button type="button" data-pas="1">Vitesse suivante</button></div>
       <p class="boi-etat" role="status"></p>
     </div>
-    <div class="boi-dessin"></div>
+    <div class="boi-vue"><div class="boi-dessin"></div><div class="boi-scene"></div>
+      <div class="boi-oeil" hidden><span><button type="button" data-v="g">Tourner à gauche</button><button type="button" data-v="d">Tourner à droite</button><button type="button" data-v="p">Plus près</button><button type="button" data-v="l">Plus loin</button></span><button type="button" data-schema aria-pressed="false">Voir le schéma</button></div></div>
     <div class="boi-commandes">
       <table class="boi-table"><caption>Choisissez un chemin, ou une vitesse en tours par minute</caption><tbody>
         ${RANGES.map(([g, n]) => `<tr><th scope="row"><button type="button" data-g="${g}">${n}</button></th>${PLATE[g].map((v, i) => `<td><button type="button" data-g="${g}" data-c="${i}">${v}</button></td>`).join('')}</tr>`).join('')}
@@ -57,6 +58,7 @@ export function mount(el) {
 
   const $ = (s) => el.querySelector(s);
   const view = draw($('.boi-dessin'));
+  let solid = null, flat = true;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const dial = $('.boi-cadran'), ring = $('.boi-chiffres'), lever = $('.boi-levier'), say = $('.boi-etat'), pull = $('[data-tirer]'), pedal = $('.boi-pedale');
   const st = { on: true, range: 'H', cam: 180, lever: 0, pulled: false, speed: 1 };
@@ -99,6 +101,7 @@ export function mount(el) {
     pedal.classList.toggle('boi-stop', st.on);
     pedal.querySelector('span').textContent = st.on ? 'Pédale de frein' : 'Mettre en marche';
     view.select(st.range, c);
+    solid?.select(st.range, c);
     wake();
   }
   function refuse(node) {
@@ -169,7 +172,7 @@ export function mount(el) {
   });
   $('.boi-table').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.g, b.dataset.c ? +b.dataset.c : aim ? aim[1] : col()); });
   $('.boi-pas').addEventListener('click', (e) => { const b = e.target.closest('button'), to = b && ALL[aimed() + +b.dataset.pas]; if (to) pick(...to); });
-  $('[data-debut]').addEventListener('click', () => pick(...HOME, true));
+  $('[data-debut]').addEventListener('click', () => { solid?.move.reset(); pick(...HOME, true); });
   dial.addEventListener('keydown', (e) => {
     const n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
     if (n) turn(n); else if (e.key === ' ' || e.key === 'Enter') toggle(); else return;
@@ -200,14 +203,50 @@ export function mount(el) {
     last = now;
     const goal = st.on ? 1 : 0;
     st.speed += Math.sign(goal - st.speed) * Math.min(Math.abs(goal - st.speed), dt * (goal ? 1.2 : 2.4));
-    const moving = view.frame(dt, calm.matches ? 0 : st.speed, calm.matches);
+    const moving = (flat ? view : solid).frame(dt, calm.matches ? 0 : st.speed, calm.matches);
     if (visible && !calm.matches && (moving || st.on || st.speed > 0)) raf = requestAnimationFrame(tick);
   }
   function wake() { if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  /* La 3D remplace le schéma dès qu'elle est prête ; le schéma reste à un bouton. Sans WebGL, le schéma suffit. */
+  const eye = $('.boi-oeil'), swap = $('[data-schema]');
+  function show(schema) {
+    flat = schema;
+    el.classList.toggle('boi-en3d', !flat);
+    eye.firstElementChild.hidden = flat;
+    swap.textContent = flat ? 'Voir la machine en 3D' : 'Voir le schéma';
+    if (!flat) solid.resize();
+    (flat ? view : solid).frame(0, 0, true);
+    wake();
+  }
+  async function load() {
+    try {
+      const s = await (await import('./scene3d.js')).scene3d($('.boi-scene'));
+      s.select(st.range, col());
+      solid = s;
+      el.boite3d = s;
+      eye.hidden = false;
+      show(false);
+      new ResizeObserver(() => { if (flat) return; s.resize(); s.frame(0, 0, false); }).observe($('.boi-scene'));
+      let from = null;
+      s.canvas.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; s.canvas.setPointerCapture(e.pointerId); });
+      s.canvas.addEventListener('pointermove', (e) => { if (!from) return; s.move.turn((from[0] - e.clientX) * 0.006); if (e.pointerType === 'mouse') s.move.tilt((e.clientY - from[1]) * 0.004); from = [e.clientX, e.clientY]; wake(); });
+      for (const n of ['pointerup', 'pointercancel']) s.canvas.addEventListener(n, () => { from = null; });
+    } catch (e) { console.warn('boîte en 3D indisponible, schéma conservé', e); }
+  }
+  eye.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b === swap) return show(!flat);
+    ({ g: () => solid.move.turn(-0.35), d: () => solid.move.turn(0.35), p: () => solid.move.zoom(0.8), l: () => solid.move.zoom(1.25) })[b.dataset.v]();
+    wake();
+  });
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); load(); } }, { rootMargin: '900px' });
+  near.observe(el);
+
   view.select(st.range, col());
   view.frame(0, 0, true);
   tell(HINT);
   paint();
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (heard !== null) emit(); if (visible) wake(); else { cancelAnimationFrame(raf); raf = 0; } }).observe($('.boi-dessin'));
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (heard !== null) emit(); if (visible) wake(); else { cancelAnimationFrame(raf); raf = 0; } }).observe($('.boi-vue'));
   calm.addEventListener('change', wake);
 }

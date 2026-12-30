@@ -1,5 +1,5 @@
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Vector2, Vector3, Box3, Raycaster, Quaternion, Color, BufferGeometry,
+  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Vector2, Vector3, Box3, Raycaster, Quaternion, Color, 
   CircleGeometry, LatheGeometry, MeshStandardMaterial, MeshBasicMaterial, Shape, ShapeGeometry, DoubleSide, TextureLoader, RepeatWrapping,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -53,38 +53,6 @@ function silhouette(couleur) {
   const tete = new Shape(); tete.absellipse(0, 1.63, 0.083, 0.12, 0, Math.PI * 2)
   g.add(new Mesh(new ShapeGeometry([corps, tete], 32), m))
   return g
-}
-
-// Le nœud « leviers » réunit toutes les commandes. On en détache celles qui entourent son origine
-// (le moyeu et ses leviers en V) pour les faire pivoter seules autour de Z.
-function detacher(noeud, rayon) {
-  const pivots = []
-  noeud.updateMatrixWorld(true)
-  const inverse = noeud.matrixWorld.clone().invert()
-  const mailles = []
-  noeud.traverse((o) => o.isMesh && mailles.push(o))
-  const p = new Vector3()
-  for (const o of mailles) {
-    const g = o.geometry.index ? o.geometry : null
-    if (!g) continue
-    const locale = inverse.clone().multiply(o.matrixWorld), pos = g.attributes.position, ix = g.index.array
-    const dedans = [], dehors = []
-    for (let i = 0; i < ix.length; i += 3) {
-      p.set(0, 0, 0)
-      for (let k = 0; k < 3; k++) { p.x += pos.getX(ix[i + k]); p.y += pos.getY(ix[i + k]); p.z += pos.getZ(ix[i + k]) }
-      p.multiplyScalar(1 / 3).applyMatrix4(locale)
-      ;(Math.hypot(p.x, p.y) < rayon ? dedans : dehors).push(ix[i], ix[i + 1], ix[i + 2])
-    }
-    if (!dedans.length) continue
-    const part = (liste) => { const n = new BufferGeometry(); for (const a in g.attributes) n.setAttribute(a, g.attributes[a]); n.setIndex(liste); return n }
-    const pivot = new Group()
-    const m = new Mesh(part(dedans), o.material)
-    m.applyMatrix4(locale)
-    m.castShadow = m.receiveShadow = true
-    pivot.add(m); noeud.add(pivot); pivots.push(pivot)
-    if (dehors.length) o.geometry = part(dehors); else o.removeFromParent()
-  }
-  return pivots
 }
 
 function arbre(teinte) {
@@ -176,9 +144,9 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     }
     finish(racine)
     racine.updateMatrixWorld(true)
-    let dejaCoupe = false
-    m.n.leviers?.o.traverse((o) => { if (o !== m.n.leviers.o && o.userData.eclate) dejaCoupe = true })
-    if (m.n.leviers && !dejaCoupe) m.pivots = detacher(m.n.leviers.o, def.rayonLeviers)
+    // Les leviers du harnais pivotent sur leur moyeu : l'origine de chaque nœud est déjà sur cet axe.
+    m.pivots = []
+    racine.traverse((o) => { if (/^levier_h\d$/.test(o.userData.name || o.name)) m.pivots.push({ o, quat: o.quaternion.clone() }) })
     const objets = new Map(Object.entries(m.n).map(([k, n]) => [n.o, k]))
     m.boite = new Box3()
     for (const [k, n] of Object.entries(m.n)) {
@@ -317,7 +285,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     surFilm(v, !!film)
   }
   function leverLeviers() {
-    machine.pivots?.forEach((o) => o.quaternion.setFromAxisAngle(AXE.z, machine.lev.v))
+    for (const { o, quat } of machine.pivots) o.quaternion.copy(quat).multiply(q1.setFromAxisAngle(AXE.z, machine.lev.v))
   }
 
   function cadrer() {

@@ -1,4 +1,4 @@
-.boi { background: var(--fond); padding: 26px var(--marge) 20px; display: grid; grid-template-columns: minmax(270px, 1fr) auto; gap: 14px clamp(24px, 3vw, 48px); }
+.boi { --h: min(max(500px, 100svh - 370px), 38vw, 680px); background: var(--fond); padding: 26px var(--marge) 20px; display: grid; grid-template-columns: minmax(270px, 1fr) auto; gap: 14px clamp(24px, 3vw, 48px); }
 .boi h2 { font-size: clamp(1.7rem, 2.75vw, 3.2rem); }
 .boi-texte { display: flex; flex-direction: column; gap: 18px; padding-top: 14px; }
 .boi-texte p { font-size: 1.0625rem; line-height: 1.5; max-width: 29em; }
@@ -7,8 +7,20 @@
 .boi-etat { min-height: 6.4em; border-top: 2px solid var(--trait); padding-top: 12px; }
 .boi-etat.boi-alerte { border-color: var(--minium); }
 .boi-dessin { display: flex; gap: 14px; justify-content: center; min-width: 0; }
-.boi-dessin svg { display: block; height: min(max(500px, 100svh - 330px), 38vw, 680px); width: auto; max-width: none; }
+.boi-dessin svg { display: block; height: var(--h); width: auto; max-width: none; }
 .boi-coupe { flex: 0 1 auto; }
+
+.boi-vue { min-width: 0; display: grid; align-content: start; gap: 10px; }
+.boi-scene { display: none; height: var(--h); width: calc(var(--h) * 1.46); }
+.boi-en3d .boi-dessin { display: none; }
+.boi-en3d .boi-scene { display: block; }
+.boi-3d { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.boi-3d:active { cursor: grabbing; }
+.boi-oeil { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.boi-oeil[hidden], .boi-oeil [hidden] { display: none; }
+.boi-oeil span { display: flex; flex-wrap: wrap; gap: 8px; }
+.boi-oeil button { min-height: 44px; padding: 0 16px; border-radius: 99px; background: var(--fond-2); }
+.boi-oeil button:hover { background: var(--creme); color: var(--encre); }
 
 .boi-carter { fill: var(--fond-3); }
 .boi-palier { fill: var(--acier); }
@@ -102,6 +114,7 @@
 @media (max-width: 1240px) {
   .boi { grid-template-columns: 1fr; }
   .boi-texte { padding-top: 0; }
+  .boi-scene { width: 100%; height: auto; aspect-ratio: 1.46; }
   .boi-etat { min-height: 4.6em; }
   .boi-dessin svg { min-width: 0; height: auto; min-height: 0; }
   .boi-coupe { flex: 690 1 0; } .boi-bout { flex: 252 1 0; }
@@ -110,6 +123,7 @@
 }
 @media (max-width: 700px) {
   .boi { padding-top: 44px; }
+  .boi-scene { aspect-ratio: 1.15; }
   .boi-dessin { margin: 0 -8px; gap: 0; flex-wrap: wrap; }
   .boi-coupe { flex: 0 0 100%; }
   .boi-dessin .boi-bout { flex: 0 0 62%; aspect-ratio: 252 / 398; margin-top: 10px; }
