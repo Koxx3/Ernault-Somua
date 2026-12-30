@@ -4,6 +4,9 @@
 Tous les fonds sont sombres (`--fond`, `--fond-2`, `--fond-3`), texte `--creme`. Ruban de bandes : `src/bandes.js` (`ribbon`, `rings`).
 Pas d’étiquettes en capitales espacées au-dessus des titres, pas de point médian entre mentions, pas de flèche décorative,
 pas de cartes identiques, un seul geste fort par section.
+**Titres mesurés** (retour du commanditaire, « trop gros ») : h2 de section `clamp(1.7rem, 3.4vw, 3.2rem)` au plus, sur une ou
+deux lignes ; seul le premier écran a un lettrage géant. Une section tient en un écran et demi au plus sur bureau.
+Essai d'une section seule en dev : `/?seul=<lot>`.
 
 Site : Vite + three 0.188 + CSS nu, aucun framework. Jetons dans `src/tokens.css` (à utiliser, ne pas en créer
 d'autres couleurs). Une section = un dossier `src/<lot>/` avec `index.js` qui exporte `mount(el)` et importe son

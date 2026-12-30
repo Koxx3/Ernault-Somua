@@ -6,7 +6,7 @@ Recherche faite sur le web le 30 décembre 2026, en temps limité.
 
 - **Confirmé** : deux sources indépendantes au moins.
 - **Une source** : un seul document, ou plusieurs qui se recopient (Wikipédia et l'association des anciens de Cholet, par exemple).
-- **Contradictoire** : les sources se démentent (voir la dernière section).
+- **Contradictoire** : les sources se démentent (voir section 8).
 - **[extrait]** : page non ouverte (accès refusé ou page vide). Le fait vient du résumé d'un moteur de recherche : à relire avant publication.
 
 ## L'essentiel sur Lisieux
@@ -37,7 +37,7 @@ Recherche faite sur le web le 30 décembre 2026, en temps limité.
 | 1943 | L'atelier d'Ernault-Batignolles à Nantes, bombardé, est transféré à **Cholet** (et non à Lisieux) | Une source (les deux pages sont proches) | [Anciens de Cholet](https://www.aab-cholet.fr/index.php?option=com_content&view=article&id=3&Itemid=116) ; [Wikipédia](https://fr.wikipedia.org/wiki/Ernault-Batignolles) |
 | 6-7 juin 1944 | Lisieux bombardée : plus de 800 morts, près des trois quarts de la ville détruits | Une source | [Wikipédia](https://fr.wikipedia.org/wiki/Bombardement_de_Lisieux) |
 | 1945 | Noël Ernault, « sinistrée à Lisieux », s'installe aussi à La Couronne, près d'Angoulême | Confirmé (motif contradictoire) | [Norois, 1972](https://www.persee.fr/doc/noroi_0029-182x_1972_num_73_1_3237) ; [note Worms](https://www.wormsetcie.com/fr/archives/1945/19451208de-worms-et-cienote-sur-noel-ernault) |
-| 1947 | Un ensemble industriel existe déjà entre la rue Henri Papin et la voie ferrée | Une source (photo aérienne) | [IGN, Remonter le temps](https://remonterletemps.ign.fr/) |
+| 1947 | Un ensemble industriel existe déjà entre la rue Henri Papin et la voie ferrée | Une source (photo aérienne) | [image IGN](https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS.1950-1965&STYLES=&CRS=EPSG:4326&BBOX=49.1366,0.2070,49.1426,0.2172&WIDTH=1000&HEIGHT=900&FORMAT=image/png) |
 | 1953 | **SOMUA absorbe Noël Ernault** | Confirmé | [Norois, 1972](https://www.persee.fr/doc/noroi_0029-182x_1972_num_73_1_3237) ; [archives SOMUA, 122 AQ](https://docplayer.fr/23580559-Archives-nationales-du-monde-du-travail-somua-societe-d-outillage-mecanique-et-d-usinage-d-artillerie-usines-bouhey-122-aq.html) [extrait] |
 | Fin 1955 | Les poids lourds SOMUA rejoignent Renault et Latil dans la Saviem | Confirmé | [Fondation Berliet](https://www.fondationberliet.org/ressources-documentaires-archives/archive-article-dossier-camion-berliet/somua-camion-jl-histoire/) ; [Wikipédia](https://fr.wikipedia.org/wiki/Somua) |
 | 1956-1957 | Ernault-Batignolles prend le contrôle de la Société bourbonnaise de machines-outils (Moulins) | Confirmé, année variable | [Somab](https://www.somab.fr/pages/historique-hes-ernault-somua/) (1956) ; [Wikipédia](https://fr.wikipedia.org/wiki/Ernault-Batignolles) (1957) |
@@ -45,7 +45,7 @@ Recherche faite sur le web le 30 décembre 2026, en temps limité.
 | Février 1966 | Vue générale de l'usine de Lisieux photographiée (fonds Sturler) | Une source | [Société historique de Lisieux](https://www.societehistoriquedelisieux.fr/?s=somua) |
 | 1970 | Le siège quitte la rue d'Alésia (Paris) pour Vélizy-Villacoublay | Une source | [Wikipédia](https://fr.wikipedia.org/wiki/Ernault-Batignolles) |
 | Octobre 1971 | La revue *Entreprise normande* cite l'usine de Lisieux parmi les « entreprises dynamiques » | Une source | [Bibliographie de la Société historique](https://www.societehistoriquedelisieux.fr/bibliographie-lisieux/) |
-| 11 juillet 1972 | Le bâtiment a à peu près sa longueur actuelle | Une source (photo aérienne) | [IGN, Remonter le temps](https://remonterletemps.ign.fr/) |
+| 11 juillet 1972 | Le bâtiment a à peu près sa longueur actuelle | Une source (photo aérienne) | [image IGN](https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS.1965-1980&STYLES=&CRS=EPSG:4326&BBOX=49.1366,0.2070,49.1426,0.2172&WIDTH=1000&HEIGHT=900&FORMAT=image/png) |
 | 1976 | 357 suppressions d'emplois chez Ernault-Somua, sans détail par usine | Une source [extrait] | [Chronologie, Cairn](https://shs.cairn.info/article/PICA_STOSK_2009_01_0245?lang=fr&ID_ARTICLE=PICA_STOSK_2009_01_0245) |
 | Automne 1976 | **Lutte pour l'emploi à Lisieux** : tracts CFDT et CGT, journée portes ouvertes | Une source [extrait] | [Dossier Gambin, Inventaire](https://patrimoine.auvergnerhonealpes.fr/dossier/IA74003501) |
 | Août 1979 | L'usine de Saint-Étienne est cédée au groupe Liné | Une source | [Le Monde, 8 août 1979](https://www.lemonde.fr/archives/article/1979/08/08/ernault-somua-cede-au-groupe-line-son-usine-de-saint-etienne_2771172_1819218.html), cité par Wikipédia |
@@ -107,12 +107,12 @@ Recherche faite sur le web le 30 décembre 2026, en temps limité.
 
 **Le bâtiment entre la rue Henri Papin et la voie ferrée (vers 49.1398, 0.2125)**
 
-- **Pourquoi c'est probablement l'usine** : de loin le plus grand bâtiment industriel du secteur, environ 9 300 m² d'un seul tenant (calcul sur la BD TOPO de l'IGN), dans la rue donnée par Wikipédia.
-- **1947** : les photos aériennes montrent déjà, à cet endroit, un ensemble industriel bien plus court ([IGN, Remonter le temps](https://remonterletemps.ign.fr/), couche 1950-1965, vols de 1947 d'après le graphe de l'IGN).
-- **1972** : le bâtiment a pris à peu près sa longueur actuelle ([IGN, Remonter le temps](https://remonterletemps.ign.fr/), vol du 11 juillet 1972). L'agrandissement date donc d'entre 1947 et 1972.
-- **1984** : la forme est la même, et l'annexe sud-ouest a été agrandie (vol du 13 juin 1984).
+- **Pourquoi c'est probablement l'usine** : de loin le plus grand bâtiment industriel du secteur, environ 9 300 m² d'un seul tenant (calcul sur la BD TOPO de l'IGN, objet BATIMENT0000000201316359), dans la rue donnée par Wikipédia.
+- **1947** : les photos aériennes montrent déjà, à cet endroit, un ensemble industriel bien plus court ([image IGN](https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS.1950-1965&STYLES=&CRS=EPSG:4326&BBOX=49.1366,0.2070,49.1426,0.2172&WIDTH=1000&HEIGHT=900&FORMAT=image/png), datée de 1947 par l'IGN, jour non précisé).
+- **1972** : le bâtiment a pris à peu près sa longueur actuelle ([image IGN](https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS.1965-1980&STYLES=&CRS=EPSG:4326&BBOX=49.1366,0.2070,49.1426,0.2172&WIDTH=1000&HEIGHT=900&FORMAT=image/png), vol du 11 juillet 1972). L'agrandissement date donc d'entre 1947 et 1972.
+- **1984** : la forme est la même, et l'annexe sud-ouest a été agrandie ([image IGN](https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS.1980-1995&STYLES=&CRS=EPSG:4326&BBOX=49.1366,0.2070,49.1426,0.2172&WIDTH=1000&HEIGHT=900&FORMAT=image/png), vol du 13 juin 1984).
 - **Avant 1962** : si c'est bien l'usine de Noël Ernault, elle est à SOMUA de 1953 à 1962. C'est une déduction, pas un fait sourcé.
-- **Occupant suivant : la SCAM**, coopérative d'agencement de magasins, au 31 rue Henri Papin. Le [dossier SCAM, préfecture du Calvados, 2023](https://www.calvados.gouv.fr/contenu/telechargement/21494/158884/file/SCAM%20-%20Enregistrement%202023.pdf) entoure ce bâtiment sur une vue aérienne : environ 2 ha de terrain, dont 1,2 ha bâti.
+- **Occupant attesté : la SCAM**, coopérative d'agencement de magasins, au 31 rue Henri Papin. Elle n'est pas forcément la seule : le registre place aussi des sociétés de mécanique dans la rue jusqu'en 2001. Le [dossier SCAM, préfecture du Calvados, 2023](https://www.calvados.gouv.fr/contenu/telechargement/21494/158884/file/SCAM%20-%20Enregistrement%202023.pdf) entoure ce bâtiment sur une vue aérienne : environ 2 ha de terrain, dont 1,2 ha bâti.
 - **Depuis quand** : contradictoire. Le dossier dit « depuis 1977 rue Henri Papin » ; le [registre](https://www.pappers.fr/entreprise/scam-soc-cooperative-agencement-magasin-310456413) ouvre l'établissement du n° 31 le 1er juillet 1985. La SCAM a pu occuper d'abord un autre local de la rue : à vérifier.
 - La SCAM naît le 16 mai 1977, créée par sept demandeurs d'emploi venus d'une entreprise « en cessation d'activité ». Le dossier **ne nomme pas** cette entreprise : ne pas écrire que c'était Ernault-Somua.
 - **Départ** : la SCAM déménage à Glos en janvier 2025 ([Ouest-France](https://www.ouest-france.fr/normandie/lisieux-14100/malgre-labsence-daides-publiques-cette-entreprise-familiale-a-prefere-lisieux-a-la-delocalisation-3de86dc0-03fc-11f0-a7a0-db29bf98805a)) [extrait]. Ouest-France donne près de cent ans aux anciens locaux [extrait].
@@ -136,7 +136,7 @@ Recherche faite sur le web le 30 décembre 2026, en temps limité.
   - sans numéro, DBN Industrie (mars 1986 - juin 1987) ;
   - au n° 12, Société lexovienne de mécanique (juin 1987 - août 1995).
 - La troisième naît le jour où la deuxième ferme (18 juin 1987). **Aucune source ne les relie à Ernault-Somua** : hypothèse à vérifier, à ne pas publier.
-- L'ensemble porte le nom de pôle d'activités du Cirieux. Le [Secours populaire](https://www.secourspopulaire.fr/14-lisieux/) y donne aussi son adresse, au 31 rue Henri Papin.
+- « Pôle d'activités du Cirieux » est une adresse de la rue, attestée dans le registre à partir de 1989. Le Secours populaire s'y trouve : au n° 11 selon le registre, au n° 31 selon [son site](https://www.secourspopulaire.fr/14-lisieux/) [extrait].
 
 ## 5. Citations
 
@@ -160,29 +160,11 @@ Aucun témoignage direct sur le travail dans l'usine n'a été trouvé en ligne.
 - **Société historique de Lisieux** : plan de l'usine de 1980 (n° 267), photos de février 1966 (fonds Sturler, 36 C), photo de l'équipe de football.
 - ***Entreprise normande*, n° 180, octobre 1971**, p. 25-33.
 - **Archives des Yvelines, 75 J** : fonds H. Ernault-Somua, 1865-1972 ([FranceArchives](https://francearchives.gouv.fr/en/findingaid/ee3534ba163e68192a58d6707c4560ab2d733c67)) [extrait].
+- **Photos aériennes IGN** à consulter sur Remonter le temps : 17 octobre 1937 (mission 1712-0071, cliché 3009), avant l'achat par Noël Ernault, et **14 août 1944** (mission 1712-0031, cliché 3037), qui peut montrer les dégâts de guerre.
 - **Archives nationales, 19910541/8** : dossiers du CIRI sur HES, 1984 [extrait].
 - **Archives nationales du monde du travail, 122 AQ** : fonds SOMUA [extrait].
 
-## 7. Contradictions
-
-- **Fusion Ernault-Somua, 1953 ou 1962.** Wikipédia (page Somua) écrit que SOMUA fusionne en 1953 avec Ernault-Batignolles. Norois, et les archives SOMUA d'après leur résumé [extrait], nomment Noël Ernault pour 1953. La confusion entre les deux Ernault est l'explication la plus probable. Retenir : Noël Ernault en 1953, H. Ernault-Batignolles en 1962.
-- **Farcot et Champigneul, 1914 ou 1917.** La Fondation Berliet et Wikipédia disent 1914 ; louisrenault.com, plus détaillé, dit 1917.
-- **Contrôle par Batignolles, 13 septembre 1933 ou 1934.** Wikipédia donne les deux dates ; Somab dit 1934.
-- **Raison du départ vers La Couronne en 1945.** Dégâts de guerre pour Norois ; usine de Lisieux trop petite pour la série selon Worms. Les deux motifs peuvent coexister.
-- **Toyota ou Toyoda.** Wikipédia écrit Toyota ; les Anciens de Cholet parlent d'une filiale de Toyota ; le nom Ernault-Toyoda et Somab désignent Toyoda.
-- **Moulins, 1956 ou 1957** selon Somab ou Wikipédia.
-- **SCAM rue Henri Papin, 1977 ou 1985** selon son propre dossier ou le registre. L'enjeu : si elle tenait tout le bâtiment dès 1977, Ernault-Somua n'y était plus, alors qu'un plan de l'usine date de 1980 et qu'un ajusteur y est cité en 1979.
-
-## 8. Non trouvé
-
-- Date de fermeture de Lisieux, effectifs par année, plans sociaux chiffrés.
-- Architecte et dates exactes de construction ; document qui nomme Ernault-Somua dans le bâtiment du 31 rue Henri Papin. Le plan de 1980 de la Société historique trancherait.
-- Dégâts précis de l'usine en 1944.
-- École d'apprentissage, mai 68 dans l'usine.
-- Ventes à l'URSS : aucune source, pour le groupe comme pour Lisieux.
-- L'Inventaire du patrimoine de l'arrondissement de Lisieux ([POP](https://pop.culture.gouv.fr/notice/merimee/IA14005670)) ne cite pas Ernault.
-
-## 9. Sources principales
+## 7. Sources principales
 
 - Worms & Cie, [note sur Noël Ernault](https://www.wormsetcie.com/fr/archives/1945/19451208de-worms-et-cienote-sur-noel-ernault), 8 décembre 1945
 - Norois, [note sur SO.ME.COUR.](https://www.persee.fr/doc/noroi_0029-182x_1972_num_73_1_3237), 1972 (Persée)
@@ -193,3 +175,28 @@ Aucun témoignage direct sur le travail dans l'usine n'a été trouvé en ligne.
 - Wikipédia : [Ernault-Batignolles](https://fr.wikipedia.org/wiki/Ernault-Batignolles), [Somua](https://fr.wikipedia.org/wiki/Somua), [Bombardement de Lisieux](https://fr.wikipedia.org/wiki/Bombardement_de_Lisieux)
 - Fondation Berliet, [SOMUA, une aventure industrielle](https://www.fondationberliet.org/ressources-documentaires-archives/archive-article-dossier-camion-berliet/somua-camion-jl-histoire/)
 - [Registre des entreprises](https://recherche-entreprises.api.gouv.fr/search?q=rue%20henri%20papin%20lisieux&per_page=25) (données publiques)
+- SCAM, [dossier d'enregistrement](https://www.calvados.gouv.fr/contenu/telechargement/21494/158884/file/SCAM%20-%20Enregistrement%202023.pdf), préfecture du Calvados, 2023 (p. 8-9)
+- IGN, photos aériennes de 1947, 1972 et 1984 (liens en section 4)
+- Sénat, [rapport 69, 1984-1985](https://www.senat.fr/rap/1984-1985/i1984_1985_0069_03_23.pdf)
+- [louisrenault.com, SOMUA](http://louisrenault.com/tag/somua/)
+- Cahiers du temps, [*Mémoire ouvrière de Lisieux*](https://www.cahiersdutemps.fr/memoire-ouvriere-de-lisieux-f154062.html)
+- Lues en extrait seulement : [dossier Gambin](https://patrimoine.auvergnerhonealpes.fr/dossier/IA74003501), Cairn ([chronologie](https://shs.cairn.info/article/PICA_STOSK_2009_01_0245?lang=fr&ID_ARTICLE=PICA_STOSK_2009_01_0245), [article de 2019](https://shs.cairn.info/revue-histoire-economie-et-societe-2019-4-page-106?lang=fr)), Pappers, Ouest-France, FranceArchives, docplayer (122 AQ)
+
+## 8. Contradictions
+
+- **Fusion Ernault-Somua, 1953 ou 1962.** Wikipédia (page Somua) écrit que SOMUA fusionne en 1953 avec Ernault-Batignolles. Norois, et les archives SOMUA d'après leur résumé [extrait], nomment Noël Ernault pour 1953. La confusion entre les deux Ernault est l'explication la plus probable. Retenir : Noël Ernault en 1953, H. Ernault-Batignolles en 1962.
+- **Farcot et Champigneul, 1914 ou 1917.** La Fondation Berliet et Wikipédia disent 1914 ; louisrenault.com, plus détaillé, dit 1917.
+- **Contrôle par Batignolles, 13 septembre 1933 ou 1934.** Wikipédia donne les deux dates ; Somab dit 1934.
+- **Raison du départ vers La Couronne en 1945.** Dégâts de guerre pour Norois ; usine de Lisieux trop petite pour la série selon Worms. Les deux motifs peuvent coexister.
+- **Toyota ou Toyoda.** Wikipédia écrit Toyota ; les Anciens de Cholet parlent d'une filiale de Toyota ; le nom Ernault-Toyoda et Somab désignent Toyoda.
+- **Moulins, 1956 ou 1957** selon Somab ou Wikipédia.
+- **SCAM rue Henri Papin, 1977 ou 1985** selon son propre dossier ou le registre. L'enjeu : si elle tenait tout le bâtiment dès 1977, Ernault-Somua n'y était plus, alors qu'un plan de l'usine date de 1980 et qu'un ajusteur y est cité en 1979.
+
+## 9. Non trouvé
+
+- Date de fermeture de Lisieux, effectifs par année, plans sociaux chiffrés.
+- Architecte et dates exactes de construction ; document qui nomme Ernault-Somua dans le bâtiment du 31 rue Henri Papin. Le plan de 1980 de la Société historique trancherait.
+- Dégâts précis de l'usine en 1944.
+- École d'apprentissage, mai 68 dans l'usine.
+- Ventes à l'URSS : aucune source, pour le groupe comme pour Lisieux.
+- L'Inventaire du patrimoine de l'arrondissement de Lisieux ([POP](https://pop.culture.gouv.fr/notice/merimee/IA14005670)) ne cite pas Ernault.

@@ -5,7 +5,8 @@ import './base.css';
 import { mountBar } from './barreau.js';
 
 const lots = import.meta.glob('./*/index.js');
-const sections = ['tour', 'atelier', 'mecanismes', 'gamme', 'lisieux', 'recit', 'sources'];
+const only = import.meta.env.DEV && new URLSearchParams(location.search).get('seul');
+const sections = only ? [only] : ['tour', 'atelier', 'boite', 'mecanismes', 'gamme', 'lisieux', 'recit', 'sources'];
 
 async function start(id) {
   const el = document.getElementById(id);

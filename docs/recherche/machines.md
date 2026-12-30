@@ -13,6 +13,7 @@ Recherche du 30/12/2026. L'histoire des sociétés et de Lisieux est dans `histo
 
 - **Aucune source trouvée ne dit quels modèles H.E.S. sortaient de Lisieux après 1962.** Ni le Cholet 435 ni la Z1C ne peuvent y être rattachés. Pour la période d'avant (tours Noël Ernault, à partir de 1940), voir `histoire.md`. Seule la présence de Lisieux parmi les six usines H.E.S. est sourcée ([Wikipédia](https://fr.wikipedia.org/wiki/Ernault-Batignolles)).
 - Le nom « Cholet » reprend celui d'une ville où H.E.S. avait une usine ; aucune source lue n'affirme le lieu de fabrication du 435.
+- Selon les [anciens de Cholet](https://www.aab-cholet.fr/index.php?option=com_content&view=article&id=9&Itemid=146) [E], l'usine de Cholet abandonne les tours parallèles en 1976 au profit de la commande numérique. Or des Cholet 435 sont annoncés de 1984 et 1989 : la contradiction n'est pas levée.
 - Aucune année de lancement n'a été trouvée pour le Cholet 435, le Cholet 550, l'AC 280 ni la Z1.
 - Aucune machine transfert ni perceuse H.E.S. n'a été trouvée. Aucun brevet n'a été trouvé non plus.
 
@@ -82,7 +83,7 @@ Le flanc gauche porte un trou rond bordé, en haut. Le dessus est un couvercle p
 - Tourelle porte-outil sur le petit chariot, en acier sombre.
 - Contre-pointe basse et trapue, volant métallique à l'arrière, levier de blocage.
 - Socle droit : petite grille à fentes horizontales, plus petite que celle de gauche.
-- Barre au pied horizontale, rouge sur deux exemplaires, tendue au ras du sol entre les deux socles. C'est vraisemblablement le frein : la fiche du [C450](https://www.didelon.fr/nos-machines-outils/machine-mecanique/tour/tour-conventionnel/fiche-4682-c450) indique un « frein à pied », celle du 435 n'en dit rien.
+- Barre au pied horizontale, rouge sur deux exemplaires, tendue au ras du sol entre les deux socles. Sa fonction n'est pas sourcée pour le 435.
 - Capots articulés sur le mandrin et l'outil, à fenêtre transparente : jaunes ou orange. Ils varient d'un exemplaire à l'autre.
 
 **Couleurs** (relevées sur photo, éclairage non neutre)
@@ -116,7 +117,7 @@ Le flanc gauche porte un trou rond bordé, en haut. Le dessus est un couvercle p
 | Poids | 1350 kg | [A] Kraffter, Aptint |
 | Encombrement | 1500 × 1200 × 1400 mm (L × l × H) | [A] Aptint |
 
-- Une autre annonce donne 50 à 2500 tr/min [E] ([FCMO](https://www.fcmo.fr/fiche-FRAISEUSE+UNIVERSELLE+++DE+MARQUE+ERNAULT+SOMUA+++MODELE+Z1C-643.html)). Un forum attribue 2500 tr/min à la broche horizontale et 2000 tr/min à la tête [E] ([usinages.com](https://www.usinages.com/threads/fraiseuse-ernault-somua-z1.3177/)).
+- Une autre annonce donne 50 à 2500 tr/min [E] ([Machineseeker](https://www.machineseeker.fr/mss/fraiseuse+somua)). Un forum attribue 2500 tr/min à la broche horizontale et 2000 tr/min à la tête [E] ([usinages.com](https://www.usinages.com/threads/fraiseuse-ernault-somua-z1.3177/)).
 - Selon ce même fil [E], la colonne porte les mouvements Y et Z, et la table seulement X. Les photos sont cohérentes avec cela : il n'y a **pas de console montante** sous la table.
 - Date : un exemplaire est annoncé de 1969 [E] ([Machineseeker](https://www.machineseeker.fr/mss/fraiseuse+somua)). Les différences entre Z1, Z1B et Z1C n'ont pas été trouvées.
 
@@ -157,7 +158,7 @@ Le flanc gauche porte un trou rond bordé, en haut. Le dessus est un couvercle p
 - Flanc gauche de la colonne : boîte de vitesses à leviers, et moteur vert à ailettes, horizontal, en arrière.
 - Tête en deux corps ronds : un gros carter bombé, tourné vers la gauche, joint par une bride graduée à un corps plus court qui porte la broche.
 - Une tige filetée à tête hexagonale dépasse au-dessus de la broche.
-- Lampe d'atelier à bras articulé, vert assorti, posée sur la tête. Kraffter la vend à part.
+- Lampe d'atelier à bras articulé, vert assorti, posée sur la tête : lampe Jieldé fournie avec l'exemplaire Kraffter. Rien ne dit qu'elle soit d'origine.
 - Potence en équerre, à gauche derrière la table : présente chez Kraffter, absente chez Aptint.
 
 **Proportions estimées** (échelle prise sur la table de 1200 mm, perspective non corrigée)
@@ -165,7 +166,7 @@ Le flanc gauche porte un trou rond bordé, en haut. Le dessus est un couvercle p
 - Dessus de table à environ 0,9 m du sol. Volants d'environ 0,2 m de diamètre. Façade du bâti d'environ 0,7 m de large.
 - La longueur du carter gauche au bout de la table atteint environ 2 m sur la photo, contre 1,5 m annoncé par Aptint. L'écart n'est pas expliqué.
 
-**Couleurs** (relevées sur photo) : vert machine `#829778` en lumière, `#5d6c4e` dans l'ombre ; l'œil le voit plus saturé, proche de `#5f8a55`. Volants noirs, acier nu, plaques jaunes.
+**Couleurs** (relevées sur photo) : vert machine `#829778` en lumière, `#5d6c4e` dans l'ombre. Volants noirs, acier nu, plaques jaunes.
 
 **Références, dans `~/.cache/somua-ref/`**
 
@@ -210,7 +211,7 @@ Le tour à copier Ernault date de 1946. Le « Pilote » en est le prolongement �
 
 **Cholet 550** [E]
 
-- Hauteur de pointes 275 mm, 550 mm au-dessus du banc, 312 mm au-dessus de la coulisse, alésage 52 mm, 10 ch, environ 2,5 t, vitesse maximale 1600 tr/min ([Scomo](http://www.scomo.fr/produit-1903-TOUR-A-CHARIOTER-ET-FILETER-ERNAULT-SOMUA-TYPE-CHOLET-550.html), [Machineseeker](https://www.machineseeker.com/mss/ernault+somua+cholet+550)).
+- Hauteur de pointes 275 mm, 550 mm au-dessus du banc, 312 mm au-dessus de la coulisse, alésage 52 mm, 10 ch, environ 2,5 t, vitesse maximale 1600 tr/min ([Scomo](http://www.scomo.fr/produit-1903-TOUR-A-CHARIOTER-ET-FILETER-ERNAULT-SOMUA-TYPE-CHOLET-550.html), dont la fiche n'est plus en ligne ; [Machineseeker](https://www.machineseeker.com/mss/ernault+somua+cholet+550)).
 - Entre-pointes de 1100 à 2000 mm selon l'annonce.
 - Un exemplaire reconditionné est annoncé avec 250 mm de hauteur de pointes, 1000 mm entre pointes et 11 ch [A] ([Machineseeker](https://www.machineseeker.com/mss/ernault+somua+cholet+550)). Le désaccord n'est pas levé.
 
@@ -246,5 +247,7 @@ Le tour à copier Ernault date de 1946. Le « Pilote » en est le prolongement �
 
 - usinages.com, Exapro, Kitmondo : accès refusé (403). IUT Nancy-Brabois : pas de réponse.
 - lathes.co.uk : aucune page Ernault trouvée depuis l'accueil.
-- Gallica, Flickr et Europeana n'ont pas été interrogés directement. La recherche plein texte de Commons était saturée : les images viennent des catégories Commons et des articles de Wikipédia.
+- Gallica, Flickr et Europeana n'ont pas été interrogés directement. Les images viennent des catégories Commons et des articles de Wikipédia ; la recherche plein texte de Commons, souvent saturée, n'a été possible que sur trois requêtes.
+- Aucune photo libre de l'usine de Lisieux, de l'usine Somua, d'une fraiseuse Somua ni d'un tour Cholet n'a été trouvée.
+- Piège : les vues aériennes « Sainte-Thérèse-de-Lisieux » de Commons montrent un quartier de Beauport, au Québec.
 - Piste : *Histoire de H. Ernault-Somua : ses origines, sa double histoire*, 38 pages, juillet 1963, cité par Wikipédia avec un lien de lecture en ligne.

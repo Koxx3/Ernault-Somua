@@ -95,15 +95,6 @@
     "hauteur": 1942
   },
   {
-    "fichier": "somua-mcl5.jpg",
-    "legende": "Tracteur semi-chenillé SOMUA MCL 5, 1939",
-    "auteur": "Auteur inconnu",
-    "licence": "Domaine public",
-    "source": "https://commons.wikimedia.org/wiki/File:Somua_MCL_5.jpg",
-    "largeur": 375,
-    "hauteur": 261
-  },
-  {
     "fichier": "autobus-somua-op5.jpg",
     "legende": "Autobus SOMUA OP5 de la RATP (1955), photographié en 2007",
     "auteur": "Oxam Hartog",
@@ -131,5 +122,15 @@
     "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
     "largeur": 1280,
     "hauteur": 853
+  },
+  {
+    "fichier": "atelier-machine-cn-hes-lycee-albert-claveille.jpg",
+    "legende": "Atelier du lycée Albert-Claveille, Périgueux : à gauche, une machine à commande numérique H. Ernault-Somua",
+    "auteur": "Cjp24",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lyc%C3%A9e_Albert-Claveille_07.jpg",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "largeur": 1280,
+    "hauteur": 960
   }
 ]
