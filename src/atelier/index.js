@@ -95,9 +95,10 @@ export function mount(el) {
     }
     if (r.curseurs) {
       for (const [k, nom, min, max] of [['a', 'Rotation du corps', -90, 90], ['b', 'Rotation de la tête', -90, 45]]) {
-        const l = el$(`<label class="atl-angle"><span>${nom}</span><output>0°</output><input type="range" min="${min}" max="${max}" step="1" data-tete="${k}"></label>`)
+        const l = el$(`<div class="atl-angle"><span>${nom}</span><output>0°</output><div><button type="button" data-pas="-5" aria-label="${nom}, moins cinq degrés">−</button><input type="range" min="${min}" max="${max}" step="1" aria-label="${nom}" data-tete="${k}"><button type="button" data-pas="5" aria-label="${nom}, plus cinq degrés">+</button></div></div>`)
         const i = l.querySelector('input')
         i.addEventListener('input', () => { tete[k] = +i.value; ecrireTete(); scene?.orienter(tete.a, tete.b) })
+        for (const b of l.querySelectorAll('[data-pas]')) b.addEventListener('click', () => { i.value = +i.value + +b.dataset.pas; i.dispatchEvent(new Event('input')) })
         legende.append(l)
       }
       ecrireTete()
@@ -106,7 +107,7 @@ export function mount(el) {
   function ecrireTete() {
     for (const i of legende.querySelectorAll('[data-tete]')) {
       i.value = tete[i.dataset.tete]
-      i.previousElementSibling.textContent = `${Math.round(tete[i.dataset.tete])}°`
+      i.closest('.atl-angle').querySelector('output').textContent = `${Math.round(tete[i.dataset.tete])}°`
     }
   }
 

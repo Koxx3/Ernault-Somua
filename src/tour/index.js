@@ -46,7 +46,7 @@ export function mount(el) {
   let machine = null, source = 'secours';
   const brancher = (m) => { if (machine) { scene.remove(machine.racine); machine.dispose(); } machine = m; finish(m.racine); fusionner(m.racine); scene.add(m.racine); copeaux.surRelief(m.relief); eveil = 40; };
 
-  // ---------- évènements pour la bande son : window « machine » { source, broche, effort, chute?, clac? }
+  // ---------- évènements pour la bande son : window « machine » { source, broche, effort, chute?, clac? }
   let dit = '', tDit = 0, tChute = 0;
   const dire = (plus) => window.dispatchEvent(new CustomEvent('machine', { detail: { source: 'tour', broche: Math.round(omega), effort, ...plus } }));
   copeaux.surChute(() => { const t = performance.now(); if (t - tChute > 340) { tChute = t; dire({ chute: true }); } });
@@ -100,10 +100,10 @@ export function mount(el) {
   }
 
   const etat = () => {
-    if (bloque > 0) return 'La broche est arrêtée. Appuyez sur « Marche » pour couper.';
+    if (bloque > 0) return 'La broche est arrêtée. Appuyez sur « Marche » pour couper.';
     if (mode === 'demo') return iPt < chemin.length - 1 ? `Le tour travaille seul : il façonne ${PIECES[piece].art}.` : `${PIECES[piece].nom} terminé${piece === 'toupie' ? 'e' : ''}.`;
-    if (!geste && calme) return `${PIECES[piece].nom} terminé. Appuyez sur « Nouveau barreau », puis tournez votre pièce.`;
-    return marche ? (outil.z > barreau.frole(outil.x) + 1.5 ? 'Maintenez « Avancer l’outil » pour entrer dans l’acier.' : 'Maintenez « Vers la gauche » pour enlever de la matière.') : 'La broche est arrêtée. Appuyez sur « Marche ».';
+    if (!geste && calme) return `${PIECES[piece].nom} terminé. Appuyez sur « Nouveau barreau », puis tournez votre pièce.`;
+    return marche ? (outil.z > barreau.frole(outil.x) + 1.5 ? 'Maintenez « Avancer l’outil » pour entrer dans l’acier.' : 'Maintenez « Vers la gauche » pour enlever de la matière.') : 'La broche est arrêtée. Appuyez sur « Marche ».';
   };
   const lire = () => {
     const r = barreau.rayon(outil.x), d = r === null ? null : r * 2;

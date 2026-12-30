@@ -365,10 +365,19 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     }), largeur, hauteur)
   }
 
+  // Machine lente : on baisse la finesse de l'image plutôt que la fluidité.
+  let finesse = Math.min(devicePixelRatio || 1, 2), lentes = 0
+  function alleger(reel) {
+    lentes = attente && reel > 0.045 && reel < 1 ? lentes + 1 : 0
+    if (lentes < 15 || finesse <= 0.75) return
+    lentes = 0; finesse = Math.max(0.75, finesse * 0.75)
+    rendu.setPixelRatio(finesse); taille()
+  }
   function image(ms) {
     if (!visible) return
     requestAnimationFrame(image)
-    const dt = borne((ms - avant) / 1000, 0, 0.15); avant = ms
+    const reel = (ms - avant) / 1000, dt = borne(reel, 0, 0.25); avant = ms
+    alleger(reel)
     if (!machine) return
     designer()
     let bouge = poser(dt)

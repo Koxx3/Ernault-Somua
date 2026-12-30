@@ -357,7 +357,7 @@ cyl('peinture_2', (-.10, .13, .10), (1, 0, 0), 1.002, .009, 14)
 
 noeud('banc')
 # banc : deux longerons a glissieres prismatiques, entretoises
-BX0, BX1 = HX1 - .02, 1.43
+BX0, BX1 = HX1 - .012, 1.43
 YP = .8825
 prism('peinture', [(.142, .56), (.142, .80), (.149, .81), (.149, .845), (.048, .845), (.048, .81), (.062, .79), (.062, .56)], 'x', BX0, BX1, .004)
 prism('peinture', [(-.142, .56), (-.142, .80), (-.149, .81), (-.149, .845), (-.048, .845), (-.048, .81), (-.062, .79), (-.062, .56)], 'x', BX0, BX1, .004)
@@ -717,7 +717,7 @@ def filetage(mat, x0, x1, p, d, r0, r1, pas, seg):
             f = [V(i, k), V(i + 1, k), V(i + 1, k + 1), V(i, k + 1)]
             if None not in f: bm.faces.new(f)
     add(mat, bm, base(p, d))
-filetage('acier', -.10, 1.29, (0, YV, ZV), X, .0125, .0160, 0.0125, 9)
+filetage('acier', -.10, 1.29, (0, YV, ZV), X, .0125, .0160, 0.0125, 8)
 cyl('acier', (HX1, YV, ZV), X, .115, .0155, 24); cyl('acier', (1.27, YV, ZV), X, .055, .0155, 24)
 cyl('fonte', (HX1 + .035, YV, ZV), X, .03, .021, 24); vis((HX1 + .05, YV + .020, ZV), (0, 1, 0), .004, .003)
 noeud('barre_chariotage')
@@ -917,10 +917,10 @@ vis((OX + .0062, AXE - .0003, zt + .0085), (0, 1, 0), .0021, .0008)
 
 # ================================================================ CONTRE-POUPEE
 noeud('pointe')
-QX = 1.0; WX = 1.092; LX = .285          # base en retrait : elle passe entre les ailes du trainard
+QX = 1.0; WX = 1.112; LX = .285          # base en retrait : elle passe entre les ailes du trainard
 tourne('acier', [(0, 0), (.0256, .0148), (.044, .0156), (.044, .0135), (.058, .0142), (.058, 0)], (QX, AXE, 0), X, 40, .0006)     # pointe a 60 degres
 noeud('fourreau')
-tourne('acier', [(.050, .012), (.050, .0345), (.053, .036), (.110, .036), (.110, .012)], (QX, AXE, 0), X, 56, .0015, True)         # fourreau de 72 mm
+tourne('acier', [(.050, .012), (.050, .0345), (.053, .036), (.130, .036), (.130, .012)], (QX, AXE, 0), X, 56, .0015, True)         # fourreau de 72 mm
 for i in range(8): box('noir', QX + .058 + i * .005, QX + .0584 + i * .005, AXE + .0350, AXE + .0364, -.012 if i % 5 else -.018, -.006, 0)
 noeud('corps_cp')
 tourne('fonte', [(-.006, 0), (-.006, .046), (.002, .046), (.002, 0)], (WX, AXE, 0), X, 48, .0015)

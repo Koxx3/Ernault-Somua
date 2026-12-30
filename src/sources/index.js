@@ -1,4 +1,5 @@
 import './style.css';
+import { CREDITS } from '../son/index.js';
 
 const base = import.meta.env.BASE_URL;
 const read = [
@@ -28,9 +29,10 @@ export function mount(el) {
   <div class="src-cols">
     <div><h3>Ce qui a servi ici</h3><ul>${read.map(([t, u]) => `<li><a href="${u}">${t}</a></li>`).join('')}</ul></div>
     <div><h3>Ce qu'il reste à lire</h3><ul>${next.map(([t, d]) => `<li>${t}<br><span>${d}</span></li>`).join('')}</ul></div>
-    <div><h3>Photos</h3><ul class="src-credits"></ul></div>
+    <div><h3>Photos</h3><ul class="src-credits"></ul>
+      <h3>Sons</h3><ul>${CREDITS.map((c) => `<li><a href="${c.url}">${c.titre}</a><br><span>${c.auteur}, ${c.licence}, montage adapté</span></li>`).join('')}</ul></div>
   </div>
-  <p class="src-fin">Site hommage, sans lien avec les sociétés qui ont repris les marques ou l'entretien des machines. Les modèles 3D sont des reconstitutions faites d'après photos, pas des plans de constructeur. Photos aériennes et relief © IGN, Licence Ouverte Etalab 2.0. Reflets et sol des scènes 3D : Poly Haven, domaine public.</p>`;
+  <p class="src-fin">Site hommage, sans lien avec les sociétés qui ont repris les marques ou l'entretien des machines. Les modèles 3D sont des reconstitutions faites d'après photos, pas des plans de constructeur. Photos aériennes et relief © IGN, Licence Ouverte Etalab 2.0. Les sons sont de vrais enregistrements d'atelier, faits sur d'autres machines que celles de la marque. Reflets et sol des scènes 3D : Poly Haven, domaine public.</p>`;
   fetch(`${base}photos/credits.json`).then((r) => r.json()).then((list) => {
     const ul = el.querySelector('.src-credits');
     for (const c of list) {
