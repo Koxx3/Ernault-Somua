@@ -1,0 +1,17 @@
+/* Direction : le catalogue de machines-outils des années 1960, relu aujourd'hui.
+   Grands aplats de peinture machine, lettrage large de plaque constructeur, orange minium
+   réservé à ce qui coupe et à ce qui se manipule. Aucun effet verre, aucun dégradé décoratif. */
+:root {
+  --bouteille: #123f39;   /* vert foncé : fonds profonds */
+  --bouteille-2: #0b2b27; /* plus profond, pied de page */
+  --celadon: #a8cbbb;     /* vert clair des carters : fond du premier écran */
+  --papier: #edf2ec;      /* blanc froid verdâtre : fond courant */
+  --encre: #0e201d;       /* texte sur clair */
+  --minium: #e5491f;      /* outil, action, repère actif */
+  --jaune: #f3b72f;       /* accent rare : cotes, vernier, plaque */
+  --acier: #8fa19b;       /* traits secondaires */
+  --affiche: "Anybody Variable", "Arial Black", sans-serif;       /* titres : font-stretch 100-150 %, graisse 700-900 ; petites étiquettes : stretch 75 % */
+  --texte: "Instrument Sans Variable", "Helvetica Neue", Arial, sans-serif;
+  --marge: clamp(16px, 5vw, 88px);
+  --rayon: 14px;          /* carters : coins ronds francs, comme un tube cathodique */
+}

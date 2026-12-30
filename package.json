@@ -1,0 +1,21 @@
+{
+  "name": "ernault-somua",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ernault-Somua et l'usine de Lisieux, site hommage",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5210",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5211"
+  },
+  "dependencies": {
+    "@fontsource-variable/anybody": "^5.0.0",
+    "@fontsource-variable/instrument-sans": "^5.0.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "vite": "8.4.6"
+  }
+}
