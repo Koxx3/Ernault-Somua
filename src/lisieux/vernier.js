@@ -1,6 +1,6 @@
 /* Curseur temporel en pied à coulisse : l'écart entre les becs mesure les années écoulées depuis la première photo. */
 const L = 34;                       // place du bec fixe
-const TOP = 16, BEAM = 62, LOW = 46, JAW = 46;
+const TOP = 16, BEAM = 62, LOW = 46, JAW = 30;
 
 export function createVernier(host, { years, index = 0, label, onChange }) {
   const y0 = years[0], y1 = years[years.length - 1];
@@ -35,7 +35,7 @@ export function createVernier(host, { years, index = 0, label, onChange }) {
     s.innerHTML = `<path class="corps" d="M0 ${TOP}V2H${sw - 8}Q${sw} 2 ${sw} 10V${TOP}Z M0 ${b}H${sw}V${b + LOW - 8}Q${sw} ${b + LOW} ${sw - 8} ${b + LOW}H26L8 ${b + LOW + JAW - 14}L0 ${b + LOW + JAW - 4}Z"/>
       <path class="grad" d="${v}"/><path class="index" d="M1 ${TOP}V${b}"/>`;
     tag.style.top = `${b + 13}px`;
-    marks.forEach((m, i) => { m.style.left = `${xOf(years[i])}px`; m.style.top = `${TOP}px`; });
+    marks.forEach((m, i) => { m.style.left = `${xOf(years[i]) + 5}px`; m.style.top = `${TOP}px`; });
     gap.style.top = `${b + 12}px`;
     place(xOf(years[cur]));
   }

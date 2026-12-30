@@ -1,0 +1,107 @@
+.gam { --pm: clamp(98px, 9.4vw, 158px); --sol: 108px; background: var(--fond-2); padding: clamp(40px, 5vh, 64px) 0 clamp(36px, 5vh, 60px); overflow: hidden; }
+
+.gam h2 { flex: 1 0 100%; font-size: clamp(1.7rem, 3vw, 2.7rem); }
+
+.gam-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; padding: 0 var(--marge); }
+.gam-tete p { color: var(--creme-2); }
+.gam-outils { display: flex; flex-wrap: wrap; gap: 10px 32px; }
+.gam-filtre, .gam-pas { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.gam-outils button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 0 7px; color: var(--creme-2); font-size: 1rem; font-weight: 600; cursor: pointer; }
+.gam-outils button:hover:not(:disabled) { color: var(--creme); border-color: var(--trait); }
+.gam-filtre button[aria-pressed="true"] { color: var(--creme); border-color: var(--jaune); }
+.gam-pas button { color: var(--creme); }
+.gam-pas button:disabled { color: var(--acier); cursor: default; }
+
+.gam-frise { margin-top: clamp(10px, 2vh, 24px); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-color: var(--trait) var(--fond-3); scrollbar-width: thin; background: linear-gradient(var(--fond-3), var(--fond-3)) bottom / 100% var(--sol) no-repeat; }
+.gam-piste { position: relative; width: max-content; min-width: 100%; height: calc(var(--pm) * 2.42 + var(--sol)); }
+.gam-ruban { position: absolute; left: 0; bottom: var(--sol); pointer-events: none; overflow: hidden; width: 100%; height: calc(var(--pm) * 2.4); }
+.gam-ruban svg { display: block; max-width: none; }
+.gam-ligne { position: relative; display: flex; align-items: flex-start; gap: calc(var(--pm) * .46); height: 100%; margin: 0; padding: 0 var(--marge); list-style: none; }
+.gam-poste { scroll-snap-align: center; }
+.gam-poste[hidden] { display: none; }
+.gam-poste, .gam-homme { flex: none; width: calc(var(--w) * var(--pm)); height: 100%; }
+.gam-homme { position: relative; }
+.gam-homme .gam-svg { position: absolute; left: 0; bottom: var(--sol); }
+.gam-homme .gam-type { position: absolute; top: calc(100% - var(--sol) + 34px); min-width: 0; white-space: nowrap; }
+.gam-machine { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.gam-machine:focus-visible { outline-offset: -4px; }
+.gam-dessin { display: flex; flex: none; align-items: flex-end; height: calc(100% - var(--sol)); }
+.gam-svg { display: block; width: calc(var(--w) * var(--pm)); max-width: none; height: calc(var(--h) * var(--pm)); overflow: visible; }
+.gam-nom, .gam-type { display: block; }
+.gam-nom { margin-top: 34px; white-space: nowrap; font: 850 1.3rem/1.1 var(--affiche); font-stretch: 135%; color: var(--creme); text-decoration: 4px underline transparent; text-underline-offset: 5px; }
+.gam-machine:hover .gam-nom { text-decoration-color: var(--trait); }
+.gam-machine[aria-pressed="true"] .gam-nom { text-decoration-color: var(--minium); }
+.gam-type { margin-top: 7px; min-width: 134px; font-size: .9375rem; line-height: 1.2; color: var(--creme-2); }
+
+.gam-regle { position: absolute; left: 0; right: 0; top: calc(100% - var(--sol)); height: 30px; border-top: 3px solid var(--creme); pointer-events: none; }
+.gam-regle::before { content: ""; position: absolute; inset: 0 0 auto var(--x0, 0); height: 7px; background: repeating-linear-gradient(90deg, var(--acier) 0 1px, transparent 1px calc(var(--pm) / 10)); }
+.gam-regle span { position: absolute; top: 0; padding: 7px 0 0 5px; border-left: 2px solid var(--jaune); font-size: .9375rem; line-height: 1; color: var(--creme-2); font-variant-numeric: tabular-nums; }
+
+.gam-fiche { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr); gap: 20px clamp(28px, 5vw, 80px); align-items: start; padding: clamp(20px, 3vh, 32px) var(--marge) 0; min-height: 290px; }
+.gam-fiche h3 { font-size: 1.6rem; font-stretch: 140%; }
+.gam-fiche p { margin-top: .55rem; max-width: 62ch; }
+.gam-quand { color: var(--jaune); }
+.gam-fiche .gam-note, .gam-sources { color: var(--creme-2); font-size: .9375rem; line-height: 1.45; }
+.gam-cotes { margin: 0; columns: 2; column-gap: clamp(24px, 3vw, 48px); }
+.gam-cotes div { break-inside: avoid; padding: .42rem 0; border-bottom: 1px solid var(--trait); }
+.gam-cotes dt { color: var(--creme-2); font-size: .9375rem; line-height: 1.3; }
+.gam-cotes dd { margin: 0; font-weight: 650; line-height: 1.35; }
+.gam-photo { margin: 0; }
+.gam-photo img { display: block; width: 100%; height: 236px; object-fit: cover; object-position: 50% 42%; border-radius: var(--rayon); }
+.gam-photo figcaption { margin-top: 6px; font-size: .9375rem; color: var(--creme-2); }
+
+/* Peinture des machines : une teinte par machine, l'ombre et la lumière en dérivent. */
+.gam [data-ton="vert"] { --p: var(--b2); }
+.gam [data-ton="celadon"] { --p: var(--b1); }
+.gam [data-ton="creme"] { --p: color-mix(in oklab, var(--creme) 90%, var(--acier)); }
+.gam [data-ton="gris"] { --p: color-mix(in oklab, var(--acier) 74%, var(--trait)); }
+.gam [data-ton="fonte"] { --p: color-mix(in oklab, var(--trait) 72%, var(--acier)); }
+.gam [data-ton="olive"] { --p: color-mix(in oklab, var(--b2) 48%, var(--creme)); }
+.gam [data-ton="blanc"] { --p: color-mix(in oklab, var(--creme) 92%, var(--acier)); --ombre: color-mix(in oklab, var(--trait) 62%, var(--acier)); }
+.gam [data-ton="ocre"] { --p: color-mix(in oklab, var(--b4) 72%, var(--b3)); }
+.gam-svg { --lt: color-mix(in oklab, var(--p, var(--b2)) 80%, var(--creme)); --sh: var(--ombre, color-mix(in oklab, var(--p, var(--b2)) 66%, var(--fond-3))); }
+.gam-svg :is(rect, circle, polygon, path) { stroke: var(--fond-3); stroke-width: 7; stroke-linejoin: round; }
+.gam-svg .p { fill: var(--p); }
+.gam-svg .q { fill: var(--sh); }
+.gam-svg .l { fill: var(--lt); }
+.gam-svg .a { fill: var(--acier); }
+.gam-svg .k { fill: var(--encre); }
+.gam-svg .c { fill: var(--creme); }
+.gam-svg .j { fill: var(--jaune); }
+.gam-svg .m { fill: var(--minium); }
+.gam-svg .o { fill: var(--fond-3); }
+.gam-svg .n { fill: none; }
+.gam-svg .b { fill: var(--b2); }
+.gam-svg .vitre { fill: color-mix(in oklab, var(--b1) 34%, transparent); }
+.gam-svg .ecran { fill: var(--fond); }
+.gam-svg .vert { stroke: var(--b1); stroke-width: 9; }
+.gam-svg .fin { stroke: var(--fond-3); stroke-width: 4; fill: none; }
+.gam-svg .fina { stroke: var(--acier); stroke-width: 5; fill: none; }
+.gam-svg .lum { stroke: var(--creme); stroke-width: 6; }
+.gam-svg .lump { stroke: var(--lt); stroke-width: 7; }
+.gam-svg .nerv { fill: none; stroke: var(--sh); stroke-width: 7; }
+.gam-svg .tige { stroke: var(--creme); stroke-width: 13; stroke-linecap: round; }
+.gam-svg .tigeb { fill: var(--acier); }
+.gam-svg .jante { fill: none; stroke: var(--creme); stroke-width: 20; }
+.gam-svg .rayon { stroke: var(--creme); stroke-width: 13; }
+.gam-svg .bras { stroke: var(--acier); stroke-width: 18; stroke-linecap: round; }
+.gam-svg .boucle { fill: none; stroke: var(--acier); stroke-width: 15; }
+.gam-svg :is(.manivelle, .poignee) { fill: none; stroke: var(--acier); stroke-width: 22; stroke-linecap: round; }
+.gam-svg .rail { fill: none; stroke: var(--minium); stroke-width: 28; }
+.gam-svg .tuyau { fill: none; stroke: var(--acier); stroke-width: 18; }
+.gam-svg text { font-family: var(--affiche); font-weight: 800; font-stretch: 120%; }
+.gam-svg .txc { fill: var(--creme); }
+.gam-svg .txk { fill: var(--encre); }
+.gam-svg .txj { fill: var(--jaune); }
+.gam-svg .h { fill: var(--acier); }
+.gam-svg .h2 { fill: var(--trait); }
+.gam-svg .hc { fill: var(--creme); }
+
+@media (max-width: 860px) {
+  .gam-fiche { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+}
+@media (max-width: 520px) {
+  .gam-cotes { columns: 1; }
+  .gam-cotes div { display: grid; grid-template-columns: 1fr 1.1fr; gap: 12px; }
+  .gam-photo img { height: auto; }
+}

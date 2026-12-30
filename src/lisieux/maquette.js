@@ -126,7 +126,9 @@ export function mountModel(stage, site, epoch) {
   const read = () => { const s = new THREE.Spherical().setFromVector3(cam.position.clone().sub(target)); turn = s.theta; tilt = s.phi; };
   function size() {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w) return;
-    renderer.setSize(w, h); cam.aspect = w / h; cam.fov = w < 700 ? 40 : 32; cam.updateProjectionMatrix(); draw();
+    renderer.setSize(w, h); cam.aspect = w / h; cam.fov = w < 700 ? 40 : 32;
+    if (w > 900) cam.setViewOffset(w, h, -190, 0, w, h); else cam.clearViewOffset();   // la légende couvre la gauche
+    cam.updateProjectionMatrix(); draw();
   }
   size(); pose(); set(epoch); new ResizeObserver(size).observe(stage);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) draw(); }, { rootMargin: '100px' }).observe(stage);

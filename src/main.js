@@ -5,7 +5,7 @@ import './base.css';
 import { mountBar } from './barreau.js';
 
 const lots = import.meta.glob('./*/index.js');
-const only = import.meta.env.DEV && new URLSearchParams(location.search).get('seul');
+const only = location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('seul');
 const sections = only ? [only] : ['tour', 'atelier', 'boite', 'mecanismes', 'gamme', 'lisieux', 'recit', 'sources'];
 
 async function start(id) {

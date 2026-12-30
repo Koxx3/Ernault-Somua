@@ -1,0 +1,123 @@
+.meca { background: var(--fond); color: var(--creme); padding: clamp(48px, 5vw, 80px) var(--marge); }
+.meca-tete { display: grid; gap: 10px; margin-bottom: 26px; }
+.meca-tete h2 { font-size: clamp(1.7rem, 3.2vw, 3rem); }
+.meca-tete p { color: var(--creme-2); max-width: 80ch; }
+
+/* cinq onglets, les cinq bandes du ruban */
+.meca-onglets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.meca-onglets button { appearance: none; border: 0; border-top: 12px solid var(--bande); background: none; color: var(--creme); text-align: left; padding: 10px 14px 13px; cursor: pointer; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.meca-onglets b { font: 850 clamp(1.1rem, 1.5vw, 1.4rem)/1 var(--affiche); font-stretch: 130%; }
+.meca-onglets span { font-size: .9375rem; line-height: 1.3; color: var(--creme-2); }
+.meca-onglets button:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; }
+.meca-onglets [aria-selected=true] { background: var(--bande); color: var(--encre); }
+.meca-onglets [aria-selected=true] span { color: var(--encre); }
+
+.meca-planche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 25rem); grid-template-areas: "dessin dire" "dessin lit" "reglages lit"; grid-template-rows: auto 1fr auto; column-gap: clamp(28px, 4vw, 72px); row-gap: 20px; padding-top: 30px; }
+.meca-planche[hidden] { display: none; }
+.meca-dire { grid-area: dire; display: grid; gap: 14px; }
+.meca-dire h3 { font-size: clamp(1.3rem, 1.7vw, 1.6rem); margin-bottom: 2px; line-height: 1.08; }
+.meca-dessin { grid-area: dessin; min-width: 0; }
+.meca-dessin svg { display: block; width: 100%; }
+.meca-reglages { grid-area: reglages; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px 32px; align-items: end; min-width: 0; }
+.meca-lit { grid-area: lit; display: grid; gap: 14px; align-content: start; }
+.meca-note { color: var(--creme-2); font-size: .9375rem; }
+
+.meca-choix { border: 0; padding: 0; margin: 0; min-width: 0; }
+.meca-choix legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.meca-choix div { display: flex; flex-wrap: wrap; gap: 5px; }
+.meca-choix input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.meca-choix label { position: relative; flex: 1 1 auto; }
+.meca-choix span { display: block; text-align: center; padding: 11px 13px; background: var(--fond-2); cursor: pointer; white-space: nowrap; }
+.meca-choix span:hover { background: var(--trait); }
+.meca-choix input:checked + span { background: var(--minium); color: var(--encre); font-weight: 650; }
+.meca-choix input:focus-visible + span { outline: 3px solid var(--creme); outline-offset: 2px; }
+.meca-barre[role=group] { grid-column: 1 / -1; }
+.meca-barre { display: flex; flex-wrap: wrap; gap: 8px; }
+.meca-bouton { appearance: none; border: 2px solid var(--creme); background: none; color: var(--creme); padding: 9px 15px; min-height: 44px; border-radius: 22px; cursor: pointer; }
+.meca-bouton:hover { background: var(--creme); color: var(--encre); }
+.meca-bouton[aria-pressed=true] { background: var(--minium); border-color: var(--minium); color: var(--encre); font-weight: 650; }
+
+.meca-curseur { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-weight: 600; }
+.meca-curseur output { font-variant-numeric: tabular-nums; color: var(--jaune); }
+.meca-curseur input { grid-column: 1 / -1; appearance: none; width: 100%; height: 40px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.meca-curseur input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--minium) var(--part, 50%), var(--trait) var(--part, 50%)); }
+.meca-curseur input::-moz-range-track { height: 8px; border-radius: 4px; background: var(--trait); }
+.meca-curseur input::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--minium); }
+.meca-curseur input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: var(--minium); border: 4px solid var(--creme); }
+.meca-curseur input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--minium); border: 4px solid var(--creme); }
+
+.meca-lecture { margin: 0; display: grid; }
+.meca-lecture div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--trait); }
+.meca-lecture dt { color: var(--creme-2); }
+.meca-lecture dd { margin: 0; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* le dessin : aplats francs, réserves sombres, traits crème */
+.meca-mot { font: 550 15.5px var(--texte); fill: var(--creme); }
+.meca-titre-vue { fill: var(--creme-2); }
+.meca-mot-cote { font-weight: 700; fill: var(--encre); font-variant-numeric: tabular-nums; }
+.meca-mot-encre { fill: var(--encre); font-weight: 650; }
+.meca-mot-d { font-weight: 700; paint-order: stroke; stroke: var(--fond-2); stroke-width: 6px; stroke-linejoin: round; }
+.meca-trace { fill: var(--encre); }
+.meca-plein-p { fill: var(--creme); }
+.meca-plein-c { fill: var(--b1); }
+.meca-plein-b { fill: var(--b2); }
+.meca-plein-j { fill: var(--b3); }
+.meca-plein-o { fill: var(--b4); }
+.meca-plein-m { fill: var(--minium); }
+.meca-plein-a { fill: var(--acier); }
+.meca-plein-n { fill: var(--fond-3); }
+.meca-plein-t { fill: var(--trait); }
+.meca-plein-2 { fill: var(--fond-2); }
+.meca-t1 { stroke: var(--fond); stroke-width: 2.5; stroke-linejoin: round; }
+.meca-t2 { stroke: var(--fond); stroke-width: 1.5; stroke-linejoin: round; }
+.meca-t3 { stroke: var(--fond); stroke-width: 1.5; }
+.meca-t-creme { stroke: var(--creme); stroke-width: 3; }
+.meca-nu { fill: none; stroke: var(--creme); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.meca-axe { stroke: var(--creme-2); stroke-width: 1.2; stroke-dasharray: 22 5 4 5; }
+.meca-axe-n { stroke: var(--encre); }
+.meca-primitif { fill: none; stroke: var(--encre); stroke-width: 1; stroke-dasharray: 9 3 2 3; opacity: .7; }
+.meca-repere { fill: var(--creme); stroke: var(--encre); stroke-width: 1.5; }
+.meca-cote { fill: var(--jaune); }
+.meca-filet { fill: none; stroke: var(--encre); stroke-width: 1.8; }
+.meca-crete { fill: none; stroke: var(--encre); stroke-width: .7; }
+.meca-lien { stroke: var(--creme); stroke-width: 1.8; stroke-dasharray: 3 6; stroke-linecap: round; }
+.meca-cible { fill: transparent; }
+.meca-prise { cursor: grab; touch-action: none; outline: none; }
+.meca-prise:active { cursor: grabbing; }
+.meca-prise:focus-visible .meca-cible { stroke: var(--creme); stroke-width: 3; }
+
+.meca-huile, .meca-tuyau-p { --h: var(--b4); }
+.meca-huile { fill: var(--b4); }
+.meca-huile-r { fill: var(--b1); }
+.meca-huile-n { fill: var(--trait); }
+.meca-tuyau { fill: none; stroke-width: 15; stroke-linejoin: round; stroke: var(--trait); }
+.meca-tuyau-p { stroke: var(--b4); }
+.meca-tuyau-r { stroke: var(--b1); }
+.meca-fleche { fill: var(--encre); }
+
+.meca-f-creme { fill: var(--creme); } .meca-f-b1 { fill: var(--b1); } .meca-f-b2 { fill: var(--b2); } .meca-f-b5 { fill: var(--b5); }
+.meca-f-jaune { fill: var(--b3); } .meca-f-orange { fill: var(--b4); } .meca-f-minium { fill: var(--minium); } .meca-f-acier { fill: var(--acier); }
+.meca-f-trait { fill: var(--trait); } .meca-f-fond2 { fill: var(--fond-2); }
+.meca-ar { fill: none; stroke: var(--fond); stroke-width: 1.4; stroke-linecap: round; }
+.meca-si { fill: none; stroke: var(--fond); stroke-width: 3; stroke-linecap: round; }
+.meca-arc { fill: none; stroke: var(--jaune); stroke-width: 3; stroke-linejoin: round; }
+.meca-vec { fill: none; stroke: var(--minium); stroke-width: 6; }
+
+.meca-mat-acier { fill: var(--creme); } .meca-mat-fonte { fill: var(--acier); } .meca-mat-laiton { fill: var(--b3); }
+.meca-strie { fill: none; stroke: var(--encre); stroke-width: 1.2; opacity: .55; }
+.meca-vitesse { fill: none; stroke: var(--jaune); stroke-width: 8; }
+.meca-grille { stroke: var(--trait); stroke-width: 1; }
+.meca-droite { stroke: var(--b1); stroke-width: 1.8; }
+.meca-zone { fill: var(--b2); opacity: .75; }
+.meca-courante { fill: none; stroke: var(--minium); stroke-width: 5; }
+.meca-visee { fill: none; stroke: var(--jaune); stroke-width: 2.5; stroke-dasharray: 7 5; }
+
+@media (max-width: 980px) {
+  .meca-planche { grid-template-columns: minmax(0, 1fr); grid-template-areas: "dire" "dessin" "reglages" "lit"; }
+}
+@media (max-width: 700px) {
+  .meca-onglets { grid-template-columns: repeat(6, 1fr); }
+  .meca-onglets button { grid-column: span 2; padding: 10px 8px 12px; border-top-width: 10px; }
+  .meca-onglets button:nth-child(n + 4) { grid-column: span 3; }
+  .meca-onglets b { font-size: 1.0625rem; font-stretch: 115%; }
+}

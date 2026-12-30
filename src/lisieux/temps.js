@@ -6,7 +6,7 @@ const src = (y) => `${import.meta.env.BASE_URL}lisieux/${y}.webp`;
 const poly = (c) => `M${c.map((p) => p.join(' ')).join('L')}Z`;
 const line = (c) => `M${c.map((p) => p.join(' ')).join('L')}`;
 const LABELS = [
-  ['usine', "L'usine", 905, 812], ['rue', 'Rue Henri-Papin', 958, 398],
+  ['usine', "L'usine", 728, 748], ['rue', 'Rue Henri-Papin', 822, 398],
   ['rail', 'Voie ferrée', 1130, 640], ['route', 'Route de Falaise', 690, 640],
 ];
 
@@ -28,12 +28,14 @@ export function mountTime(stage, site) {
   const plan = stage.querySelector('.lis-plan'), before = stage.querySelector('.avant'), after = stage.querySelector('.apres');
   const shade = before.querySelector('div'), grip = stage.querySelector('.lis-volet'), left = grip.querySelector('.g');
   const imgs = [...before.querySelectorAll('img')], tags = LABELS.map(([k]) => stage.querySelector(`.lis-repere.${k}`));
-  let s = 1, tx = 0, ty = 0, cut = .5, i = 0;
+  let s = 1, tx = 0, ty = 0, cut = null, i = 0;
 
   function layout() {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w) return;
     s = Math.max(w / W, h / H, Math.min(1.12, w / 720));
-    tx = Math.min(0, Math.max(w - W * s, w / 2 - FOCUS[0] * s));
+    const panel = w > 900 ? 380 : 0;            // la légende couvre le bas à gauche sur grand écran
+    tx = Math.min(0, Math.max(w - W * s, (w + panel) / 2 - FOCUS[0] * s));
+    if (cut === null) cut = (FOCUS[0] * s + tx) / w;
     ty = Math.min(0, Math.max(h - H * s, h / 2 - FOCUS[1] * s));
     plan.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
     stage.style.setProperty('--lis-trait', `${3 / s}px`);
