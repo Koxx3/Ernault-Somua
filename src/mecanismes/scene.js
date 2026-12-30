@@ -24,9 +24,17 @@ export async function creerHote({ reduit }) {
     <button type="button" data-v="m" aria-label="Éloigner">−</button><span>Zoom</span><button type="button" data-v="p" aria-label="Rapprocher">+</button></div>`;
   const canvas = boite.querySelector('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
   const modele = new THREE.Scene();
-  await studio(renderer, modele, { intensity: 0.8 });
+  await studio(renderer, modele, { intensity: 1 });
+  /* Panneaux doux en plus : les faces verticales des petites pièces ont toujours quelque chose à refléter. */
+  const chambre = new THREE.Scene(); chambre.background = modele.environment;
+  for (const [l, h, x, y, z, c, f] of [[8, 5, -6, -0.5, -7, 0xdfeee8, 1.5], [6, 4.5, 7, -0.8, 7, 0xfff1dc, 1.25], [3.2, 6, -9, 2, 2.5, 0xffffff, 1.7], [5, 3, 0.5, 1.5, 10, 0xe8f2ee, 0.9]]) {
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(l, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(f), side: THREE.DoubleSide }));
+    q.position.set(x, y, z); q.lookAt(0, 0, 0); chambre.add(q);
+  }
+  const pm = new THREE.PMREMGenerator(renderer);
+  modele.environment = pm.fromScene(chambre, 0.03).texture; pm.dispose();
   const planches = {};
   let actif = null, sale = 3, W = 0, H = 0;
   const v = new THREE.Vector3(), souris = new THREE.Vector2(), rayon = new THREE.Raycaster();
@@ -89,7 +97,7 @@ export async function creerHote({ reduit }) {
   }
 
   function taille() {
-    const w = boite.clientWidth, h = boite.clientHeight;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h || !actif) return;
     if (w !== W || h !== H) { W = w; H = h; renderer.setSize(w, h, false); }
     if (actif.w !== w || actif.h !== h) {

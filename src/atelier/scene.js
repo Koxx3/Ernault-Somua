@@ -108,7 +108,6 @@ function anneaux(couleurs, contact) {
 
 export async function creerScene({ toile, cadre, teintes, reduit, surPoints, surEtat, surTete, surPieces, surFilm }) {
   const rendu = new WebGLRenderer({ canvas: toile, antialias: true, alpha: true })
-  rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
 
   const scene = new Scene()
   const camera = new PerspectiveCamera(26, 1, 0.4, 24)
@@ -365,13 +364,19 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     }), largeur, hauteur)
   }
 
-  // Machine lente : on baisse la finesse de l'image plutôt que la fluidité.
-  let finesse = Math.min(devicePixelRatio || 1, 2), lentes = 0
+  // Finesse : pleine dès que l'image est posée ; en mouvement, une machine lente l'allège, jamais sous celle de l'écran.
+  const NATIVE = Math.min(devicePixelRatio || 1, 2), PLEINE = 2
+  let finesse = Math.max(NATIVE, 1.5), lentes = 0, posee = false
+  rendu.setPixelRatio(finesse)
   function alleger(reel) {
-    lentes = attente && reel > 0.045 && reel < 1 ? lentes + 1 : 0
-    if (lentes < 15 || finesse <= 0.75) return
-    lentes = 0; finesse = Math.max(0.75, finesse * 0.75)
-    rendu.setPixelRatio(finesse); taille()
+    lentes = attente && !posee && reel > 0.045 && reel < 0.5 ? lentes + 1 : 0
+    if (lentes < 30 || finesse <= NATIVE) return
+    lentes = 0; finesse = NATIVE
+  }
+  function affiner(oui) {
+    posee = oui
+    const f = oui ? PLEINE : finesse
+    if (rendu.getPixelRatio() !== f) rendu.setPixelRatio(f)
   }
   function image(ms) {
     if (!visible) return
@@ -382,8 +387,12 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     designer()
     let bouge = poser(dt)
     for (const k in cam) bouge = cam[k].pas(dt) || bouge
-    if (!bouge && !sale) { if (attente) { attente = 0; projeter(true) } return }
+    if (!bouge && !sale) {
+      if (attente) { attente = 0; affiner(true); cadrer(); rendu.render(scene, camera); projeter(true) }
+      return
+    }
     sale = false; attente = 1
+    affiner(false)
     cadrer()
     // D'abord le reflet (la machine retournée sous le sol), puis la scène par-dessus.
     const { racine } = machine

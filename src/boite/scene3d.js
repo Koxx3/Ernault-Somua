@@ -21,7 +21,7 @@ const PARTS = {
 export async function scene3d(host) {
   const canvas = document.createElement('canvas');
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  gl.setPixelRatio(Math.min(2, devicePixelRatio));
+  gl.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
   const target = new THREE.Vector3(-0.02, 0.348, 0);

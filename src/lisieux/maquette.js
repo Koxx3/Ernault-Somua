@@ -26,7 +26,7 @@ export async function mountModel(stage, site, epoch) {
   const small = stage.clientWidth < 700;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   stage.prepend(renderer.domElement);

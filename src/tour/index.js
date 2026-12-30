@@ -153,7 +153,7 @@ export function mount(el) {
   hote.addEventListener('blur', () => touches.clear());
 
   // ---------- cadrage et ruban
-  let W = 1, H = 1, etroit = false, dpr = Math.min(devicePixelRatio || 1, 2), dist = 2;
+  let W = 1, H = 1, etroit = false, dpr = Math.min(Math.max(devicePixelRatio || 1, 1.5), 2), dist = 2;
   const cible = new THREE.Vector3(0.09, AXE, 0), v = new THREE.Vector3();
   const AZ = 0.2, EL = 0.56;
   function placerCam() {

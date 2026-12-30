@@ -75,14 +75,20 @@ export async function creer3d({ THREE, scene, camera, controls, etiquette, finis
   let plan = null;
   function prepare(A, B) {
     const s = new THREE.Vector3(0, -1, 0).applyAxisAngle(X, -B * RAD).applyAxisAngle(Z, A * RAD);
-    const bout = -s.y > 0.42, n = bout ? s.clone().negate() : Y.clone().addScaledVector(s, -s.y).normalize();
+    const bout = -s.y > 0.42 && s.z < 0.2, // broche penchée vers l'opérateur : le flanc donne un pan qu'on voit de face
+      n = bout ? s.clone().negate() : Y.clone().addScaledVector(s, -s.y).normalize();
     let fx = bout ? X.clone().addScaledVector(n, -n.x) : n.clone().cross(s);
     if (fx.lengthSq() < 1e-6) fx = Z.clone(); fx.normalize(); if (fx.x + fx.z < 0) fx.negate();
     const g = bout ? n.clone().cross(fx) : s.clone(), brut0 = pave(BAS, HAUT), pts = brut0.flatMap((q) => q.p);
-    const incl = Math.sqrt(Math.max(0, 1 - n.y * n.y)), prof = Math.min(0.006 + 0.032 * incl, 0.044 * Math.max(n.y, 0.12)), d = Math.max(...pts.map((p) => n.dot(p))) - (bout ? prof : Math.min(prof + 0.006, 0.013));
-    const dessous = taille(brut0, n, d), dessus = taille(brut0, n.clone().negate(), -d, null), q = dessus.flatMap((o) => o.p);
-    const ext = (v) => { const l = q.map((p) => v.dot(p)); return [Math.min(...l), Math.max(...l)]; };
-    const [f0, f1] = ext(fx), [g0, g1] = ext(g), larg = g1 - g0;
+    const incl = Math.sqrt(Math.max(0, 1 - n.y * n.y)), haut = Math.max(...pts.map((p) => n.dot(p)));
+    let prof = Math.min(0.006 + 0.034 * incl, 0.044 * Math.max(n.y, 0.12)), d, dessous, dessus, f0, f1, g0, g1;
+    for (let i = 0; i < 12; i++, prof *= 0.88) { // moins profond tant que le flanc de la fraise ne couvre pas le pan
+      d = haut - prof; dessous = taille(brut0, n, d); dessus = taille(brut0, n.clone().negate(), -d, null);
+      const q = dessus.flatMap((o) => o.p), ext = (v) => { const l = q.map((p) => v.dot(p)); return [Math.min(...l), Math.max(...l)]; };
+      [f0, f1] = ext(fx); [g0, g1] = ext(g);
+      if (bout || g1 - g0 < 0.047 || incl < 0.2) break;
+    }
+    const larg = g1 - g0;
     let passes, limite = Infinity;
     if (bout) { const k = Math.max(1, Math.ceil(larg / (1.75 * R))), w = larg / k; passes = Array.from({ length: k }, (_, i) => ({ a: g0 + i * w, b: g0 + (i + 1) * w, c: g0 + (i + 0.5) * w })); }
     else { limite = Math.min(g1, g0 + 0.046); passes = [{ a: g0, b: limite, c: limite + (limite === g1 ? 0.004 : 0) }]; }
@@ -110,13 +116,13 @@ export async function creer3d({ THREE, scene, camera, controls, etiquette, finis
   function jette(dt) {
     const p = plan.passes[e.k], dedans = e.av > plan.f0 - R && e.av < plan.f1 - R * 0.2;
     if (!dedans) return;
-    e.reste = (e.reste || 0) + dt * 34;
+    e.reste = (e.reste || 0) + dt * 26;
     while (e.reste > 1) {
       e.reste--;
       const c = plan.bout ? alea(p.a, p.b) : alea(p.a, p.b);
       P.set(0, 0, 0).addScaledVector(plan.n, plan.d + alea(0.002, 0.008)).addScaledVector(plan.f, Math.min(plan.f1, e.av + R * 0.9)).addScaledVector(plan.g, c);
       W.copy(plan.n).multiplyScalar(alea(0.25, 0.75)).addScaledVector(plan.f, alea(0.1, 0.7)).addScaledVector(plan.g, alea(-0.6, 0.6)); W.y += 0.25;
-      const t = alea(0.0028, 0.0052); revenu(alea(0.05, 0.45), couleur);
+      const t = alea(0.004, 0.0078); revenu(alea(0.05, 0.45), couleur);
       copeaux.jette(Math.floor(alea(0, 3)), P, W, new THREE.Vector3(t, t, t), couleur);
     }
   }
@@ -148,7 +154,7 @@ export async function creer3d({ THREE, scene, camera, controls, etiquette, finis
     },
     cadrer(w, h) {
       const k = w / h < 1 ? 1.12 : 1;
-      controls.target.set(0.0, 0.575, 0.0); camera.position.set(0.86 * k, 1.12, 1.78 * k);
+      controls.target.set(0.02, 0.56, 0.0); camera.position.set(0.72 * k, 0.98, 1.42 * k);
       camera.near = 0.1; camera.updateProjectionMatrix();
     },
     dispose() { copeaux.dispose(); bloc.geometry.dispose(); outil.geometry.dispose(); for (const t of [relief, brut, net, ombre]) t.dispose(); },

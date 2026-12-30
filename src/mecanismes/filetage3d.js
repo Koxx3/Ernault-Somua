@@ -1,4 +1,5 @@
 /* Fileter, en volume : la lyre au bout du tour, la vis-mère, l'écrou en deux moitiés, la pièce qui se creuse. */
+import * as THREE from 'three';
 import { engrene, centreInter, FIL, zBroche, avance, TAU } from './geom.js';
 import { mat, mesh, bloc, tourne, arbre, plaque, sixpans, engrenage, filet, copeaux, jet, volant } from './pieces.js';
 import { nb } from './svg.js';
@@ -7,11 +8,27 @@ const m = 0.0062, C = FIL.entraxe * m, K = 0.019, R = 0.074;
 const YV = 0.31, ZV = 0.13, ZA = -0.09, YA = YV + Math.sqrt(C * C - (ZV - ZA) ** 2);
 const XR = -0.7, XDEB = 0.42, XFIN = 0.45, PROF = [0.34, 0.7, 1];
 
-export async function creer3d({ THREE, scene, camera, controls, etiquette, finish, lumieres, sol }) {
+const tourneZ = (p, x, y, z) => { // voyant d'huile : bague laiton, verre ambré
+  mesh(new THREE.TorusGeometry(0.019, 0.005, 14, 40), 'laiton', p, x, y, z + 0.003);
+  mesh(new THREE.CircleGeometry(0.018, 36), new THREE.MeshPhysicalMaterial({ color: 0x8a4c10, roughness: 0.05, clearcoat: 1 }), p, x, y, z + 0.002);
+};
+
+export async function creer3d({ scene, camera, controls, etiquette, finish, lumieres, sol }) {
   const G = new THREE.Group(); G.name = 'filetage';
   // ---- bâti : poupée, banc, pieds
-  bloc(G, 'peinture', -0.6, -0.27, 0.42, YA + 0.23, ZA - 0.21, ZA + 0.2, 0.035);
-  bloc(G, 'peinture', -0.6, -0.27, YA + 0.215, YA + 0.25, ZA - 0.17, ZA + 0.16, 0.014);
+  bloc(G, 'peinture', -0.6, -0.27, 0.42, YA + 0.17, ZA - 0.2, ZA + 0.18, 0.03);
+  bloc(G, 'peinture', -0.6, -0.27, YA + 0.16, YA + 0.188, ZA - 0.17, ZA + 0.15, 0.012);
+  // façade : deux leviers, voyant d'huile, plaque
+  for (const [x, a] of [[-0.51, 0.5], [-0.37, -0.35]]) {
+    const l = new THREE.Group(); l.position.set(x, YA + 0.075, ZA + 0.18); l.rotation.z = a; G.add(l);
+    mesh(new THREE.CylinderGeometry(0.026, 0.029, 0.022, 40).rotateX(Math.PI / 2), 'acier', l, 0, 0, 0.01);
+    mesh(new THREE.CylinderGeometry(0.0075, 0.009, 0.085, 16).translate(0, -0.045, 0), 'acier', l, 0, 0, 0.022).rotation.x = -0.25;
+    mesh(new THREE.SphereGeometry(0.0165, 28, 20), 'noir', l, 0, -0.094, 0.046);
+  }
+  bloc(G, 'plaque', -0.51, -0.36, YA - 0.1, YA - 0.045, ZA + 0.176, ZA + 0.1835, 0.002);
+  for (const x of [-0.503, -0.367]) mesh(new THREE.SphereGeometry(0.0035, 12, 8), 'laiton', G, x, YA - 0.0725, ZA + 0.1835);
+  tourneZ(G, -0.31, YA - 0.07, ZA + 0.18);
+  for (const x of [-0.575, -0.295]) for (const z of [ZA - 0.145, ZA + 0.125]) { const b = mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.01, 6), 'noir', G, x, YA + 0.192, z); b.rotation.y = x * 7; }
   bloc(G, 'acier_brut', -0.268, -0.25, YA - 0.16, YA + 0.16, ZA - 0.16, ZA + 0.16, 0.008);
   const profil = new THREE.Shape(); // section du banc, vue depuis -X : u = z, v = -y
   [[-0.27, 0.42], [-0.23, 0.42], [-0.215, 0.437], [-0.2, 0.42], [-0.15, 0.42], [-0.15, 0.39], [-0.03, 0.39], [-0.03, 0.42], [0.0, 0.42], [0.018, 0.44], [0.036, 0.42], [0.05, 0.42], [0.05, 0.37], [0.03, 0.35], [0.03, 0.23], [0.05, 0.21], [-0.27, 0.21], [-0.25, 0.23], [-0.25, 0.35], [-0.27, 0.37]].forEach(([z, y], i) => profil[i ? 'lineTo' : 'moveTo'](z, -y));
@@ -156,15 +173,15 @@ export async function creer3d({ THREE, scene, camera, controls, etiquette, finis
   }
   lumieres.key.position.set(-1.9, 2.9, 2.5); lumieres.key.angle = 0.34; lumieres.key.intensity = 85;
   lumieres.key.target.position.set(0.05, 0.5, 0); lumieres.rim.intensity = 55;
-  sol.position.y = 0;
+  sol.material.color.multiplyScalar(1.7);
   return {
     groupe: G, pas,
     cadrer(wx, h) {
-      const petit = wx < 640, a = wx / h, dist = petit ? 4.15 : 3.35 * Math.max(1, 1.35 / a);
-      controls.target.set(0.06, 0.5, 0.0);
+      const petit = wx < 640, a = wx / h, dist = petit ? 3.9 : 2.95 * Math.max(1, 1.4 / a);
+      controls.target.set(0.02, 0.47, 0.0);
       camera.fov = 26; camera.updateProjectionMatrix();
-      const az = -0.72, el = 0.3;
-      camera.position.set(0.06 + dist * Math.sin(az) * Math.cos(el), 0.5 + dist * Math.sin(el), dist * Math.cos(az) * Math.cos(el));
+      const az = -0.68, el = 0.3;
+      camera.position.set(0.02 + dist * Math.sin(az) * Math.cos(el), 0.47 + dist * Math.sin(el), dist * Math.cos(az) * Math.cos(el));
       for (const q of [eC, eN]) q.montrer(!petit);
     },
     dispose() { G.traverse((o) => o.geometry?.dispose()); },
