@@ -12,7 +12,7 @@ export function mount(el) {
   <header class="atl-tete">
     <div>
       <h2>L’atelier</h2>
-      <p>Deux machines Ernault-Somua à regarder de près, à éclater et à mettre en marche.</p>
+      <p>Choisissez un organe pour le voir travailler, ou démontez la machine étape par étape.</p>
     </div>
     <div class="atl-choix" role="group" aria-label="Choisir la machine">
       ${Object.entries(MACHINES).map(([k, m]) => `<button type="button" data-machine="${k}" aria-pressed="false"><b>${m.nom}</b><span>${m.genre}</span></button>`).join('')}
@@ -23,17 +23,23 @@ export function mount(el) {
     <canvas tabindex="0" role="img"></canvas>
     <div class="atl-pieces" aria-hidden="true"></div>
     <div class="atl-points"></div>
-    <button type="button" class="atl-ensemble" hidden>Vue d’ensemble</button>
     <p class="atl-etat" role="status"></p>
-    <div class="atl-zoom">
-      <button type="button" data-zoom="1.25" aria-label="Approcher">+</button>
-      <button type="button" data-zoom="0.8" aria-label="Reculer">−</button>
-    </div>
   </div>
   <div class="atl-commandes">
-    <label class="atl-eclat"><span>Démonter la machine</span><input type="range" min="0" max="100" value="0" step="0.5"></label>
-    <button type="button" class="atl-film">Jouer le démontage</button>
-    <label class="atl-case"><input type="checkbox"><span>Silhouette de 1,75 m</span></label>
+    <div class="atl-demonte" role="group" aria-label="Démontage">
+      <button type="button" class="atl-fort" data-etape="suivante">Démonter</button>
+      <button type="button" data-etape="precedente">Étape précédente</button>
+      <button type="button" data-etape="tout">Tout démonter</button>
+      <button type="button" data-etape="rien">Tout remonter</button>
+    </div>
+    <div class="atl-regards" role="group" aria-label="Point de vue">
+      <button type="button" data-tour="-0.6">Tourner à gauche</button>
+      <button type="button" data-tour="0.6">Tourner à droite</button>
+      <button type="button" data-zoom="1.3">Plus près</button>
+      <button type="button" data-zoom="0.77">Plus loin</button>
+      <button type="button" class="atl-personne" aria-pressed="false">Comparer à une personne</button>
+      <button type="button" class="atl-debut">Revenir au début</button>
+    </div>
   </div>
   <ol class="atl-liste" aria-label="Organes de la machine"></ol>
   <div class="atl-legende" aria-live="polite"></div>
@@ -42,8 +48,9 @@ export function mount(el) {
 
   const $ = (s) => el.querySelector(s)
   const cadre = $('.atl-scene'), toile = $('canvas'), points = $('.atl-points'), legende = $('.atl-legende'), liste = $('.atl-liste')
-  const glissiere = $('.atl-eclat input'), personne = $('.atl-case input'), ensemble = $('.atl-ensemble'), film = $('.atl-film'), etiquettes = $('.atl-pieces')
-  let cle = 'tour', actif = null, ouvert = false, filme = false, scene = null, joue = !reduit, tete = { a: 0, b: 0 }, pastilles = []
+  const personne = $('.atl-personne'), etiquettes = $('.atl-pieces'), corps = $('.atl-corps')
+  const bouton = Object.fromEntries([...el.querySelectorAll('[data-etape]')].map((b) => [b.dataset.etape, b]))
+  let cle = 'tour', actif = null, etapes = [], rendu = 0, visee = 0, enMarche = false, ligne = '', scene = null, joue = !reduit, tete = { a: 0, b: 0 }, pastilles = []
 
   function ecrireMachine() {
     const m = MACHINES[cle]
@@ -57,7 +64,7 @@ export function mount(el) {
       return b
     })))
     liste.replaceChildren(...m.reperes.map((r, i) => {
-      const li = el$(`<li><button type="button" aria-pressed="false" aria-label="${i + 1}, ${r.nom}" title="${r.nom}">${i + 1}</button></li>`)
+      const li = el$(`<li><button type="button" aria-pressed="false"><i>${i + 1}</i>${r.court || r.nom}</button></li>`)
       li.firstChild.addEventListener('click', () => choisir(actif === i ? null : i))
       return li
     }))
@@ -68,11 +75,16 @@ export function mount(el) {
 
   function ecrireLegende() {
     const m = MACHINES[cle], r = actif === null ? null : m.reperes[actif]
-    if (ouvert) {
-      legende.innerHTML = '<h3>Machine démontée</h3><p>Les traits pointillés relient chaque pièce à sa place. Survolez ou touchez une pièce pour connaître son nom.</p><p class="atl-aide">Intérieur reconstitué d’après le principe, pas d’après un plan.</p>'
+    const k = Math.ceil(rendu - 1e-6), e = etapes[k - 1]
+    corps.dataset.mode = e ? 'demonte' : r ? 'organe' : 'ensemble'
+    if (e) {
+      const fini = rendu >= etapes.length
+      legende.innerHTML = fini
+        ? '<h3>Machine démontée</h3><p>Toutes les pièces sont séparées. Les pointillés les relient à leur place.</p><p>Touchez une pièce pour lire son nom.</p><p class="atl-aide">Intérieur reconstitué d’après le principe, pas d’après un plan.</p>'
+        : `<p class="atl-rang">Étape ${k} sur ${etapes.length}</p><h3>${e.titre}</h3><p>${e.texte}</p><p class="atl-aide">Pièces : ${e.noms.join(', ')}.</p>`
       return
     }
-    if (!r) { legende.innerHTML = `<h3>${m.genre}</h3><p>${m.phrase}</p><p class="atl-aide">Choisissez un numéro pour voir un organe travailler. Glissez sur la scène pour tourner autour de la machine.</p>`; return }
+    if (!r) { legende.innerHTML = `<h3>${m.genre}</h3><p>${m.phrase}</p>`; return }
     legende.innerHTML = `<h3>${r.nom}</h3><p>${r.texte}</p>`
     if (r.geste) {
       const b = el$('<button type="button"></button>')
@@ -99,30 +111,35 @@ export function mount(el) {
   }
 
   function choisir(i) {
-    ouvrirMachine(0, false)
-    actif = i; joue = !reduit; ensemble.hidden = i === null
+    rendu = visee = 0; enMarche = false
+    actif = i; joue = !reduit
     pastilles.forEach((b, k) => b.setAttribute('aria-pressed', k === i))
     ;[...liste.children].forEach((li, k) => li.firstChild.setAttribute('aria-pressed', k === i))
-    ecrireLegende()
+    ecrireLegende(); ecrireBoutons()
     scene?.choisir(i)
   }
 
   function changer(k) {
-    cle = k; actif = null; ensemble.hidden = true; tete = { a: 0, b: 0 }
-    ouvrirMachine(0, false); etiquettes.replaceChildren(); poses.clear()
-    ecrireMachine()
+    cle = k; actif = null; rendu = visee = 0; enMarche = false; etapes = []; tete = { a: 0, b: 0 }
+    etiquettes.replaceChildren(); poses.clear()
+    ecrireMachine(); ecrireBoutons()
     return scene?.montrer(k)
   }
 
   for (const b of el.querySelectorAll('[data-machine]')) b.addEventListener('click', () => b.dataset.machine !== cle && changer(b.dataset.machine))
-  glissiere.addEventListener('input', () => {
-    const v = +glissiere.value
-    if (actif !== null) { choisir(null); glissiere.value = v }
-    ouvrirMachine(v / 100, false)
-    scene?.eclater(v / 100)
-  })
-  personne.addEventListener('change', () => scene?.silhouette(personne.checked))
-  ensemble.addEventListener('click', () => choisir(null))
+  function mener(n, allure) {
+    if (actif !== null) choisir(null)
+    visee = Math.max(0, Math.min(etapes.length, n))
+    scene?.demonter(visee, allure)
+  }
+  bouton.suivante.addEventListener('click', () => mener(Math.floor(Math.max(visee, rendu) + 1e-6) + 1, 0.4))
+  bouton.precedente.addEventListener('click', () => mener(Math.ceil(Math.min(visee, rendu || visee) - 1e-6) - 1, 0.5))
+  bouton.tout.addEventListener('click', () => (enMarche && visee === etapes.length ? scene?.arreter() : mener(etapes.length, 0.45)))
+  bouton.rien.addEventListener('click', () => mener(0, 0.9))
+  personne.addEventListener('click', () => comparer(personne.getAttribute('aria-pressed') !== 'true'))
+  function comparer(oui) { personne.setAttribute('aria-pressed', oui); personne.textContent = oui ? 'Retirer la personne (1,75 m)' : 'Comparer à une personne'; scene?.silhouette(oui) }
+  $('.atl-debut').addEventListener('click', () => { comparer(false); choisir(null) })
+  for (const b of el.querySelectorAll('[data-tour]')) b.addEventListener('click', () => scene?.tourner(+b.dataset.tour))
   for (const b of el.querySelectorAll('[data-zoom]')) b.addEventListener('click', () => scene?.zoomer(+b.dataset.zoom))
   toile.addEventListener('keydown', (e) => {
     const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
@@ -130,18 +147,21 @@ export function mount(el) {
   })
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && actif !== null) choisir(null) })
 
-  // Curseur, bouton et légende suivent l'état du démontage, qu'il vienne de la main ou du film.
-  function ouvrirMachine(v, enCours) {
-    glissiere.value = v * 100
-    if (enCours !== filme) { filme = enCours; film.textContent = enCours ? 'Arrêter' : 'Jouer le démontage' }
-    if (ouvert !== v > 0.02) { ouvert = v > 0.02; ecrireLegende() }
+  // Boutons et légende suivent le démontage image par image, sans réécrire ce qui n'a pas changé.
+  function surFilm(v, marche) {
+    rendu = v
+    if (!marche) visee = v
+    const neuf = `${Math.ceil(v - 1e-6)}|${v >= etapes.length}|${marche}`
+    if (neuf === ligne) return
+    ligne = neuf; enMarche = marche
+    ecrireLegende(); ecrireBoutons()
   }
-  film.addEventListener('click', () => {
-    const lancer = !filme
-    if (lancer && actif !== null) choisir(null)
-    if (lancer) ouvrirMachine(glissiere.value / 100, !reduit)
-    scene?.filmer(lancer)
-  })
+  function ecrireBoutons() {
+    const n = etapes.length
+    bouton.suivante.textContent = rendu > 0 || visee > 0 ? 'Étape suivante' : 'Démonter'
+    bouton.tout.textContent = enMarche && visee === n ? 'Arrêter' : 'Tout démonter'
+    for (const [k, non] of Object.entries({ suivante: !n || visee >= n, precedente: !(rendu > 0), tout: !n || rendu >= n, rien: !(rendu > 0) })) bouton[k].setAttribute('aria-disabled', non)
+  }
 
   // Étiquettes au bout d'un trait fin, autour des pièces, jamais l'une sur l'autre.
   const poses = new Map()
@@ -194,7 +214,8 @@ export function mount(el) {
       b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`
     }
   }
-  function surEtat(etat, presents) {
+  function surEtat(etat, presents, liste_) {
+    if (liste_) { etapes = liste_; ligne = ''; ecrireBoutons() }
     cadre.dataset.etat = etat
     $('.atl-etat').textContent = etat === 'charge' ? 'La machine arrive.' : etat === 'secours' ? 'Le modèle détaillé n’a pas pu être chargé. Voici ses volumes.' : ''
     presents?.forEach((oui, i) => { liste.children[i].hidden = !oui })
@@ -208,7 +229,7 @@ export function mount(el) {
     try {
       const { creerScene } = await import('./scene.js')
       scene = await creerScene({
-        toile, cadre, reduit, surPoints, surEtat, surPieces, surFilm: ouvrirMachine, surTete: (t) => { tete = { ...t }; ecrireTete() },
+        toile, cadre, reduit, surPoints, surEtat, surPieces, surFilm, surTete: (t) => { tete = { ...t }; ecrireTete() },
         teintes: Object.fromEntries([...['creme', 'acier'].map((n) => [n, jeton(`--${n}`)]), ['jaune', jeton('--b3')],
           ['bandes', [1, 2, 3, 4, 5].map((n) => jeton(`--b${n}`))]]),
       })

@@ -37,30 +37,52 @@ NOEUDS = {
     'pointe_outil': ('transversal', (OX, AXE, .06)),
     'contre_pointe': (None, (1.0, AXE, 0)), 'vis_mere': (None, (0, YV, ZV)),
     'barre_chariotage': (None, (0, YB, ZV)), 'leviers': (None, (-.672, .945, .25))}
-SOUS = {'bati': 'socle_g socle_d bac frein banc cremaillere palier_barres barre_commande poupee poupee_capot poupee_facade poupee_porte palier_av boite boite_avances poupee_poulie moteur dosseret armoire protecteur grille_g grille_d grille_moteur',
-        'broche': 'mandrin mors_1 mors_2 mors_3 arbre_broche roulement_av roulement_ar', 'chariot': 'trainard tablier',
-        'transversal': 'coulisse petit_chariot tourelle porte_outil', 'contre_pointe': 'corps_cp fourreau volant_cp'}
+SOUS = {'bati': 'socle_g socle_d plaque_435 levier_marche bac frein banc butee cremaillere palier_barres barre_commande poupee poupee_capot poupee_facade poupee_porte palier_av boite_avances boite harnais fourchette_volee graissage courroies moteur dosseret armoire protecteur grille_g grille_d grille_moteur',
+        'poupee_capot': 'bouton_capot', 'boite_avances': 'bouton_1 bouton_2 bouton_3 bouton_4 bouton_5',
+        'boite': 'poulie_boite flasque_g flasque_d arbre_1 arbre_2 arbre_3 baladeur_double baladeur_triple roue_37 roue_32 roue_41 fourchette_double fourchette_triple accouplement',
+        'harnais': 'arbre_harnais roue_112 roue_43 roulement_hg roulement_hd',
+        'broche': 'mandrin mors_1 mors_2 mors_3 arbre_broche ecrou_broche poupee_poulie pignon_41 clabot roue_63 roue_82 roulement_av roulement_ar',
+        'chariot': 'trainard tablier arrosage pare_copeaux plastron levier_avances leviers_tablier ecrou_vis_haut ecrou_vis_bas',
+        'transversal': 'coulisse petit_chariot manivelle tourelle levier_tourelle porte_outil', 'contre_pointe': 'corps_cp fourreau pointe vernier_cp volant_cp levier_fourreau levier_banc'}
 for p_, l_ in SOUS.items():
     for n_ in l_.split(): NOEUDS[n_] = (p_, NOEUDS[p_][1])
 NOEUDS['leviers'] = ('poupee_facade', NOEUDS['leviers'][1])
+for n_ in ('levier_h1', 'levier_h2', 'levier_inverseur'): NOEUDS[n_] = ('leviers', NOEUDS['leviers'][1])
 # Vue eclatee : [dx, dy, dz] relatif au parent (les vecteurs s'ajoutent le long de la hierarchie), et depart dans la sequence.
-U = .22                                                                # tout ce qui repose sur les socles monte ensemble
-_r = lambda k, r=.11: (.62, r * math.cos(k * 2 * math.pi / 3), r * math.sin(k * 2 * math.pi / 3))
-ECLATE = {
-    'protecteur': ((.10, U + .52, 0), 0), 'grille_g': ((0, 0, .32), .02), 'grille_d': ((0, 0, .32), .02), 'grille_moteur': ((-1.10, 0, 0), .02),
-    'poupee_capot': ((0, U + .86, 0), .05), 'poupee_porte': ((-1.10, U, 0), .05), 'dosseret': ((0, 0, -.60), .08), 'armoire': ((0, 0, -.60), .08),
-    'moteur': ((-.78, 0, 0), .14), 'poupee_poulie': ((-.42, U, 0), .22),
-    'mors_1': (_r(0), .16), 'mors_2': (_r(1), .16), 'mors_3': (_r(2), .16), 'mandrin': ((.62, 0, 0), .16),
-    'contre_pointe': ((.34, U, 0), .20), 'fourreau': ((-.16, 0, 0), .26), 'volant_cp': ((.20, 0, 0), .26), 'corps_cp': ((0, 0, 0), .26),
-    'chariot': ((.62, U, 0), .24), 'porte_outil': ((-.14, .50, 0), .28), 'tourelle': ((0, .50, 0), .28), 'petit_chariot': ((0, .37, 0), .32), 'coulisse': ((0, .24, 0), .36),
-    'transversal': ((0, 0, 0), .28), 'trainard': ((0, .12, 0), .40),
-    'poupee_facade': ((0, U, .78), .40), 'leviers': ((0, 0, .12), .40),
-    'volant_chariot': ((0, 0, .70), .42), 'volant_transversal': ((0, 0, .64), .42), 'tablier': ((0, 0, .50), .46),
-    'boite_avances': ((0, U, .50), .46), 'vis_mere': ((0, U, .50), .46), 'barre_chariotage': ((0, U, .50), .46), 'barre_commande': ((0, U, .50), .46), 'palier_barres': ((0, U, .50), .46),
-    'frein': ((0, 0, .34), .50), 'bac': ((0, 0, .66), .54),
-    'broche': ((0, U, 0), .56), 'poupee': ((0, U, 0), .56), 'banc': ((0, U, 0), .56), 'cremaillere': ((0, U, .24), .56),
-    'arbre_broche': ((.40, 0, 0), .56), 'roulement_av': ((.33, 0, 0), .56), 'palier_av': ((.33, U, 0), .56), 'roulement_ar': ((.10, 0, 0), .56),
-    'boite': ((0, U + .50, 0), .70), 'socle_g': ((0, 0, 0), 0), 'socle_d': ((0, 0, 0), 0)}
+U, V = .22, .84                                                        # montee de tout ce qui repose sur les socles ; montee de la broche
+_r = lambda k, r=.11: (.80, r * math.cos(k * 2 * math.pi / 3), r * math.sin(k * 2 * math.pi / 3))
+_c = ((0, U, .50), .46)                                                # tablier, barres et boite des avances avancent ensemble
+ECLATE = {  # nom : (vecteur, ordre, nom d'atelier)
+    'protecteur': ((.42, U + .34, -.42), .00, 'Protège-mandrin'), 'grille_g': ((0, 0, .34), .02, 'Grille du socle gauche'), 'grille_d': ((0, 0, .32), .02, 'Grille du socle droit'),
+    'grille_moteur': ((-.60, 0, -.75), .02, 'Grille latérale du socle'), 'poupee_porte': ((-.60, U, -.75), .03, 'Porte latérale de la poupée'), 'plaque_435': ((0, .0, .20), .02, 'Plaque Cholet 435'),
+    'levier_marche': ((0, 0, .26), .04, 'Sélecteur de la boîte de vitesses'),
+    'poupee_capot': ((0, U + .36, -.80), .04, 'Capot de la poupée'), 'bouton_capot': ((0, .12, 0), .10, 'Bouton du capot'), 'dosseret': ((0, 0, -.60), .06, 'Dosseret'), 'armoire': ((0, 0, -.62), .06, 'Armoire électrique'),
+    'courroies': ((-1.40, 0, 0), .08, 'Six courroies trapézoïdales'), 'boite': ((0, 0, 0), .10, 'Boîte à six rapports'),
+    'poulie_boite': ((-1.22, 0, 0), .12, 'Poulie de 155 mm'), 'flasque_g': ((-1.13, 0, 0), .14, 'Flasque gauche et roulements'),
+    'roue_37': ((-1.10, 0, 0), .16, 'Roue de 37 dents'), 'baladeur_triple': ((-1.05, 0, 0), .16, 'Baladeur triple 46/51/42'), 'fourchette_triple': ((-1.00, 0, .10), .16, 'Fourchette du baladeur triple'), 'fourchette_double': ((-1.00, 0, 0), .16, 'Fourchette du baladeur double'),
+    'roue_32': ((-1.08, 0, 0), .17, 'Roue de 32 dents'), 'baladeur_double': ((-1.02, 0, 0), .17, 'Baladeur double 31/21'), 'roue_41': ((-1.02, 0, 0), .18, 'Roue de 41 dents'),
+    'arbre_3': ((-.92, 0, 0), .20, 'Arbre de sortie cannelé'), 'arbre_2': ((-.90, 0, 0), .20, 'Arbre intermédiaire cannelé'), 'arbre_1': ((-.88, 0, 0), .20, 'Arbre d’entrée cannelé'),
+    'flasque_d': ((-.85, 0, 0), .22, 'Flasque droit et roulements'), 'accouplement': ((-.83, 0, 0), .23, 'Accouplement'), 'moteur': ((-.76, 0, 0), .24, 'Moteur électrique'),
+    'contre_pointe': ((.40, U, 0), .20, 'Contre-poupée'), 'pointe': ((-.27, 0, 0), .26, 'Contre-pointe'), 'fourreau': ((-.14, 0, 0), .28, 'Fourreau'), 'volant_cp': ((.26, 0, 0), .26, 'Volant de contre-poupée'), 'vernier_cp': ((.10, 0, 0), .28, 'Tambour gradué du fourreau'),
+    'levier_fourreau': ((0, .16, 0), .26, 'Levier de blocage du fourreau'), 'levier_banc': ((0, 0, -.18), .26, 'Levier de blocage sur le banc'), 'corps_cp': ((0, 0, 0), .26, 'Corps de contre-poupée'),
+    'chariot': ((.62, U, 0), .24, 'Chariot longitudinal'), 'transversal': ((0, 0, 0), .28, 'Chariot transversal'), 'levier_tourelle': ((0, .66, 0), .26, 'Levier de serrage de la tourelle'), 'porte_outil': ((-.14, .50, 0), .28, 'Outil à charioter'),
+    'tourelle': ((0, .50, 0), .28, 'Tourelle carrée'), 'petit_chariot': ((0, .37, 0), .32, 'Petit chariot orientable'), 'manivelle': ((.14, .37, 0), .32, 'Manivelle du petit chariot'), 'coulisse': ((0, .24, 0), .36, 'Coulisse transversale'),
+    'arrosage': ((.10, .24, -.16), .30, 'Flexible d’arrosage'), 'trainard': ((0, .12, 0), .40, 'Traînard'),
+    'poupee_facade': ((0, U, .80), .40, 'Façade de la poupée'), 'leviers': ((0, 0, .10), .42, 'Moyeu des leviers de harnais'), 'levier_h1': ((.075, .115, .10), .46, 'Levier de gamme'), 'levier_h2': ((-.13, .052, .10), .46, 'Levier volée-harnais'), 'levier_inverseur': ((0, 0, .14), .46, 'Levier inverseur'),
+    'volant_chariot': ((0, 0, .72), .42, 'Volant du chariot longitudinal'), 'volant_transversal': ((0, 0, .66), .42, 'Volant du chariot transversal'), 'tablier': ((0, 0, .50), .46, 'Tablier'),
+    'plastron': ((0, 0, .58), .44, 'Plaque des avances'), 'levier_avances': ((0, 0, .70), .43, 'Levier des avances'), 'leviers_tablier': ((0, 0, .64), .44, 'Leviers d’embrayage'), 'pare_copeaux': ((-.14, 0, .50), .46, 'Tôle pare-copeaux'),
+    'ecrou_vis_haut': ((0, .045, .26), .46, 'Demi-écrou supérieur de vis-mère'), 'ecrou_vis_bas': ((0, -.045, .26), .46, 'Demi-écrou inférieur de vis-mère'),
+    'boite_avances': _c + ('Boîte des avances',), 'vis_mere': _c + ('Vis-mère',), 'barre_chariotage': _c + ('Barre de chariotage',), 'barre_commande': _c + ('Barre de commande',), 'palier_barres': _c + ('Palier des barres',),
+    **{'bouton_%d' % i: ((0, 0, .13), .44, 'Bouton d’avance et de filetage n° %d' % i) for i in range(1, 6)},
+    'frein': ((0, 0, .34), .50, 'Pédale de frein'), 'bac': ((0, 0, .66), .54, 'Bac à copeaux'),
+    'poupee': ((0, U, 0), .56, 'Carter de poupée'), 'banc': ((0, U, 0), .56, 'Banc'), 'cremaillere': ((0, U, .24), .56, 'Crémaillère'), 'butee': ((0, U + .14, 0), .56, 'Butée de fin de course'),
+    'fourchette_volee': ((0, U + .42, .36), .54, 'Fourchette du clabot'), 'graissage': ((0, U + .30, 0), .56, 'Rampe de graissage'),
+    'broche': ((0, U + V, 0), .56, 'Broche'), 'palier_av': ((0, U + V, 0), .56, 'Palier avant de broche'), 'harnais': ((0, U + .40, 0), .60, 'Double harnais'),
+    'mors_1': (_r(0), .72, 'Mors n° 1'), 'mors_2': (_r(1), .72, 'Mors n° 2'), 'mors_3': (_r(2), .72, 'Mors n° 3'), 'mandrin': ((.80, 0, 0), .72, 'Mandrin trois mors'),
+    'arbre_broche': ((.55, 0, 0), .76, 'Arbre de broche creux'), 'roulement_av': ((0, 0, 0), .76, 'Roulement avant'), 'roue_82': ((.09, 0, 0), .76, 'Roue de 82 dents (harnais 1/16)'), 'roue_63': ((.08, 0, 0), .76, 'Roue de 63 dents (harnais 1/4)'),
+    'clabot': ((.04, 0, 0), .76, 'Clabot de volée'), 'pignon_41': ((-.07, 0, 0), .76, 'Pignon de 41 dents et manchon'), 'roulement_ar': ((-.20, 0, 0), .76, 'Roulement arrière'), 'poupee_poulie': ((-.27, 0, 0), .76, 'Poulie de 134 mm'), 'ecrou_broche': ((-.35, 0, 0), .76, 'Écrou arrière de broche'),
+    'roulement_hd': ((.46, 0, 0), .80, 'Roulement droit du harnais'), 'arbre_harnais': ((.28, 0, 0), .80, 'Arbre de harnais et pignon de 14'), 'roue_43': ((0, 0, 0), .80, 'Pignon de 43 dents'), 'roue_112': ((-.04, 0, 0), .80, 'Roue de 112 dents'), 'roulement_hg': ((-.16, 0, 0), .80, 'Roulement gauche du harnais'),
+    'socle_g': ((0, 0, 0), 0, 'Socle gauche'), 'socle_d': ((0, 0, 0), 0, 'Socle droit')}
 GEO = {}                       # (noeud, mat) -> [verts, faces]
 N = 'bati'
 
@@ -276,11 +298,11 @@ def creuse(mat, e, b, seg, enleve):
     assert len(bm.faces) > 6, 'booleen vide'
     add(mat, bm, None, False)
 
-FENTE = (-.893, -.849, -.262, -.090)                                     # passage des courroies : x0, x1, z0, z1
+FENTE = (-.893, -.820, -.100, .090)                                     # passage des courroies : x0, x1, z0, z1
 for nom, x0, x1 in (('socle_g', -.965, -.155), ('socle_d', .955, 1.465)):
     noeud(nom); g = nom == 'socle_g'
     vides = [(x0 + .008, x1 - .008, .034, .492, -.352, SZ - .008)]
-    vides += [(-.835, -.255, .095, .255, .30, .40), (-1.0, -.94, .075, .415, -.285, .255), (FENTE[0], FENTE[1], .48, .52, FENTE[2], FENTE[3])] if g else [(1.07, 1.35, .11, .32, .30, .40)]
+    vides += [(-.835, -.255, .095, .255, .30, .40), (-1.0, -.94, .070, .455, -.285, .255), (FENTE[0], FENTE[1], .48, .52, FENTE[2], FENTE[3])] if g else [(1.07, 1.35, .11, .32, .30, .40)]
     creuse('peinture', (x0, x1, .025, .50, -.36, SZ), .012, 3, vides)
     creuse('peinture_2', (x0 + .02, x1 - .02, .496, .5035, -.33, SZ - .02), .001, 1, [(FENTE[0], FENTE[1], .48, .52, FENTE[2], FENTE[3])] if g else [])
     for x in (x0 + .07, x1 - .07):
@@ -292,9 +314,10 @@ noeud('grille_d')
 ouies(1.06, 1.36, .10, .33, SZ, 9, 1)
 levier((1.12, .215, SZ + .008), (1.17, .235, SZ + .03), .004, .045, .007)
 noeud('grille_moteur')
-box('noir', -.975, -.955, .06, .43, -.30, .27, .004)                  # grille laterale du moteur
+box('noir', -.975, -.9655, .055, .470, -.30, .27, .004)                  # grille laterale du moteur
 for i in range(10): box('noir', -.981, -.973, .09 + i * .032, .102 + i * .032, -.26, .23, .002, 1)
 noeud('socle_g')
+noeud('plaque_435')
 # plaque Cholet 435
 plat('noir', -.9462, -.6538, .3938, .4762, SZ + .0004)
 box('plaque', -.945, -.655, .395, .475, SZ - .002, SZ + .003, .002)
@@ -361,22 +384,22 @@ noeud('barre_commande')
 cyl('acier', (HX1, YC, ZV), (1, 0, 0), 1.325 - HX1, .011, 20)
 for x in (-.02, 1.20):
     cyl('fonte', (x, YC, ZV), (1, 0, 0), .028, .019, 20); vis((x + .014, YC + .018, ZV), (0, 1, 0), .004, .004)
-noeud('banc')
+noeud('butee')
 # butee rouge de fin de course sur la glissiere avant
 prism('rouge', [(.104, .872), (.162, .872), (.162, .835), (.178, .835), (.178, .888), (.164, .902), (.104, .902)], 'x', 1.262, 1.316, .004)
 cyl('acier', (1.262, .888, .150), (-1, 0, 0), .03, .006, 14); vis((1.289, .902, .135), (0, 1, 0), .007, .006); vis((1.289, .862, .178), (0, 0, 1), .006, .005)
 
 # poupee fixe : caisson et capot a pans
 noeud('poupee'); YA = HY0 + .465 * (HY1 - HY0); XA = HX0 + .205 * (HX1 - HX0)       # limites facade / boite des avances
-A1, A2, A3 = (.999, -.1785), (.921, -.1335), (.996, -.060)               # arbres de la boite : (y, z)
 creuse('peinture', (HX0, HX1, HY0, HY1, HZ0, .32), .010, 3, [
     (HX0 - .1, HX1 + .1, HY0 - .1, HY1 + .1, .2255, .5),                    # facade
-    (-.833, HX1 - .018, .520, 1.4, HZ0 + .018, .4), (HX0 + .018, -.847, .520, 1.4, HZ0 + .018, .4),   # deux chambres
+    (-.804, HX1 - .018, .520, 1.4, HZ0 + .018, .4), (HX0 + .018, -.818, .520, 1.4, HZ0 + .018, .4),   # deux chambres
     (HX0 - .05, HX0 + .03, .535, 1.185, -.262, .195),                       # porte laterale
     (XA - .001, HX1 + .1, HY0 - .1, YA + .001, .020, .5),                   # logement de la boite des avances
     (FENTE[0], FENTE[1], .48, .54, FENTE[2], FENTE[3]),
-    (-.86, -.82, .960, 1.4, A1[1] - .038, A1[1] + .038),                    # arbre d'entree, demontable par le haut
-    ('c', -.86, -.82, AXE, 0, .052), ('c', HX1 - .05, HX1 + .05, AXE, 0, .092)])
+    ('c', -.83, -.79, AXE, 0, .076), (-.83, -.79, AXE, 1.4, -.076, .076),   # cloison : passage du manchon de poulie
+    (HX0 - .05, HX0 + .03, AXE, 1.4, -.062, .062),                          # sortie arriere de la broche
+    ('c', HX1 - .05, HX1 + .05, AXE, 0, .062), (HX1 - .05, HX1 + .05, AXE, 1.4, -.062, .062)])  # palier avant, a chapeau
 noeud('poupee_facade')
 prism('peinture', [(HX0, HY0 + .003), (XA - .0008, HY0 + .003), (XA - .0008, YA + .0008), (HX1, YA + .0008), (HX1, HY1), (HX0, HY1)], 'z', .2262, HZ1, .0045, 3)
 noeud('boite_avances')
@@ -392,13 +415,14 @@ def tronc(mat, y0, y1, d0, d1, x0, x1, z0, z1, b):
     for i in range(4): bm.faces.new((A[i], A[(i + 1) % 4], B[(i + 1) % 4], B[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bevel(bm, b, 3); add(mat, bm)
 noeud('poupee_capot')
-box('noir', HX0 + .006, HX1 - .006, HY1 - .004, HY1 + .008, HZ0 + .006, HZ1 - .006, .001, 1)
-box('peinture', HX0 - .003, HX1 + .003, HY1 + .004, HY1 + .024, HZ0 - .003, HZ1 + .003, .005)
+CR = [(HX0 + .022, HX1 - .022, HY1 - .1, HY1 + .1, HZ0 + .022, .204)]
+creuse('noir', (HX0 + .006, HX1 - .006, HY1 + .0005, HY1 + .008, HZ0 + .006, HZ1 - .006), 0, 1, CR)
+creuse('peinture', (HX0 - .003, HX1 + .003, HY1 + .004, HY1 + .024, HZ0 - .003, HZ1 + .003), .005, 2, CR)
 tronc('peinture', HY1 + .020, HY1 + .068, .001, .048, HX0, HX1, HZ0, HZ1, .006)
 box('peinture_2', HX0 + .075, HX1 - .075, HY1 + .066, HY1 + .074, HZ0 + .075, HZ1 - .075, .003)
 for x in (HX0 + .10, HX1 - .10):
     for z in (HZ0 + .10, HZ1 - .10): vis((x, HY1 + .074, z), (0, 1, 0), .006, .004)
-cyl('noir', (-.50, HY1 + .074, .13), (0, 1, 0), .018, .009, 14)       # bouton etoile
+noeud('bouton_capot'); cyl('noir', (-.50, HY1 + .074, .13), (0, 1, 0), .018, .009, 14)       # bouton etoile
 tourne('noir', [(0, 0), (0, .022), (.014, .024), (.014, 0)], (-.50, HY1 + .092, .13), (0, 1, 0), cannelures=6, creux=.009, r=.003)
 noeud('poupee_facade')
 # joints de tole du carter avant (panneaux rapportes)
@@ -438,13 +462,14 @@ for u in (.042, .178):
 box('plaque', F(.895), F(.965), G(.545), G(.735), Z - .001, Z + .002, .001, 1); lignes(F(.908), F(.95), G(.56), G(.72), Z + .002, 9)
 noeud('poupee_porte')
 # flanc gauche : porte des engrenages, sortie de broche, poignee
-box('peinture', HX0 - .010, HX0 + .005, HY0 + .02, HY1 - .02, HZ0 + .025, HZ1 - .03, .005)
+box('peinture', HX0 - .010, HX0 - .0005, HY0 + .02, HY1 - .003, HZ0 + .025, HZ1 - .03, .005)
 for y in (HY0 + .10, HY1 - .10): cyl('acier', (HX0 - .012, y - .025, HZ0 + .022), (0, 1, 0), .05, .007, 14)
 for y in (HY0 + .06, HY1 - .06): vis((HX0 - .010, y, HZ1 - .06), (-1, 0, 0), .010, .008)
 tourne('noir', [(0, .046), (0, .064), (.010, .064), (.010, .046)], (HX0 - .008, AXE, 0), (-1, 0, 0), 36, .002, True)
 noeud('palier_av')
 # nez cote mandrin : palier avant
-tourne('peinture', [(-.005, 0), (-.005, .115), (.012, .112), (.016, .10), (.016, 0)], (HX1, AXE, 0), (1, 0, 0), 48, .003)
+tourne('peinture', [(.0005, .053), (.0005, .115), (.012, .112), (.016, .10), (.016, .053)], (HX1, AXE, 0), (1, 0, 0), 56, .003, True)
+creuse('peinture', (HX1 - .0175, HX1 - .0002, AXE + .001, HY1 - .001, -.0615, .0615), 0, 1, [('c', HX1 - .05, HX1 + .05, AXE, 0, .0535)])       # chapeau
 for i in range(6): a = math.pi * (i + .5) / 3; vis((HX1 + .012, AXE + .105 * math.cos(a), .105 * math.sin(a)), (1, 0, 0), .0055, .004)
 noeud('boite_avances')
 # voyant d'huile
@@ -492,6 +517,156 @@ for z in (-.02, .133):
         for y in (.028, .114, .202): vis(Mp @ Vector((x, y, z + (.007 if z > 0 else 0))), Mp.to_3x3() @ Vector((0, 0, 1 if z > 0 else -1)), .0045, .003)
 capot('noir', -.11, -.05, .025, .037, .160, .172, b=.004); capot('noir', -.11, -.10, .025, .037, .138, .165, b=.002); capot('noir', -.06, -.05, .025, .037, .138, .165, b=.002)
 
+C = (0, AXE, 0)
+# ================================================================ INTERIEUR (principe d'apres la notice : dents et chaine exactes, formes reconstituees, voir tour.md)
+MOD = .003                                                              # module 3 mm
+def pignon(mat, x, c, z, larg=.022, phase=0., al=.0135, m=MOD, plein=False, ch=.0008):
+    """Pignon droit a z dents, axe X, centre c = (y, z), face gauche en x."""
+    rp = m * z / 2; rf, ra = rp - 1.2 * m, rp + m; t = 2 * math.pi / z
+    ct = [(phase + (i + a) * t, r) for i in range(z) for a, r in (((-.33, rf), (-.235, rp), (-.105, ra), (.105, ra), (.235, rp), (.33, rf)) if z < 60 else ((-.31, rf), (-.12, ra), (.12, ra), (.31, rf)))]
+    ri = rf - .006; voile = not plein and ri > al + .014; ri = ri if voile else al
+    bm = bmesh.new(); P_ = lambda X_, a, r: bm.verts.new((X_, c[0] + r * math.cos(a), c[1] + r * math.sin(a)))
+    rows = [[P_(x, a, ri) for a, r in ct], [P_(x, a, max(rf - .0004, r - ch)) for a, r in ct], [P_(x + ch, a, r) for a, r in ct],
+            [P_(x + larg - ch, a, r) for a, r in ct], [P_(x + larg, a, max(rf - .0004, r - ch)) for a, r in ct], [P_(x + larg, a, ri) for a, r in ct]]
+    n = len(ct)
+    for A, B in zip(rows, rows[1:] + rows[:1]):
+        for i in range(n): bm.faces.new((A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]))
+    add(mat, bm)
+    if voile:
+        rm = al + .008; e = .006
+        tourne(mat, [(0, ri + .0005), (e, ri - .0015), (e, rm + .001), (-.003, rm), (-.003, al), (larg + .003, al), (larg + .003, rm), (larg - e, rm + .001), (larg - e, ri - .0015), (larg, ri + .0005)], (x, c[0], c[1]), (1, 0, 0), 32, .0012, True)
+        if ri - rm > .022:                                              # trous d'allegement
+            for k in range(6):
+                a = k * math.pi / 3; r = (ri + rm) / 2
+                for q, d in ((x + e - .0002, -1), (x + larg - e + .0002, 1)): cyl('noir', (q, c[0] + r * math.cos(a), c[1] + r * math.sin(a)), (d, 0, 0), .0003, min(.008, (ri - rm) * .3), 16, 0)
+def engrene(z1, p1, c1, z2, c2):
+    """Phase du second pignon pour que ses creux recoivent les dents du premier."""
+    th = math.atan2(c2[1] - c1[1], c2[0] - c1[0]); f = ((th - p1) * z1 / (2 * math.pi)) % 1
+    return th + math.pi - (.5 - f) * 2 * math.pi / z2
+def arbre_cannele(x0, x1, c, r=.0125, z=14):
+    pignon('acier', x0, c, z, x1 - x0, 0, .0001, 2 * r / (z + 2), True, .0015)
+def roulement(x, c, ri, re, w, n=10, rouleaux=False):
+    e = (re - ri) * .28; p = (x, c[0], c[1]); d = (1, 0, 0); rm = (ri + re) / 2; rb = (re - ri) / 2 - e * .62
+    tourne('acier', [(0, re - e), (0, re), (w, re), (w, re - e)], p, d, 40, .0010, True); tourne('acier', [(0, ri), (0, ri + e), (w, ri + e), (w, ri)], p, d, 36, .0010, True)
+    tourne('laiton', [(w * .12, rm - .0012), (w * .12, rm + .0012), (w * .88, rm + .0012), (w * .88, rm - .0012)], p, d, 32, 0, True)
+    for k in range(n):
+        a = 2 * math.pi * k / n; q = (x + w / 2, c[0] + rm * math.cos(a), c[1] + rm * math.sin(a))
+        if rouleaux: cyl('acier', (x + w * .08, q[1], q[2]), d, w * .84, rb, 12, .0008)
+        else: tourne('acier', [(-rb * math.cos(math.pi * i / 6), rb * math.sin(math.pi * i / 6)) for i in range(7)], q, d, 10, 0)
+def fourchette(x, c, r, tige, e=.007):
+    """Fourchette en bronze a cheval sur la gorge d'un baladeur, et sa tige."""
+    a0 = math.atan2(tige[0] - c[0], tige[1] - c[1]); arc = [a0 + math.radians(t) for t in range(-84, 85, 12)]
+    poly = [(c[1] + (r + .0125) * math.cos(a), c[0] + (r + .0125) * math.sin(a)) for a in arc] + [(c[1] + (r + .001) * math.cos(a), c[0] + (r + .001) * math.sin(a)) for a in arc[::-1]]
+    prism('laiton', poly, 'x', x, x + e, .001, 1)
+    A = Vector((0, c[0], c[1])); B = Vector((0, tige[0], tige[1])); u = (B - A).normalized(); v = Vector((0, -u.z, u.y)); p = A + u * (r + .008)
+    pts = [p + v * .010, B + v * .008, B - v * .008, p - v * .010]; prism('laiton', [(q.z, q.y) for q in pts], 'x', x, x + e, .001, 1)
+    cyl('laiton', (x - .010, tige[0], tige[1]), (1, 0, 0), .028, .0125, 24, .0015); vis((x + .010, tige[0] + .0115, tige[1]), (0, 1, 0), .004, .004)
+def baladeur(x, c, r=.030, w=.024):
+    tourne('acier', [(0, .0125), (0, r), (w * .3, r), (w * .3, r - .007), (w * .7, r - .007), (w * .7, r), (w, r), (w, .0125)], (x, c[0], c[1]), (1, 0, 0), 40, .0012, True)
+S_ = (AXE, 0.); B_ = (.990, -.102)                                       # broche et arbre de harnais, entraxe 150 mm
+C_ = math.hypot(S_[0] - B_[0], S_[1] - B_[1]); M1, MH, Mh = 2 * C_ / 153, 2 * C_ / 106, 2 * C_ / 96
+def gorges(mat, x, c, r, al, n=6):
+    pr = [(-.001, al), (-.001, r)]
+    for i in range(n): a = .0012 + i * .0118; pr += [(a, r), (a + .003, r - .009), (a + .0058, r - .009), (a + .0088, r)]
+    pr += [(.0725, r), (.0725, al)]; tourne(mat, pr, (x, c[0], c[1]), (1, 0, 0), 56, 0, True)
+# double harnais : 41/112, puis 43/63 (1/4) ou 14/82 (1/16), ou clabot de volee
+noeud('poupee_poulie'); gorges('fonte', -.8925, S_, .067, .046)
+for k in range(6): a = k * math.pi / 3; vis((-.8935, AXE + .054 * math.cos(a), .054 * math.sin(a)), (-1, 0, 0), .0045, .004)
+noeud('pignon_41')
+pignon('acier_brut', -.790, S_, 41, .026, 0, .033, M1, True); tourne('acier', [(-.892, .033), (-.892, .0455), (-.790, .0455), (-.790, .033)], C, (1, 0, 0), 48, .001, True)
+tourne('acier', [(-.764, .033), (-.764, .046), (-.752, .046), (-.752, .033)], C, (1, 0, 0), 48, .001, True)
+for k in range(6): box('acier', -.7525, -.744, .034, .0455, -.007, .007, .001, 1, M=Matrix.Translation(C) @ Matrix.Rotation(k * math.pi / 3, 4, 'X'))
+noeud('roulement_ar'); roulement(-.8175, S_, .0462, .0750, .0165, 16)
+noeud('clabot')
+tourne('acier', [(-.722, .033), (-.722, .050), (-.712, .050), (-.712, .043), (-.700, .043), (-.700, .050), (-.690, .050), (-.690, .033)], C, (1, 0, 0), 48, .001, True)
+for k in range(6): box('acier', -.730, -.7215, .034, .0455, -.007, .007, .001, 1, M=Matrix.Translation(C) @ Matrix.Rotation((k + .5) * math.pi / 3, 4, 'X'))
+p41 = engrene(41, 0., S_, 112, B_)
+noeud('roue_112'); pignon('acier_brut', -.788, B_, 112, .022, p41, .0165, M1)
+noeud('roue_43'); pignon('acier_brut', -.580, B_, 43, .030, .02, .0165, MH)
+noeud('roue_63'); pignon('acier_brut', -.578, S_, 63, .026, engrene(43, .02, B_, 63, S_), .0330, MH)
+noeud('arbre_harnais'); arbre_cannele(-.800, -.440, B_, .0155, 16); pignon('acier_brut', -.440, B_, 14, .034, 0, .0001, Mh, True); cyl('acier', (-.406, B_[0], B_[1]), (1, 0, 0), .188, .0150, 28)
+noeud('roue_82'); pignon('acier_brut', -.437, S_, 82, .028, engrene(14, 0., B_, 82, S_), .0395, Mh)
+noeud('roulement_hg'); roulement(-.8035, B_, .0157, .034, .0140, 10)
+noeud('roulement_hd'); roulement(-.2300, B_, .0152, .034, .0160, 10)
+noeud('roulement_av'); roulement(-.2420, S_, .0505, .088, .026, 18, True)
+noeud('fourchette_volee'); fourchette(-.7105, S_, .0435, (AXE - .010, .112), .009); cyl('acier', (-.800, AXE - .010, .112), (1, 0, 0), .30, .0065, 18)
+tourne('laiton', [(0, .0066), (0, .012), (.008, .012), (.008, .0066)], (-.620, AXE - .010, .112), (1, 0, 0), 24, .001, True)
+noeud('graissage'); tube('laiton', [(-.79, .60, -.262), (-.79, 1.17, -.262), (-.77, 1.19, -.258), (-.25, 1.19, -.258)], .0035, 8, 5)
+for x in (-.775, -.565, -.42, -.24): cyl('laiton', (x, 1.19, -.258), (0, -.5, .8), .020, .0028, 8, .0005)
+
+# boite a six rapports, dans le socle gauche
+MB = .0026; A3 = (.365, -.005); A2 = (.290, -.0826); A1 = (.245, -.151)
+noeud('poulie_boite'); gorges('fonte', -.8925, A3, .0775, .0128); cyl('acier', (-.8935, A3[0], A3[1]), (-1, 0, 0), .006, .018, 6, .001)
+for k in range(5): a = k * 2 * math.pi / 5; vis((-.8935, A3[0] + .045 * math.cos(a), A3[1] + .045 * math.sin(a)), (-1, 0, 0), .0055, .004)
+def flasque(x, e):
+    P_ = []
+    for (y, z), r in ((A3, .058), (A2, .052), (A1, .052)):
+        P_ += [(z + r * math.cos(k * math.pi / 10), y + r * math.sin(k * math.pi / 10)) for k in range(20)]
+    P_ += [(-.225, .115), (.045, .115)]; P_ = sorted(set((round(a, 5), round(b, 5)) for a, b in P_)); h = []
+    for q in (P_, P_[::-1]):
+        g = []
+        for p in q:
+            while len(g) > 1 and (g[-1][0] - g[-2][0]) * (p[1] - g[-2][1]) - (g[-1][1] - g[-2][1]) * (p[0] - g[-2][0]) <= 0: g.pop()
+            g.append(p)
+        h += g[:-1]
+    prism('fonte', h, 'x', x, x + e, .002, 2)
+    for c in (A1, A2, A3): roulement(x - .0015, c, .0130, .031, e + .003, 9)
+    for y, z in ((.130, -.212), (.130, .030), (.250, .030), (.400, .030)): vis((x, y, z), (-1, 0, 0), .007, .005)
+noeud('flasque_g'); flasque(-.812, .012)
+noeud('flasque_d'); flasque(-.520, .012)
+for y, z in ((.132, -.200), (.132, .022)): cyl('acier', (-.800, y, z), (1, 0, 0), .280, .008, 18)
+box('fonte', -.530, -.470, .040, .118, -.215, .035, .005)
+noeud('arbre_1'); arbre_cannele(-.818, -.486, A1); tourne('fonte', [(0, 0), (0, .030), (.016, .030), (.016, 0)], (-.500, A1[0], A1[1]), (1, 0, 0), 32, .002)
+noeud('arbre_2'); arbre_cannele(-.818, -.505, A2)
+noeud('arbre_3'); arbre_cannele(-.890, -.505, A3)
+PH = {}
+noeud('roue_32'); pignon('acier_brut', -.699, A2, 32, .022, .0, .0130, MB); noeud('roue_37'); pignon('acier_brut', -.771, A2, 37, .022, .0, .0130, MB); noeud('roue_41'); pignon('acier_brut', -.611, A2, 41, .022, .0, .0130, MB)
+def gorge(x, c, r0=.0125):
+    tourne('acier', [(0, r0), (0, .030), (.004, .030), (.004, .024), (.013, .024), (.013, .030), (.017, .030), (.017, r0)], (x, c[0], c[1]), (1, 0, 0), 36, .0008, True)
+noeud('baladeur_double'); pignon('acier_brut', -.699, A1, 31, .022, engrene(32, 0., A2, 31, A1), .0130, MB); pignon('acier_brut', -.672, A1, 21, .022, .1, .0130, MB, True); gorge(-.650, A1)
+noeud('baladeur_triple'); pignon('acier_brut', -.771, A3, 46, .022, engrene(37, 0., A2, 46, A3), .0130, MB); pignon('acier_brut', -.746, A3, 51, .022, .05, .0130, MB); pignon('acier_brut', -.796, A3, 42, .022, .1, .0130, MB); gorge(-.724, A3)
+noeud('fourchette_double'); T = (.330, -.215); fourchette(-.6455, A1, .0245, T); cyl('acier', (-.798, T[0], T[1]), (1, 0, 0), .275, .0065, 18)
+noeud('fourchette_triple'); T = (.285, .062); fourchette(-.7195, A3, .0245, T); cyl('acier', (-.798, T[0], T[1]), (1, 0, 0), .275, .0065, 18)
+
+noeud('moteur')
+DX = .325; MO = A1; pm = lambda a: (a, MO[0], MO[1])
+tourne('peinture_2', [(-.780, 0), (-.780, .080), (-.560, .080), (-.560, 0)], (DX, MO[0], MO[1]), (1, 0, 0), r=.002, cannelures=30, creux=.0075)
+for x, d in ((-.782, -1), (-.558, 1)): tourne('fonte', [(-.004, 0), (-.004, .083), (.014, .083), (.030, .055), (.030, 0)], pm(x + DX), (d, 0, 0), 48, .004)
+tourne('noir', [(0, 0), (0, .078), (.040, .078), (.048, .070), (.048, 0)], pm(-.530 + DX), (1, 0, 0), 44, .004)
+for i in range(4): tourne('fonte', [(.0478, .018 + i * .014), (.0478, .024 + i * .014), (.0486, .024 + i * .014), (.0486, .018 + i * .014)], pm(-.530 + DX), (1, 0, 0), 36, 0, True)
+box('peinture_2', -.735 + DX, -.625 + DX, MO[0] + .072, MO[0] + .118, MO[1] - .035, MO[1] + .035, .005); box('fonte', -.738 + DX, -.622 + DX, MO[0] + .117, MO[0] + .123, MO[1] - .038, MO[1] + .038, .002)
+for x in (-.728, -.632):
+    for z in (-.028, .028): vis((x + DX, MO[0] + .123, MO[1] + z), (0, 1, 0), .004, .003)
+box('acier', -.720 + DX, -.640 + DX, MO[0] - .012, MO[0] + .020, MO[1] + .0795, MO[1] + .0815, .0005, 1); lignes(-.715 + DX, -.645 + DX, MO[0] - .008, MO[0] + .016, MO[1] + .0815, 5)
+for z in (-1, 1):
+    box('fonte', -.770 + DX, -.570 + DX, MO[0] - .100, MO[0] - .088, MO[1] + z * .068 - .020, MO[1] + z * .068 + .020, .003); box('fonte', -.755 + DX, -.585 + DX, MO[0] - .090, MO[0] - .045, MO[1] + z * .060 - .006, MO[1] + z * .060 + .006, .003)
+    for x in (-.745, -.595): cyl('acier', (x + DX, MO[0] - .088, MO[1] + z * .078), (0, 1, 0), .009, .008, 6, .001)
+noeud('accouplement'); tourne('laiton', [(0, 0), (0, .031), (.010, .031), (.010, 0)], (-.4835, MO[0], MO[1]), (1, 0, 0), 32, .001)
+for k in range(6): a = k * math.pi / 3; cyl('noir', (-.4838, MO[0] + .021 * math.cos(a), MO[1] + .021 * math.sin(a)), (1, 0, 0), .0115, .005, 12, .0008)
+noeud('courroies')
+for i in range(6):                                                      # six courroies trapezoidales
+    x = -.8925 + .0012 + i * .0118; r1, r2 = .0655, .0760; h = S_[0] - A3[0]; al = math.asin((r1 - r2) / h); pts = []
+    for k in range(15): a = -al + (math.pi + 2 * al) * k / 14; pts.append((math.cos(a), math.sin(a), S_[0], S_[1], r1))
+    for k in range(15): a = math.pi + al + (math.pi - 2 * al) * k / 14; pts.append((math.cos(a), math.sin(a), A3[0], A3[1], r2))
+    bm = bmesh.new(); rows = []
+    for cz, sy, y0, z0, r in pts: rows.append([bm.verts.new((x + dx, y0 + (r + dr) * sy, z0 + (r + dr) * cz)) for dx, dr in ((.0004, .0018), (.0084, .0018), (.0060, -.0062), (.0028, -.0062))])
+    for A, B in zip(rows, rows[1:] + rows[:1]):
+        for k in range(4): bm.faces.new((A[k], A[(k + 1) % 4], B[(k + 1) % 4], B[k]))
+    add('noir', bm)
+# axes des leviers derriere la facade
+noeud('poupee_facade')
+for x, y, l in ((-.672, .945, .055), (F(.755), G(.625), .045)):
+    cyl('acier', (x, y, Z - .023), (0, 0, -1), l, .010, 20); tourne('laiton', [(0, 0), (0, .024), (.008, .024), (.008, 0)], (x, y, Z - .024), (0, 0, -1), 32, .0015)
+    cyl('fonte', (x, y, Z - .024 - l + .012), (0, 0, -1), .012, .017, 24); box('fonte', x - .006, x + .006, y - .050, y, Z - .024 - l, Z - .024 - l + .009, .003)
+for x in (HX0 + .035, HX1 - .035):
+    for y in (YA + .04, HY1 - .04): cyl('acier', (x, y, Z - .023), (0, 0, -1), .016, .005, 14)
+
+
+# demi-ecrous en bronze de la vis-mere, dans le tablier
+for n_, g in (('ecrou_vis_haut', 1), ('ecrou_vis_bas', -1)):
+    noeud(n_); po = [(ZV + r * math.cos(a), YV + g * .0006 + g * r * math.sin(a)) for r, l_ in ((.0168, range(13)), (.030, range(12, -1, -1))) for a in [k * math.pi / 12 for k in l_]]
+    prism('laiton', po, 'x', OX + .175, OX + .225, .001, 1)
+
 # ================================================================ BROCHE
 noeud('broche')
 C = (0, AXE, 0); X = (1, 0, 0)
@@ -514,8 +689,9 @@ for k in range(3):
     vis(R2 @ Vector((-.034, .090, 0)), X, .007, .0015)
     vis(R2 @ Vector((-.150, .0975, 0)), d, .006, .004)
 noeud('arbre_broche')
-tourne('acier', [(-.99, .026), (-.99, .0405), (-.60, .0415), (-.598, .043), (-.30, .045), (-.298, .050), (-.150, .050), (-.150, .034), (-.170, .026)], C, X, 48, .002, True)       # arbre creux, un seul tenant
-tourne('fonte', [(-.962, .042), (-.962, .054), (-.940, .054), (-.940, .042)], C, X, 32, .002, True)
+tourne('acier', [(-.99, .026), (-.99, .0315), (-.520, .0320), (-.519, .0385), (-.300, .0390), (-.298, .050), (-.150, .050), (-.150, .034), (-.170, .026)], C, X, 48, .002, True)       # arbre creux, un seul tenant
+noeud('ecrou_broche')
+tourne('fonte', [(-.962, .031), (-.962, .0505), (-.940, .0505), (-.940, .031)], C, X, 6, .002, True)
 
 # ================================================================ VIS-MERE, BARRE DE CHARIOTAGE
 noeud('vis_mere')
@@ -551,7 +727,7 @@ def bouton(u, v):
     tourne('acier', [(.069, 0), (.069, .0160), (.0715, .0150), (.0715, 0)], (x, y, Z), ZF, 24, .0008); vis((x, y, Z + .0715), ZF, .004, .0012, 'laiton')
     box('rouge', x - .0035, x + .0035, y + .036, y + .046, Z, Z + .007, .0015)
 noeud('boite_avances')
-for u, v in ((.365, .385), (.515, .392), (.755, .398), (.775, .225), (.645, .115)): bouton(u, v)
+for i_, (u, v) in enumerate(((.365, .385), (.515, .392), (.755, .398), (.775, .225), (.645, .115))): noeud('bouton_%d' % (i_ + 1)); bouton(u, v)
 noeud('leviers')
 # grand moyeu a deux leviers (gammes de vitesses)
 bx, by = -.672, .945
@@ -563,15 +739,16 @@ tourne('fonte', [(.010, 0), (.010, .053), (.040, .051), (.040, 0)], (bx, by, Z),
 tourne('acier', [(.041, 0), (.041, .051), (.090, .048), (.095, .044), (.095, 0)], (bx, by, Z), ZF, 48, .003); vis((bx, by, Z + .095), ZF, .007, .003)
 def rayon(z0, a, L, inc, r0=.045):
     return (bx + r0 * math.cos(a), by + r0 * math.sin(a), z0), (bx + L * math.cos(a), by + L * math.sin(a), z0 + inc)
-levier(*rayon(Z + .066, math.radians(57), .165, .045), .0058, .070, .0105); levier(*rayon(Z + .028, math.radians(158), .150, .055), .0058, .070, .0105)
+noeud('levier_h1'); levier(*rayon(Z + .066, math.radians(57), .165, .045), .0058, .070, .0105); noeud('levier_h2'); levier(*rayon(Z + .028, math.radians(158), .150, .055), .0058, .070, .0105)
+noeud('leviers')
 # inverseur a rotule
 rx, ry = F(.755), G(.625)
 tourne('acier', [(0, .021), (0, .042), (.005, .042), (.005, .021)], (rx, ry, Z), ZF, 40, .001, True); cadran((rx, ry, Z + .005), .034, .040, 16, l=.5, ep=.0012)
 cyl('noir', (rx, ry, Z), ZF, .0015, .022, 28, 0)
 for i in range(3): a = math.pi / 2 + i * 2 * math.pi / 3; vis((rx + .031 * math.cos(a), ry + .031 * math.sin(a), Z + .005), ZF, .0048, .002, 'noir')
 tourne('fonte', [(.0, 0), (.0, .015), (.006, .015), (.012, .009), (.014, 0)], (rx, ry, Z), ZF, 24, .002)
-levier((rx, ry, Z + .008), (rx + .048, ry - .105, Z + .075), .0055, .062, .0100)
-noeud('socle_g')
+noeud('levier_inverseur'); levier((rx, ry, Z + .008), (rx + .048, ry - .105, Z + .075), .0055, .062, .0100)
+noeud('levier_marche')
 # levier de marche sur le socle
 sx, sy = -.350, .325
 tourne('fonte', [(0, 0), (0, .058), (.012, .058), (.012, 0)], (sx, sy, SZ), ZF, 48, .002)
@@ -603,9 +780,11 @@ for x in (AX0 + .03, OX + .17, AX1 - .025): vis((x, .924, .30), (0, 1, 0), .007,
 for y in (YV, YB, YC):                                                  # passages des barres
     for x, s in ((AX0, -1), (AX1, 1)): tourne('fonte', [(-.004, .0165), (-.004, .026), (.010, .024), (.010, .0165)], (x, y, ZV + (.0 if 1 else 0)), (s, 0, 0), 28, .0015, True)
 box('peinture', AX0 + .004, AX1 - .004, .615, .84, .166, .235, .004)
+noeud('pare_copeaux')
 # tole pare-copeaux a gauche du tablier
 box('fonte', AX0 - .006, AX0 - .002, .60, .85, .212, .340, .0015, 1)
 for y in (.63, .82): vis((AX0 - .006, y, .315), (-1, 0, 0), .006, .004)
+noeud('tablier')
 # plaque constructeur
 plat('noir', (AX0 + .015) - .001, (AX0 + .015) + .111, .649, .706, AZ - .0116)
 box('noir', AX0 + .015, AX0 + .125, .650, .705, AZ - .0125, AZ - .0095, .001, 1)
@@ -613,6 +792,7 @@ texte('acier', 'H. ERNAULT-SOMUA', AX0 + .021, .686, AZ - .0095, .0085, .098, .0
 box('acier', AX0 + .021, AX0 + .119, .656, .663, AZ - .0095, AZ - .0090, 0)
 for x in (AX0 + .018, AX0 + .122):
     for y in (.653, .702): vis((x, y, AZ - .0095), ZF, .0018, .0008)
+noeud('plastron')
 # plastron clair et joystick des avances
 px, py, pz = AX1 - .070, .815, AZ + .012
 plat('noir', px - .041, px + .046, py - .076, py + .063, pz + .0004)
@@ -621,11 +801,12 @@ box('noir', px - .010, px + .010, py - .038, py + .032, pz + .002, pz + .0036, .
 for x in (px - .033, px + .038):
     for y in (py - .068, py + .055): vis((x, y, pz + .003), ZF, .0038, .002)
 lignes(px - .03, px + .035, py + .038, py + .05, pz + .003, 2)
-tourne('noir', [(0, 0), (0, .014), (.006, .013), (.014, .008), (.014, 0)], (px, py, pz + .003), ZF, 20, .002); levier((px, py, pz + .01), (px - .018, py - .030, pz + .115), .005, .058, .0095)
+noeud('levier_avances'); tourne('noir', [(0, 0), (0, .014), (.006, .013), (.014, .008), (.014, 0)], (px, py, pz + .003), ZF, 20, .002); levier((px, py, pz + .01), (px - .018, py - .030, pz + .115), .005, .058, .0095)
+noeud('leviers_tablier')
 # embrayage des ecrous, leviers bas a boule, purge
 cyl('fonte', (AX1 - .115, .665, AZ + .011), ZF, .028, .018, 28); levier((AX1 - .115, .665, AZ + .032), (AX1 - .150, .585, AZ + .060), .0050, 0, .0125, True)
 cyl('fonte', (AX1 - .045, .655, AZ + .011), ZF, .024, .016, 28); levier((AX1 - .045, .655, AZ + .028), (AX1 - .035, .575, AZ + .050), .0050, 0, .0125, True)
-tourne('laiton', [(0, 0), (0, .013), (.004, .013), (.004, .009), (.0015, .009), (.0015, 0)], (AX0 + .16, .650, AZ - .012), ZF, 22, .001)
+noeud('tablier'); tourne('laiton', [(0, 0), (0, .013), (.004, .013), (.004, .009), (.0015, .009), (.0015, 0)], (AX0 + .16, .650, AZ - .012), ZF, 22, .001)
 cyl('laiton', (AX0 + .035, .924, .25), (0, 1, 0), .008, .006, 12); cyl('laiton', (AX1 - .04, .924, .25), (0, 1, 0), .008, .006, 12)
 # moyeu du volant longitudinal et vernier
 vx, vy = OX + .135, .775
@@ -637,7 +818,7 @@ tx, ty = OX + .05, .905
 box('peinture', tx - .055, tx + .055, .862, .944, .26, AZ + .012, .010, 3)
 tourne('fonte', [(0, 0), (0, .036), (.022, .034), (.022, 0)], (tx, ty, AZ + .010), ZF, 40, .003)
 for a in (.8, 2.35, 3.93, 5.5): vis((tx + .046 * math.cos(a), ty + .036 * math.sin(a), AZ + .012), ZF, .0045, .003)
-noeud('trainard')
+noeud('arrosage')
 # arrosage : flexible annele et robinet
 box('fonte', CX1 - .075, CX1 - .025, .928, .960, -.175, -.12, .004); cyl('laiton', (CX1 - .05, .96, -.145), (0, 1, 0), .03, .010, 16)
 levier((CX1 - .05, .975, -.137), (CX1 - .05, .985, -.10), .003, .020, .005)
@@ -697,6 +878,7 @@ for i in range(36):
 prism('fonte', [(PZ - .040, 1.002), (PZ - .030, 1.016), (PZ + .030, 1.016), (PZ + .040, 1.002)], 'x', OX - .004, OX + .215, .0015, 1)
 prism('acier_brut', [(PZ - .052, 1.004), (PZ - .052, 1.040), (PZ + .052, 1.040), (PZ + .052, 1.004), (PZ + .044, 1.004), (PZ + .034, 1.018), (PZ - .034, 1.018), (PZ - .044, 1.004)], 'x', OX - .003, OX + .185, .002)
 for i in range(3): vis((OX + .04 + i * .055, 1.021, PZ + .052), ZF, .0045, .0035)
+noeud('manivelle')
 # manivelle du petit chariot
 box('fonte', OX + .185, OX + .200, 1.004, 1.040, PZ - .035, PZ + .035, .003)
 tourne('acier', [(0, 0), (0, .021), (.016, .021), (.016, .012), (.034, .012), (.034, 0)], (OX + .200, 1.022, PZ), X, 36, .001)
@@ -713,6 +895,7 @@ for k in range(4):
     R = Matrix.Translation((PX, 0, PZ)) @ Matrix.Rotation(k * math.pi / 2, 4, 'Y')
     for u in (-.040, -.013, .014):
         p = R @ Vector((-.0455, 0, u)); cyl('acier', (p.x, 1.100, p.z), (0, 1, 0), .034, .0050, 12); box('acier', -.0045, .0045, 1.132, 1.144, -.0045, .0045, .0012, 1, M=Matrix.Translation((p.x, 0, p.z)))
+noeud('levier_tourelle')
 tourne('acier', [(0, 0), (0, .024), (.006, .024), (.010, .021), (.046, .019), (.050, .016), (.050, 0)], (PX, 1.127, PZ), (0, 1, 0), 40, .002)
 levier((PX + .012, 1.163, PZ + .010), (PX + .095, 1.215, PZ + .085), .0062, .055, .0105)
 noeud('porte_outil')
@@ -723,9 +906,10 @@ prism('laiton', [(OX, zt), (OX + .0004, zt + .0130), (OX + .0118, zt + .0150), (
 vis((OX + .0062, AXE - .0003, zt + .0085), (0, 1, 0), .0021, .0008)
 
 # ================================================================ CONTRE-POUPEE
-noeud('fourreau')
+noeud('pointe')
 QX = 1.0; WX = 1.092; LX = .285          # base en retrait : elle passe entre les ailes du trainard
 tourne('acier', [(0, 0), (.0256, .0148), (.044, .0156), (.044, .0135), (.058, .0142), (.058, 0)], (QX, AXE, 0), X, 40, .0006)     # pointe a 60 degres
+noeud('fourreau')
 tourne('acier', [(.050, .012), (.050, .0345), (.053, .036), (.110, .036), (.110, .012)], (QX, AXE, 0), X, 56, .0015, True)         # fourreau de 72 mm
 for i in range(8): box('noir', QX + .058 + i * .005, QX + .0584 + i * .005, AXE + .0350, AXE + .0364, -.012 if i % 5 else -.018, -.006, 0)
 noeud('corps_cp')
@@ -746,16 +930,18 @@ cx = (BA + BB) / 2; cyl('acier', (cx, .940, .018), (0, 1, 0), .003, .021, 24); c
 box('acier', BB - .0005, BB + .0015, .902, .912, -.030, .030, .0005, 1)                                    # repere de deport
 for i in range(13): box('noir', BB + .0014, BB + .0019, .903, .911 if i % 6 == 0 else .908, -.0242 + i * .004, -.0238 + i * .004, 0)
 cyl('laiton', (WX + LX - .05, 1.156, .010), (0, 1, 0), .006, .006, 14); cyl('laiton', (WX + .13, 1.156, .010), (0, 1, 0), .006, .006, 14)
-cyl('fonte', (WX + .055, 1.150, 0), (0, 1, 0), .028, .015, 28); levier((WX + .055, 1.170, 0), (WX + .088, 1.268, -.012), .0058, .052, .0100)    # blocage du fourreau
-cyl('fonte', (WX + LX - .022, .985, -.046), (0, 0, -1), .034, .017, 28); levier((WX + LX - .022, .985, -.068), (WX + LX + .085, 1.045, -.090), .0070, .080, .0120)  # blocage sur le banc
-box('acier', WX + .12, WX + .19, 1.092, 1.112, .0545, .0562, .0008, 1); lignes(WX + .125, WX + .185, 1.094, 1.110, .0562, 4)
+noeud('levier_fourreau'); cyl('fonte', (WX + .055, 1.150, 0), (0, 1, 0), .028, .015, 28); levier((WX + .055, 1.170, 0), (WX + .088, 1.268, -.012), .0058, .052, .0100)    # blocage du fourreau
+noeud('levier_banc'); cyl('fonte', (WX + LX - .022, .985, -.046), (0, 0, -1), .034, .017, 28); levier((WX + LX - .022, .985, -.068), (WX + LX + .085, 1.045, -.090), .0070, .080, .0120)  # blocage sur le banc
+noeud('corps_cp'); box('acier', WX + .12, WX + .19, 1.092, 1.112, .0545, .0562, .0008, 1); lignes(WX + .125, WX + .185, 1.094, 1.110, .0562, 4)
 for x in (WX + .123, WX + .187): vis((x, 1.102, .0562), ZF, .0018, .0008)
 WE = WX + LX
 tourne('fonte', [(-.002, 0), (-.002, .047), (.010, .045), (.010, 0)], (WE, AXE, 0), X, 48, .002)
 noeud('volant_cp')
+noeud('vernier_cp')
 tourne('acier', [(.010, 0), (.010, .036), (.026, .034), (.026, .024), (.040, .024), (.040, 0)], (WE, AXE, 0), X, 48, .001)
 for i in range(40):
     a = 2 * math.pi * i / 40; box('noir', .011, .020 if i % 5 == 0 else .016, .0345, .0362, -.0004, .0004, 0, M=Matrix.Translation((WE, AXE, 0)) @ Matrix.Rotation(a, 4, 'X'))
+noeud('volant_cp')
 volant((WE + .068, AXE, 0), X, .100, .0105, .020, 3, .062, .027, .3, 24)
 
 # ================================================================ SORTIE
@@ -764,18 +950,24 @@ sc = bpy.context.scene; objs = {}
 for n, (pa, o) in NOEUDS.items():
     e = bpy.data.objects.new(n, None); sc.collection.objects.link(e); objs[n] = e
     q = Vector(o) - (Vector(NOEUDS[pa][1]) if pa else Vector()); e.location = CONV @ q
-    if n in ECLATE: e['eclate'] = [round(float(x), 4) for x in ECLATE[n][0]]; e['ordre'] = float(ECLATE[n][1])
+    if n in ECLATE: e['eclate'] = [round(float(x), 4) for x in ECLATE[n][0]]; e['ordre'] = float(ECLATE[n][1]); e['nom'] = ECLATE[n][2]
 for n, (pa, o) in NOEUDS.items():
     if pa: objs[n].parent = objs[pa]
 tris = {}
 # Occlusion ambiante par sommet. Un organe mobile n'assombrit pas ce qu'il quitte : le bati ignore chariot et contre-poupee.
-INTERNE = ('boite', 'moteur', 'poupee_poulie')
-FIXE = tuple(n for n in SOUS['bati'].split() if n not in INTERNE) + ('leviers', 'vis_mere', 'barre_chariotage')
-TRAIN = tuple((SOUS['chariot'] + ' ' + SOUS['transversal']).split()) + ('volant_chariot', 'volant_transversal'); CP = tuple(SOUS['contre_pointe'].split()); MD = ('mandrin', 'mors_1', 'mors_2', 'mors_3')
+def lignee(n):
+    out = []
+    for m, (pa, _) in NOEUDS.items():
+        q = m
+        while q and q != n: q = NOEUDS[q][0]
+        if q: out.append(m)
+    return tuple(out)
+SEULS = lignee('boite') + lignee('harnais') + ('fourchette_volee', 'graissage', 'courroies', 'moteur', 'ecrou_vis_haut', 'ecrou_vis_bas')
+FIXE = tuple(n for n in lignee('bati') if n not in SEULS) + ('vis_mere', 'barre_chariotage')
+MD = ('mandrin', 'mors_1', 'mors_2', 'mors_3'); TRAIN = tuple(n for n in lignee('chariot') if n not in SEULS); CP = lignee('contre_pointe')
 sans = lambda *k: tuple(n for n in FIXE if n not in k)
-VOIT = {n: FIXE for n in FIXE}; VOIT.update({n: FIXE + TRAIN for n in TRAIN}); VOIT.update({n: FIXE + CP for n in CP}); VOIT.update({n: MD for n in MD})
-VOIT.update({n: (n,) for n in INTERNE + ('vis_mere', 'arbre_broche', 'roulement_av', 'roulement_ar', 'volant_chariot', 'volant_transversal')})
-VOIT['poupee'] = sans('poupee_capot', 'poupee_facade', 'leviers', 'boite_avances', 'poupee_porte'); VOIT['socle_g'] = sans('grille_g', 'grille_moteur'); VOIT['socle_d'] = sans('grille_d')
+VOIT = {n: (n,) for n in NOEUDS}; VOIT.update({n: FIXE for n in FIXE if n != 'vis_mere'}); VOIT.update({n: FIXE + TRAIN for n in TRAIN if 'volant' not in n}); VOIT.update({n: FIXE + CP for n in CP}); VOIT.update({n: MD for n in MD})
+VOIT['poupee'] = sans('poupee_capot', 'poupee_facade', 'leviers', 'boite_avances', 'poupee_porte', *lignee('leviers')); VOIT['socle_g'] = sans('grille_g', 'grille_moteur'); VOIT['socle_d'] = sans('grille_d')
 PORTEE, NR = .35, 32
 DIRS = [(math.sqrt((i + .5) / NR), 2.399963 * i) for i in range(NR)]; DIRS = [(math.sqrt(1 - a * a), a * math.cos(t), a * math.sin(t)) for a, t in DIRS]
 ARBRES = {}
@@ -843,4 +1035,4 @@ def alleger(chemin):
     g['buffers'][0]['byteLength'] = len(out); j = json.dumps(g, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
     open(chemin, 'wb').write(struct.pack('<4sIIII', b'glTF', 2, 28 + len(j) + len(out), len(j), 0x4E4F534A) + j + struct.pack('<II', len(out), 0x004E4942) + out)
 alleger(SORTIE)
-print('AO', round(time.time() - t0, 1), 's'); print({k: sum(len(q) - 2 for q in f) for k, (v, f) in GEO.items()}); print('TRIANGLES', sum(tris.values()), tris); print('POIDS', os.path.getsize(SORTIE), 'MAILLAGES', len(GEO)); os.replace(SORTIE, FINAL)
+print('AO', round(time.time() - t0, 1), 's'); print('PIECES', len({n for n, m in GEO}), 'vides', [n for n in ECLATE if n not in {k for k, _ in GEO}], 'sans eclate', [n for n, _ in GEO if n not in ECLATE]); print('TRIANGLES', sum(tris.values()), tris); print('POIDS', os.path.getsize(SORTIE), 'MAILLAGES', len(GEO)); os.replace(SORTIE, FINAL)

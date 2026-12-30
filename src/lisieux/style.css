@@ -37,7 +37,7 @@
 .lis-machine { position: relative; }
 .lis-legende { position: absolute; left: 0; bottom: 0; z-index: 1; width: calc(var(--marge) + 320px); padding: 20px 26px 8px var(--marge); background: var(--fond-3); }
 .lis-legende h3 { font-size: 1.5rem; }
-.lis-legende p { margin-top: 8px; font-size: 1rem; min-height: 6.4em; }
+.lis-legende p { margin-top: 8px; font-size: 1.0625rem; line-height: 1.45; min-height: 6.4em; }
 .lis-vues { display: flex; margin-bottom: 18px; }
 .lis-vues button { flex: 1; height: 44px; padding: 0 8px; border: 0; background: var(--fond-2); color: var(--creme); font-weight: 600; cursor: pointer; }
 .lis-vues button[aria-pressed="true"] { background: var(--creme); color: var(--encre); }
@@ -88,7 +88,7 @@
 .lis-recit article:last-child { padding-right: var(--marge); }
 .lis-recit h3 { font-size: clamp(1.4rem, 2vw, 1.9rem); }
 .lis-recit .quand { margin: 4px 0 14px; color: var(--c); font-weight: 600; }
-.lis-recit ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 1rem; line-height: 1.45; }
+.lis-recit ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 1.0625rem; line-height: 1.45; }
 .lis-recit li b { color: var(--c); font-weight: 700; margin-right: .3em; }
 .lis-recit small { font-size: 1rem; color: var(--creme-2); }
 

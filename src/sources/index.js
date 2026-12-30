@@ -2,6 +2,8 @@ import './style.css';
 
 const base = import.meta.env.BASE_URL;
 const read = [
+  ["Notice des tours Cholet 350 à 660, H. Ernault-Somua (site des anciens de Cholet)", 'http://www.aab-cholet.fr/images/documentation/machines/HES500/Ernault-somua-Cholet-350-435-550-660--Notice-de-rglages-et-dentretien.pdf'],
+  ['Notice d\'entretien du tour S Pilote (Cnum)', 'https://cnum.cnam.fr/redir?M12217'],
   ["Note de la maison Worms sur Noël Ernault, 8 décembre 1945", 'https://www.wormsetcie.com/fr/archives/1945/19451208de-worms-et-cienote-sur-noel-ernault'],
   ['Norois, 1972, sur Lisieux et La Couronne (Persée)', 'https://www.persee.fr/doc/noroi_0029-182x_1972_num_73_1_3237'],
   ['Société historique de Lisieux, fonds et bibliographie', 'https://www.societehistoriquedelisieux.fr/bibliographie-lisieux/'],
@@ -28,7 +30,7 @@ export function mount(el) {
     <div><h3>Ce qu'il reste à lire</h3><ul>${next.map(([t, d]) => `<li>${t}<br><span>${d}</span></li>`).join('')}</ul></div>
     <div><h3>Photos</h3><ul class="src-credits"></ul></div>
   </div>
-  <p class="src-fin">Site hommage, sans lien avec les sociétés qui ont repris les marques ou l'entretien des machines. Les modèles 3D sont des reconstitutions faites d'après photos, pas des plans de constructeur. Photos aériennes © IGN, Licence Ouverte Etalab 2.0.</p>`;
+  <p class="src-fin">Site hommage, sans lien avec les sociétés qui ont repris les marques ou l'entretien des machines. Les modèles 3D sont des reconstitutions faites d'après photos, pas des plans de constructeur. Photos aériennes et relief © IGN, Licence Ouverte Etalab 2.0. Reflets et sol des scènes 3D : Poly Haven, domaine public.</p>`;
   fetch(`${base}photos/credits.json`).then((r) => r.json()).then((list) => {
     const ul = el.querySelector('.src-credits');
     for (const c of list) {

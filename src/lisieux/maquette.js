@@ -36,11 +36,11 @@ export async function mountModel(stage, site, epoch) {
   const target = new THREE.Vector3(X(1010), 6, Z(600));
 
   /* soleil bas du matin, au sud-est comme sur la photo de 2026, et ciel froid dans les ombres */
-  const sun = new THREE.DirectionalLight(0xffd9a8, 4.6); sun.position.set(330, 235, 250);
+  const sun = new THREE.DirectionalLight(0xffe2bd, 4.4); sun.position.set(330, 235, 250);
   sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 2048 : 4096); sun.shadow.radius = 3.5;
   Object.assign(sun.shadow.camera, { left: -440, right: 440, top: 330, bottom: -330, near: 20, far: 1100 });
-  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.9;
-  scene.add(sun, new THREE.HemisphereLight(0xb9d3ee, 0x5d6048, 1.7));
+  sun.shadow.bias = -0.002; sun.shadow.normalBias = 1.6;
+  scene.add(sun, new THREE.HemisphereLight(0xccd8e2, 0x66664f, 1.8));
 
   /* sol nu, et sol avec les arbres d'aujourd'hui */
   const photo = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
@@ -71,7 +71,7 @@ export async function mountModel(stage, site, epoch) {
   const plaster = new THREE.MeshStandardMaterial({ color: 0xcfc3ab, roughness: .95, side: THREE.DoubleSide });
   const roofing = new THREE.MeshStandardMaterial({ roughness: .72, metalness: .04, side: THREE.DoubleSide });
   const shed = new THREE.MeshStandardMaterial({ color: 0xb9b3a6, roughness: .9, side: THREE.DoubleSide });
-  const band = new THREE.MeshStandardMaterial({ color: color('--minium'), emissive: color('--minium'), emissiveIntensity: .35, roughness: .7, side: THREE.DoubleSide });
+  const band = new THREE.MeshStandardMaterial({ color: color('--minium'), emissive: color('--minium'), emissiveIntensity: .25, roughness: .7, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, side: THREE.DoubleSide });
   const mesh = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; };
   const group = (k) => {
     const [a, n, b, c] = groupes[k], q = new Uint16Array(blob, a, n * 3), p = new Float32Array(n * 3);
@@ -82,7 +82,7 @@ export async function mountModel(stage, site, epoch) {
   const town = new THREE.Group(); town.add(mesh(group('toit'), roofing), mesh(group('mur'), plaster)); scene.add(town);
 
   /* bandeau minium au sommet des murs : c'est lui qui désigne l'usine */
-  const ribbon = (segs) => mesh(geom(segs.flatMap(([a, b]) => { const o = []; quad(o, [a[0], a[1] + .25, a[2]], [b[0], b[1] + .25, b[2]], 0); return o.map((p, i) => (i === 2 || i === 4 ? [p[0], b[1] - 1, p[2]] : i === 5 ? [p[0], a[1] - 1, p[2]] : p)); })), band);
+  const ribbon = (segs) => mesh(geom(segs.flatMap(([a, b]) => { const o = []; quad(o, [a[0], a[1] + .25, a[2]], [b[0], b[1] + .25, b[2]], 0); return o.map((p, i) => (i === 2 || i === 4 ? [p[0], b[1] - 1.5, p[2]] : i === 5 ? [p[0], a[1] - 1.5, p[2]] : p)); })), band);
   const now = new THREE.Group(), wallG = group('usine_mur'), wp = wallG.attributes.position, segs = [];
   for (let k = 0; k < wp.count / 2; k += 3) segs.push([[wp.getX(k), wp.getY(k), wp.getZ(k)], [wp.getX(k + 1), wp.getY(k + 1), wp.getZ(k + 1)]]);
   now.add(mesh(group('usine_toit'), roofing), mesh(wallG, shed), ribbon(segs)); scene.add(now);

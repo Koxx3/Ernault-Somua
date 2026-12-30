@@ -2,7 +2,7 @@
 // rang (« ordre », 0 à 1). Sans ces propriétés, on démonte les nœuds du contrat décrits dans donnees.js.
 import { Box3, BufferGeometry, Float32BufferAttribute, LineDashedMaterial, LineSegments, Quaternion, Vector3, Color } from 'three'
 
-const PART = 0.34 // part du trajet total prise par chaque pièce : les départs se suivent, les gestes se recouvrent
+const PART = 0.55 // part de l'étape prise par le geste de chaque pièce : les départs se suivent, les gestes se recouvrent
 const lisse = (t) => t * t * t * (t * (t * 6 - 15) + 10)
 const nomDe = (o) => o.userData.name || o.name || ''
 
@@ -66,17 +66,16 @@ export function relever(racine, noeuds, def, creme) {
     return p
   })
 
-  const boiteEclat = new Box3(), v = new Vector3()
-  const mailles = []
+  const v = new Vector3()
+  const mailles = [], cubes = []
   racine.traverse((o) => o.isMesh && mailles.push(o))
   for (const m of mailles) {
     m.geometry.computeBoundingBox()
     const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)
-    v.set(0, 0, 0)
-    let premiere = null
-    for (let o = m; o; o = o.parent) { const p = parObjet.get(o); if (p) { premiere ??= p; v.add(p.dir) } }
-    premiere?.boite.union(b)
-    boiteEclat.union(b.translate(v))
+    const chaine = []
+    for (let o = m; o; o = o.parent) if (parObjet.has(o)) chaine.push(parObjet.get(o))
+    chaine[0]?.boite.union(b)
+    cubes.push({ b, chaine })
   }
   for (const p of pieces) {
     p.parents = []
@@ -88,6 +87,23 @@ export function relever(racine, noeuds, def, creme) {
   const vus = new Set()
   pieces.sort((a, b) => taille(b) - taille(a))
   for (const p of pieces) if (p.principal) { if (vus.has(p.nom)) p.principal = false; else vus.add(p.nom) }
+
+  // Étapes : par le nom, sinon par le rang le plus proche ; les étapes vides sautent.
+  const groupes = def.etapes.map((etape) => ({ ...etape, pieces: [] }))
+  const orphelines = []
+  for (const p of pieces) (groupes.find((g) => g.motif.test(nomDe(p.o).toLowerCase())) || { pieces: orphelines }).pieces.push(p)
+  const rang = (g) => g.pieces.reduce((t, p) => t + p.ordre, 0) / g.pieces.length
+  const pleins = groupes.filter((g) => g.pieces.length)
+  for (const p of orphelines) pleins.reduce((a, b) => (Math.abs(rang(b) - p.ordre) < Math.abs(rang(a) - p.ordre) ? b : a)).pieces.push(p)
+  const etapes = pleins.filter((g) => g.pieces.some((p) => p.dir.lengthSq() > 0))
+  etapes.forEach((g, i) => {
+    const rangs = [...new Set(g.pieces.map((p) => p.ordre))].sort((a, b) => a - b)
+    for (const p of g.pieces) { p.etape = i; p.rang = rangs.length > 1 ? rangs.indexOf(p.ordre) / (rangs.length - 1) : 0 }
+    const nommes = new Set()
+    for (const p of [...g.pieces].sort((a, b) => taille(b) - taille(a))) if (!p.boite.isEmpty() && !nommes.has(p.nom)) { nommes.add(p.nom); p.premier = true }
+    g.noms = [...new Set(g.pieces.filter((p) => !p.boite.isEmpty()).map((p) => p.nom))]
+  })
+  for (const p of pieces) p.etape ??= etapes.length - 1, p.rang ??= 0
 
   // Axes de montage : un trait pointillé de la place d'origine à la pièce.
   const trait = new LineDashedMaterial({ color: new Color(creme), dashSize: 0.018, gapSize: 0.014, transparent: true, opacity: 0.6, toneMapped: false })
@@ -123,15 +139,18 @@ export function relever(racine, noeuds, def, creme) {
     const rayon = Math.max(0.02, Math.max(...['x', 'y', 'z'].filter((k) => k !== axe).map((k) => t[k])) / 2)
     pignons.push({ o, axe: new Vector3(+(axe === 'x'), +(axe === 'y'), +(axe === 'z')), c, quat: o.quaternion.clone(), pos: o.position.clone(), piece: parObjet.get(o), angle: 0, w: (arbres.get(cle) % 2 ? -1 : 1) * 0.045 / rayon })
   })
-  return { pieces, parObjet, boiteEclat, pignons }
+  return { pieces, parObjet, cubes, etapes, pignons }
 }
 const estDans = (o, parent) => { for (; o; o = o.parent) if (o === parent) return true; return false }
+
+// Avancement d'une pièce quand le démontage en est à « e » (3,5 : au milieu de la quatrième étape).
+export const avance = (p, e) => lisse(Math.min(1, Math.max(0, (e - p.etape - p.rang * (1 - PART)) / PART)))
 
 export function demonter(m, e) {
   let detachee = false
   for (const p of m.pieces) {
     const avant = p.v
-    p.v = lisse(Math.min(1, Math.max(0, (e - p.ordre * (1 - PART)) / PART)))
+    p.v = avance(p, e)
     if (p.dir.lengthSq() > 0 && (avant < 0.004) !== (p.v < 0.004)) detachee = true
     p.o.position.copy(p.pos).addScaledVector(p.dir, p.v)
     if (p.axe) {

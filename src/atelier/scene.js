@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { studio, finish, lights, floor } from '../studio.js'
 import { MACHINES } from './donnees.js'
 import { secours } from './secours.js'
-import { relever, demonter, tournerPignons, Vedette } from './eclate.js'
+import { relever, demonter, avance, tournerPignons, Vedette } from './eclate.js'
 
 const RAD = Math.PI / 180
 const AXE = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) }
@@ -24,6 +24,18 @@ class Ressort {
     const calme = Math.abs(this.v - this.cible) < 2e-4 && Math.abs(this.vit) < 1e-3
     if (calme) this.poser(this.cible)
     return !calme
+  }
+}
+
+// Démontage : allure constante, en étapes par seconde ; chaque pièce a sa propre douceur.
+class Marche {
+  constructor() { this.v = this.cible = 0; this.allure = 0.4 }
+  poser(v) { this.v = this.cible = v }
+  pas(dt) {
+    const e = this.cible - this.v
+    if (!e) return false
+    this.v = Math.abs(e) <= this.allure * dt ? this.cible : this.v + Math.sign(e) * this.allure * dt
+    return true
   }
 }
 
@@ -143,7 +155,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
   scene.add(personne)
 
   const cam = { x: new Ressort(0), y: new Ressort(1), z: new Ressort(0), az: new Ressort(0.4, 0.5), el: new Ressort(0.2, 0.5), l: new Ressort(1.5), h: new Ressort(1), zoom: new Ressort(1, 0.25), dx: new Ressort(0), dy: new Ressort(0) }
-  const eclat = new Ressort(0, 0.25)
+  const eclat = new Marche()
   const cache = {}
   let machine = null, cle = null, actif = null, joue = !reduit, tGeste = 0, sale = true, visible = false, avant = 0, attente = 0
   let largeur = 1, hauteur = 1, avecPersonne = false, tete = { a: 0, b: 0 }
@@ -211,19 +223,23 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
   // Cadre d'ensemble : boîte de la machine (éclatée ou non), silhouette comprise.
   function viserEnsemble(doux = true, garder = false) {
     const { def } = machine
-    const b = machine.boite.clone()
-    const e = Math.min(1, eclat.cible * 1.25)
-    b.min.lerp(machine.boiteEclat.min, e); b.max.lerp(machine.boiteEclat.max, e)
-    if (avecPersonne) b.union(new Box3(new Vector3(personne.position.x - 0.26, 0, -0.1), new Vector3(personne.position.x + 0.26, 1.75, 0.3)))
-    b.min.y = Math.min(b.min.y, 0)
-    // Cadrage exact : la distance qui fait tenir les huit coins, avec une marge et le sol visible devant.
+    // Cadrage exact : la distance qui fait tenir toutes les pièces, telles qu'elles seront à l'étape visée.
+    const e = Math.min(1, eclat.cible), b = new Box3(), points = []
+    const boites = machine.cubes.map(({ b: c, chaine }) => {
+      const d = new Vector3()
+      for (const p of chaine) d.addScaledVector(p.dir, avance(p, eclat.cible))
+      return c.clone().translate(d)
+    })
+    if (avecPersonne) boites.push(new Box3(new Vector3(personne.position.x - 0.26, 0, -0.1), new Vector3(personne.position.x + 0.26, 1.75, 0.3)))
+    boites.push(new Box3(new Vector3(machine.boite.min.x, 0, machine.boite.min.z), new Vector3(machine.boite.max.x, 0.01, machine.boite.max.z)))
+    for (const c of boites) { b.union(c); for (let i = 0; i < 8; i++) points.push(new Vector3(i & 1 ? c.max.x : c.min.x, i & 2 ? c.max.y : c.min.y, i & 4 ? c.max.z : c.min.z)) }
     const c = b.getCenter(new Vector3()), el = (def.vue.el + 5 * e) * RAD, az = garder ? cam.az.cible : def.vue.az * RAD
     const tv = Math.tan((camera.fov * RAD) / 2), th = tv * camera.aspect
     const f = new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el))
     const dr = new Vector3(Math.cos(az), 0, -Math.sin(az)), ht = new Vector3().crossVectors(f, dr)
     let d = 0, bas = 0, haut = 0
-    const coins = [...Array(8)].map((_, i) => new Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(c))
-    for (const q of coins) d = Math.max(d, Math.abs(q.dot(dr)) / (th * 0.93) + q.dot(f), Math.abs(q.dot(ht)) / (tv * 0.86) + q.dot(f))
+    const coins = points.map((p) => p.sub(c))
+    for (const q of coins) d = Math.max(d, Math.abs(q.dot(dr)) / (th * (e ? 0.84 : 0.92)) + q.dot(f), Math.abs(q.dot(ht)) / (tv * (e ? 0.84 : 0.88)) + q.dot(f))
     for (const q of coins) { const y = q.dot(ht) / (tv * (d - q.dot(f))); bas = Math.min(bas, y); haut = Math.max(haut, y) }
     viser(c, { ...def.vue, el: def.vue.el + 5 * e, l: 0, h: (d - 0.2) * tv }, 0, (bas + haut) / 4 - 0.025, doux, garder)
   }
@@ -263,8 +279,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     if (Math.sign(lev) !== Math.sign(machine.lev.cible) && lev) signaler(true)
     machine.lev.cible = lev
     bouge = machine.lev.pas(dt) || bouge
-    if (film) avancerFilm(dt)
-    bouge = eclat.pas(dt) || bouge || !!film
+    if (eclat.pas(dt)) { bouge = true; surFilm(eclat.v, eclat.v !== eclat.cible) }
     if (demonter(machine, eclat.v)) signaler(true)
     if (eclat.v > 0.05 && joue) { tournerPignons(machine, dt); bouge = bouge || machine.pignons.length > 0 }
     if (r.tete_a) { r.tete_a.tete.cible = tete.a * RAD; bouge = r.tete_a.tete.pas(dt) || bouge }
@@ -283,8 +298,6 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     leverLeviers()
     return bouge
   }
-  // Démontage joué seul : on ouvre, on laisse regarder, on remonte.
-  let film = null
   // La bande son écoute ces annonces : régime de broche, bruit sec d'un levier ou d'une pièce qui se détache.
   let regime = 0
   function signaler(clac = false) {
@@ -343,6 +356,12 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     for (let o = touche?.object; o && !vu; o = o.parent) if (o === p.n.o) vu = true
     p.vu = vu
   }
+  // À la fin, les pièces principales de toute la machine ; en cours de route, celles de l'étape.
+  function nommer(p) {
+    if (p.v < 0.5 || p.boite.isEmpty()) return false
+    if (eclat.v >= machine.etapes.length) return p.principal
+    return p.premier && p.etape === Math.ceil(eclat.v) - 1
+  }
   function projeter(tout) {
     const pts = machine.points.filter(Boolean)
     if (tout) pts.forEach(occulter); else occulter(pts[tour++ % pts.length])
@@ -361,7 +380,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
       a.x -= dx * e; a.y -= dy * e; b.x += dx * e; b.y += dy * e
     }
     surPoints(pts.map((p) => ({ i: p.i, x: p.x, y: p.y, vu: p.vu && p.dedans && eclat.v < 0.03 })))
-    surPieces(eclat.v < 0.03 ? [] : machine.pieces.filter((p) => p === vedette.piece || (p.principal && p.v > 0.55)).map((p) => {
+    surPieces(eclat.v < 0.03 ? [] : machine.pieces.filter((p) => p === vedette.piece || nommer(p)).map((p) => {
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9
       for (let i = 0; i < 8; i++) {
         v1.set(i & 1 ? p.boite.max.x : p.boite.min.x, i & 2 ? p.boite.max.y : p.boite.min.y, i & 4 ? p.boite.max.z : p.boite.min.z).add(p.trajet).project(camera)
@@ -430,7 +449,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
       const m = await charger(k)
       if (cle !== k) return
       if (machine) { suivreRegime(0); scene.remove(machine.racine) }
-      vedette.montrer(null); film = null; eclat.poser(0)
+      vedette.montrer(null); eclat.poser(0)
       machine = m; actif = null; tGeste = 0; tete = { a: 0, b: 0 }
       scene.add(m.racine)
       sol.position.set((m.boite.min.x + m.boite.max.x) / 2, 0, (m.boite.min.z + m.boite.max.z) / 2)
@@ -438,27 +457,27 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
       const c = m.def.cotePersonne
       personne.position.set(c > 0 ? m.boite.max.x + 0.42 : m.boite.min.x - 0.42, 0, 0.15)
       viserEnsemble(false)
-      surEtat(m.estSecours ? 'secours' : 'pret', m.def.reperes.map((r) => !!m.n[r.noeud]))
+      surEtat(m.estSecours ? 'secours' : 'pret', m.def.reperes.map((r) => !!m.n[r.noeud]), m.etapes)
     },
     choisir(i) {
       if (!machine || (i !== null && !machine.points[i])) return
-      actif = i; tGeste = 0; joue = !reduit; film = null
+      actif = i; tGeste = 0; joue = !reduit
       vedette.montrer(null)
-      eclat.cible = 0; if (reduit) eclat.poser(0)
+      eclat.cible = 0; eclat.allure = 4; if (reduit) eclat.poser(0)
       if (i !== null && machine.def.reperes[i].curseurs && !tete.a && !tete.b) { tete = { a: 35, b: -20 }; surTete(tete) }
       viserActif()
     },
     jouer(oui) { joue = oui; sale = true },
-    eclater(v) { film = null; joue = !reduit; eclat.cible = v; if (reduit) eclat.poser(v); if (machine) viserEnsemble(true, true) },
-    // Rend vrai si le démontage démarre, faux s'il s'arrête.
-    filmer(oui) {
-      film = null
-      if (!oui) { surFilm(eclat.cible, false); return }
-      actif = null
-      if (reduit) { this.eclater(eclat.cible > 0.5 ? 0 : 1); surFilm(eclat.cible, false); return }
-      joue = true; film = { t: eclat.cible * 9 }
-      const v = eclat.cible; eclat.cible = 1; viserEnsemble(true, true); eclat.cible = v; sale = true
+    // Mène le démontage à l'étape n, à l'allure donnée en étapes par seconde.
+    demonter(n, allure = 0.4) {
+      if (!machine) return
+      actif = null; joue = !reduit
+      eclat.cible = borne(n, 0, machine.etapes.length); eclat.allure = allure
+      if (reduit) eclat.poser(eclat.cible)
+      viserEnsemble(true, true)
+      surFilm(eclat.v, eclat.v !== eclat.cible)
     },
+    arreter() { eclat.cible = eclat.v; surFilm(eclat.v, false) },
     designer(x, y) { pointeur = { x, y }; designer(); sale = true },
     orienter(a, b) { tete = { a, b }; sale = true },
     silhouette(oui) { avecPersonne = personne.visible = oui; if (actif === null) viserEnsemble(); sale = true },
