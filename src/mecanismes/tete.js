@@ -37,7 +37,7 @@ export default {
     plusieurs faces d'une pièce en un seul bridage : moins de démontages, donc moins d'erreurs de reprise. C'est la tête qui
     descend vers la pièce. La table garde sa hauteur.</p>`,
   aide: 'Choisissez une position, ou réglez les deux angles.',
-  note: 'Cinématique relevée sur photos, formes simplifiées. Les limites des curseurs sont celles du dessin.',
+  note: 'Cinématique relevée sur photos. Les limites des curseurs et le bloc usiné sont des choix de démonstration.',
   create({ svg, reglages, lectures, reduit }) {
     const e = { A: 30, B: 45, vA: 30, vB: 45 };
     const pos = document.createElement('div'); pos.className = 'meca-barre'; pos.setAttribute('role', 'group'); pos.setAttribute('aria-label', 'Positions utiles');
@@ -113,12 +113,16 @@ export default {
       ton.forEach((s, i) => set(q.p[i], { d: s })); set(q.a, { d: vi }); set(q.s, { d: si });
     }
     function dessine() {
-      if (!g) return;
+      const s = broche(e.A, e.B), n2 = (v) => nb(Math.abs(v) < 5e-4 ? 0 : v, 2);
+      cA.maj(Math.round(e.A), nb(e.A) + '°'); cB.maj(Math.round(e.B), nb(e.B) + '°');
+      lit(`X ${n2(s[0])}`, `Y ${n2(s[1])}`, `Z ${n2(s[2])}`);
+      POS.forEach(([, x, y], i) => btn[i].setAttribute('aria-pressed', x === e.vA && y === e.vB));
+      if (!g || e.masque) return;
       const a = (p) => tournerA(p, e.A), ab = (p) => { const q = tournerB(p, e.B); return tournerA(q, e.A); };
       const pose = { cou: bouge(cou, a), culot: bouge(culot, a), tambour: bouge(tambour, a), joint: bouge(joint, a), bloc: bouge(bloc, ab), fourreau: bouge(four, ab), fraise: bouge(fraise, ab) };
       for (const n in pose) peindre(n, pose[n]);
       // ordre exact : solides convexes séparés deux à deux par le plan de leur joint
-      const s = broche(e.A, e.B), axe = a([1, 0, 0]);
+      const axe = a([1, 0, 0]);
       const bout = dot(s, V) > 0 ? ['bloc', 'fourreau', 'fraise'] : ['fraise', 'fourreau', 'bloc'];
       const corps = ['cou', ...(dot(axe, V) > 0 ? ['culot', 'tambour', 'joint', ...bout] : [...bout, 'joint', 'tambour', 'culot'])];
       for (const n of corps) g.scene.append(g.sol[n]);
@@ -136,10 +140,6 @@ export default {
       const dx = p2[0] - p1[0], dy = p2[1] - p1[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
       set(g.vec, { d: d([p1, p2], false) });
       set(g.pt, { d: d([[p2[0] + ux * 16, p2[1] + uy * 16], [p2[0] - uy * 9, p2[1] + ux * 9], [p2[0] + uy * 9, p2[1] - ux * 9]]) });
-      cA.maj(Math.round(e.A), nb(e.A) + '°'); cB.maj(Math.round(e.B), nb(e.B) + '°');
-      const n2 = (v) => nb(Math.abs(v) < 5e-4 ? 0 : v, 2);
-      lit(`X ${n2(s[0])}`, `Y ${n2(s[1])}`, `Z ${n2(s[2])}`);
-      POS.forEach(([, x, y], i) => btn[i].setAttribute('aria-pressed', x === e.vA && y === e.vB));
     }
     function tick(dt) {
       if (e.A === e.vA && e.B === e.vB) return;

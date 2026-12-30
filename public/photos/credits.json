@@ -132,5 +132,35 @@
     "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "largeur": 1280,
     "hauteur": 960
+  },
+  {
+    "fichier": "usine-lisieux-aerienne-1956.jpg",
+    "legende": "L'usine de la rue Henri Papin à Lisieux, vue d'avion le 9 mars 1956 : la longue nef aux toits en bandes claires, entre la rue et la voie ferrée. Cliché recadré, nord en haut, contraste relevé.",
+    "auteur": "IGN (photographies aériennes historiques, Remonter le temps)",
+    "licence": "Licence Ouverte 2.0 (Etalab)",
+    "source": "https://data.geopf.fr/telechargement/download/pva/1712-0041/IGNF_PVA_1-0__1956-03-09__C1712-0041_1956_CDP1068_0006.tif",
+    "licence_url": "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf",
+    "largeur": 1600,
+    "hauteur": 1152
+  },
+  {
+    "fichier": "usine-lisieux-oblique-1965.jpg",
+    "legende": "L'usine de la rue Henri Papin à Lisieux, vue d'avion en oblique le 10 septembre 1965 : le long bâtiment à droite, la voie ferrée derrière lui. Détail agrandi d'un négatif voilé, contraste fortement relevé.",
+    "auteur": "IGN (photographies aériennes historiques, Remonter le temps)",
+    "licence": "Licence Ouverte 2.0 (Etalab)",
+    "source": "https://data.geopf.fr/telechargement/download/pva/DUR007255/IGNF_PVA_1-0__1965-09-10__CDUR007255_1965_DUR_725_0001.tif",
+    "licence_url": "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf",
+    "largeur": 1647,
+    "hauteur": 879
+  },
+  {
+    "fichier": "usine-lisieux-aerienne-1944.jpg",
+    "legende": "L'usine de la rue Henri Papin à Lisieux le 14 août 1944, neuf jours avant la libération de la ville : le bâtiment, à gauche, est debout. Il est coupé par le bord du cliché. Cliché recadré et tourné, contraste relevé.",
+    "auteur": "IGN (photographies aériennes historiques, Remonter le temps)",
+    "licence": "Licence Ouverte 2.0 (Etalab)",
+    "source": "https://data.geopf.fr/telechargement/download/pva/1712-0031/IGNF_PVA_1-0__1944-08-14__C1712-0031_1944_106G2243_3037.tif",
+    "licence_url": "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf",
+    "largeur": 1000,
+    "hauteur": 1060
   }
 ]

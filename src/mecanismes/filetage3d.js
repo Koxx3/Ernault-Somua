@@ -116,12 +116,12 @@ export async function creer3d({ scene, camera, controls, etiquette, finish, lumi
   const lev = new THREE.Group(); lev.position.set(0.09, YV - 0.075, 0.1); ch.add(lev);
   mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.03, 28).rotateX(Math.PI / 2), 'acier', lev); mesh(new THREE.CylinderGeometry(0.0065, 0.0085, 0.12, 16).translate(0, 0.06, 0), 'acier', lev, 0, 0, 0.012); mesh(new THREE.SphereGeometry(0.017, 28, 20), 'rouge', lev, 0, 0.13, 0.012);
   // arrosage
-  const tuyau = new THREE.CatmullRomCurve3([[0.09, 0.485, 0.02], [0.1, 0.72, 0.03], [0.085, 0.95, -0.0], [0.035, 0.955, ZA + 0.09], [0.012, 0.9, ZA + 0.085]].map((p) => new THREE.Vector3(...p)));
-  mesh(new THREE.TubeGeometry(tuyau, 60, 0.0085, 14), 'laiton', ch); mesh(new THREE.CylinderGeometry(0.012, 0.008, 0.03, 20), 'laiton', ch, 0.011, 0.893, ZA + 0.084);
-  const huile = jet(ch, [0.01, 0.88, ZA + 0.084], [0, YA + 0.012, ZA + R - 0.004], 0.0042);
+  const tuyau = new THREE.CatmullRomCurve3([[-0.09, 0.485, -0.2], [-0.095, 0.7, -0.235], [-0.075, 0.9, -0.21], [-0.03, 0.945, -0.12], [0.002, 0.9, ZA + 0.06]].map((p) => new THREE.Vector3(...p)));
+  mesh(new THREE.TubeGeometry(tuyau, 60, 0.0085, 14), 'laiton', ch); mesh(new THREE.CylinderGeometry(0.012, 0.008, 0.03, 20), 'laiton', ch, 0.003, 0.893, ZA + 0.061);
+  const huile = jet(ch, [0.003, 0.88, ZA + 0.061], [0, YA + 0.012, ZA + R - 0.004], 0.0042);
 
   finish(G);
-  piece.userData.pose(); const mp = piece.material; mp.clearcoat = 0.7; mp.clearcoatRoughness = 0.12; mp.roughness = 0.24;
+  piece.userData.pose(); const mp = piece.material; mp.clearcoat = 0.7; mp.clearcoatRoughness = 0.12; mp.roughness = 0.26; mp.metalness = 0.86; mp.color.set(0xe4e7e6);
   vis.userData.pose(); vis.material.clearcoat = 0.4; vis.material.clearcoatRoughness = 0.2;
   for (const g of [huile]) g.castShadow = false;
   const pointe = new THREE.Group(); ou.add(pointe); pointe.position.set(0, yt + 0.006, 0.01); pointe.rotation.set(0.5, 0, 0.35);
@@ -183,6 +183,12 @@ export async function creer3d({ scene, camera, controls, etiquette, finish, lumi
       const az = -0.68, el = 0.3;
       camera.position.set(0.02 + dist * Math.sin(az) * Math.cos(el), 0.47 + dist * Math.sin(el), dist * Math.cos(az) * Math.cos(el));
       for (const q of [eC, eN]) q.montrer(!petit);
+    },
+    pres(wx, h) {
+      const d = 1.45 * Math.max(1, 1.3 / (wx / h));
+      controls.target.set(0.2, YA - 0.06, ZA + 0.06);
+      camera.position.set(0.2 - d * 0.36, YA - 0.06 + d * 0.42, ZA + 0.06 + d * 0.83);
+      for (const q of [eC, eN]) q.montrer(wx >= 640);
     },
     dispose() { G.traverse((o) => o.geometry?.dispose()); },
   };

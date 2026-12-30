@@ -2,6 +2,7 @@ import './style.css';
 import { EPOCHS, STORY } from './donnees.js';
 import { createVernier } from './vernier.js';
 import { mountTime } from './temps.js';
+import { mountGallery } from './galerie.js';
 
 const years = EPOCHS.map((e) => e.y);
 const link = ([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
@@ -34,6 +35,8 @@ export function mount(el) {
     <p class="lis-prudence">Ce bâtiment est très probablement l'usine Ernault-Somua de Lisieux. Aucun document consulté ne l'écrit noir sur blanc.</p>
     <p class="lis-credit">Photos aériennes, LiDAR HD et BD TOPO : © IGN, Licence Ouverte Etalab 2.0. Contours de 1947 et de 1972 relevés sur la photo.</p></div></div>
 
+  <div class="lis-galerie"></div>
+
   <div class="lis-recit">
     ${STORY.map((c) => `<article style="--c:${c.color}"><h3>${c.name}</h3><p class="quand">${c.when}</p>
       <ol>${c.facts.map(([d, t, ...src]) => `<li><b>${d}</b> ${t} <small>${src.map(link).join(', ')}</small></li>`).join('')}</ol></article>`).join('')}
@@ -42,7 +45,7 @@ export function mount(el) {
   <div class="lis-preuves">
     <h3>Ce qu'on ne sait pas encore</h3>
     <div>
-      <p>Quand l'usine a fermé, combien de personnes y ont travaillé, quels modèles elle a construits. Ni si l'usine achetée par Noël Ernault est déjà celle de la rue Henri-Papin. Yves Robert a recueilli la parole d'anciens d'Ernault-Somua dans ${link(['Mémoire ouvrière de Lisieux', 'https://www.cahiersdutemps.fr/memoire-ouvriere-de-lisieux-f154062.html'])}.</p>
+      <p>Quand l'usine a fermé, combien de personnes y ont travaillé, quels modèles elle a construits. Ni si l'usine achetée par Noël Ernault est déjà celle de la rue Henri-Papin, dont le toit portait en 1930 le nom des Tréfileries de Lisieux. Yves Robert a recueilli la parole d'anciens d'Ernault-Somua dans ${link(['Mémoire ouvrière de Lisieux', 'https://www.cahiersdutemps.fr/memoire-ouvriere-de-lisieux-f154062.html'])}.</p>
     <details><summary>Comment on a retrouvé le bâtiment</summary>
       <p>Wikipédia situe l'usine Ernault-Somua de Lisieux ${link(['rue Henry Papin', 'https://fr.wikipedia.org/wiki/Ernault-Batignolles'])}. L'inventaire national des anciens sites industriels place dans cette rue une « usine de fabrication de machine outils et de mécanique générale », et son point tombe sur ce bâtiment (${link(['CASIAS, fiche SSP3794028', 'https://fiches-risques.brgm.fr/georisques/casias/SSP3794028'])}). C'est aussi, de loin, le plus grand bâtiment industriel de la rue.</p>
       <p>L'inventaire ne donne pas le nom de l'entreprise. L'identification est donc très probable, pas certaine.</p>
@@ -51,6 +54,7 @@ export function mount(el) {
   </div>`;
 
   const $ = (q) => el.querySelector(q);
+  mountGallery($('.lis-galerie'));
   let site, time, model, now = 0;
   function set(i) {
     now = i; const e = EPOCHS[i];

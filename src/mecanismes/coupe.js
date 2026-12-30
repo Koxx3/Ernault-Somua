@@ -5,7 +5,8 @@ const D0 = 8, D1 = 500, N0 = 10, N1 = 10000;
 const DROITES = [10, 16, 25, 40, 63, 100, 160, 250];
 
 export default {
-  id: 'coupe', onglet: 'Régler', sous: 'la vitesse de coupe',
+  id: 'coupe', garde: true, // l'abaque reste sous la scène en volume
+  onglet: 'Régler', sous: 'la vitesse de coupe',
   titre: 'Choisir la vitesse de coupe',
   texte: `<p>Un outil ne connaît pas le nombre de tours. Il connaît la vitesse du métal qui défile devant son arête, en mètres
     par minute. Trop vite, l'arête chauffe et s'use. Trop lentement, on perd du temps et la surface s'arrache.</p>
@@ -13,16 +14,17 @@ export default {
     chaque vitesse de coupe devient une droite : on part du diamètre, on monte jusqu'à la droite, on lit le nombre de tours.
     Un coup d'œil remplace le calcul.</p>`,
   aide: 'Choisissez la matière, l\'outil et le diamètre, puis lisez les tours par minute.',
-  note: 'Vitesses de coupe : ordres de grandeur usuels en tournage. Rotation ralentie vingt fois.',
+  note: 'Vitesses de coupe : ordres de grandeur usuels en tournage. Rotation ralentie vingt fois. Le curseur sort exprès de la plage conseillée. Copeaux et défauts de surface sont une illustration.',
   create({ svg, reglages, lectures, reduit }) {
     const e = { D: 60, mat: 'acier', out: 'ars', vc: 28, a: 0.4, marche: !reduit, tenu: false };
-    const milieu = () => { const [a, b] = PLAGES[e.out][e.mat]; e.vc = Math.round(Math.sqrt(a * b)); cV.input.min = a; cV.input.max = b; };
+    const lent = (a) => Math.round(a * 0.45), vite = (b) => Math.round(b * 1.9); // de quoi montrer un mauvais réglage
+    const milieu = () => { const [a, b] = PLAGES[e.out][e.mat]; e.vc = Math.round(Math.sqrt(a * b)); cV.input.min = lent(a); cV.input.max = vite(b); };
     choix(reglages, 'mat', 'Matière', [['acier', 'Acier'], ['fonte', 'Fonte'], ['laiton', 'Laiton']], e.mat, (v) => { e.mat = v; milieu(); dessine(); });
     choix(reglages, 'outil', 'Outil', [['ars', 'Acier rapide (ARS)'], ['carbure', 'Carbure']], e.out, (v) => { e.out = v; milieu(); dessine(); });
     const cD = curseur(reglages, 'Diamètre de la pièce', { min: 0, max: 1, pas: 0.005, saut: 0.05, val: 0 }, (v) => { e.D = Math.round(10 * Math.pow(30, v)); dessine(); });
     const cV = curseur(reglages, 'Vitesse de coupe', { min: 20, max: 35, pas: 1, val: 28 }, (v) => { e.vc = v; dessine(); });
     milieu();
-    const lit = lecture(lectures, ['Calcul', 'Broche']);
+    const lit = lecture(lectures, ['Calcul', 'Broche', 'Réglage']);
     const barre = document.createElement('div'); barre.className = 'meca-barre'; reglages.append(barre);
     const bM = bouton(barre, '', () => { e.marche = !e.marche; nom(); });
     const nom = () => { bM.textContent = e.marche ? 'Arrêter la pièce' : 'Faire tourner la pièce'; }; nom();
@@ -31,26 +33,28 @@ export default {
     const lx = (D) => B.x + (B.w * Math.log(D / D0)) / Math.log(D1 / D0), ly = (n) => B.y + B.h - (B.h * Math.log(n / N0)) / Math.log(N1 / N0);
     function layout(w) {
       large = w; svg.replaceChildren();
-      const duo = w >= 640, wP = duo ? w * 0.4 : w;
+      const seul = svg.parentNode?.dataset?.etat === 'volume', duo = w >= 640, wP = duo ? w * 0.4 : w;
       C = { r: Math.min(duo ? 150 : 128, wP / 2 - 44) };
       C.x = duo ? C.r + 14 : w / 2 - 28; C.y = duo ? C.r + 90 : C.r + 46;
       const hP = C.y + C.r + 54;
       B = duo ? { x: wP + 72, y: 48, w: w - wP - 90, h: 420 } : { x: 60, y: hP + 48, w: w - 74, h: 360 };
-      const H = duo ? 530 : B.y + B.h + 62;
+      if (seul) B = { x: 60, y: 48, w: w - 78, h: duo ? 300 : 320 };
+      const H = duo && !seul ? 530 : B.y + B.h + 62;
       set(svg, { viewBox: `0 0 ${f(w)} ${f(H)}`, height: f(H) });
-      g = {};
-      mot(svg, 6, 20, 'La pièce, vue en bout', 'start', 'meca-titre-vue');
-      el('circle', { cx: C.x, cy: C.y, r: C.r + 8, class: 'meca-plein-b' }, svg);
-      g.mors = el('g', {}, svg);
+      g = { seul };
+      const vue = el('g', seul ? { display: 'none' } : {}, svg);
+      mot(vue, 6, 20, 'La pièce, vue en bout', 'start', 'meca-titre-vue');
+      el('circle', { cx: C.x, cy: C.y, r: C.r + 8, class: 'meca-plein-b' }, vue);
+      g.mors = el('g', {}, vue);
       for (let i = 0; i < 3; i++) g['m' + i] = el('g', { transform: `rotate(${i * 120})` }, g.mors);
       g.pj = [0, 1, 2].map((i) => rect(g['m' + i], 0, -17, 10, 34, 'meca-plein-a meca-t1', 3));
-      g.pc = el('g', {}, svg);
+      g.pc = el('g', {}, vue);
       g.disque = el('circle', { class: 'meca-t1' }, g.pc);
       g.stries = [0.82, 0.62, 0.42].map(() => el('circle', { class: 'meca-strie' }, g.pc));
       g.tr = el('path', { class: 'meca-trace' }, g.pc);
-      g.outil = el('path', { d: d([[0, 0], [16, 24], [96, 24], [96, -2]]), class: 'meca-plein-m meca-t1' }, svg);
-      g.fl = el('path', { class: 'meca-vitesse' }, svg); g.fp = el('path', { class: 'meca-plein-j' }, svg);
-      g.co = cote(svg, 0, 0, 'Ø 60 mm'); g.cvc = cote(svg, 0, 0, '26 m/min');
+      g.outil = el('path', { d: d([[0, 0], [16, 24], [96, 24], [96, -2]]), class: 'meca-plein-m meca-t1' }, vue);
+      g.fl = el('path', { class: 'meca-vitesse' }, vue); g.fp = el('path', { class: 'meca-plein-j' }, vue);
+      g.co = cote(vue, 0, 0, 'Ø 60 mm'); g.cvc = cote(vue, 0, 0, '26 m/min');
       // abaque
       const p = el('g', {}, svg);
       mot(p, B.x - 54, B.y - 24, 'Tours par minute', 'start', 'meca-titre-vue');
@@ -79,7 +83,7 @@ export default {
         const b = svg.getBoundingClientRect(), z = large / b.width, x = (ev.clientX - b.left) * z, y = (ev.clientY - b.top) * z;
         e.D = Math.round(Math.min(300, Math.max(10, D0 * Math.pow(D1 / D0, (x - B.x) / B.w))));
         const n = N0 * Math.pow(N1 / N0, (B.y + B.h - y) / B.h), [a, c] = PLAGES[e.out][e.mat];
-        e.vc = Math.round(Math.min(c, Math.max(a, (Math.PI * e.D * n) / 1000))); dessine();
+        e.vc = Math.round(Math.min(vite(c), Math.max(lent(a), (Math.PI * e.D * n) / 1000))); dessine();
       };
       g.point.addEventListener('pointerdown', (ev) => { ev.preventDefault(); g.point.setPointerCapture(ev.pointerId); e.tenu = true; });
       g.point.addEventListener('pointermove', (ev) => e.tenu && bouge(ev));
@@ -108,10 +112,11 @@ export default {
       set(g.visee, { d: `M${f(x)} ${f(B.y + B.h)}V${f(y)}H${f(B.x)}` });
       set(g.point, { transform: `translate(${f(x)} ${f(y)})` });
       cD.maj(Math.log(e.D / 10) / Math.log(30), nb(e.D) + ' mm'); cV.maj(e.vc, nb(e.vc) + ' m/min');
-      lit(`1000 × ${nb(e.vc)} / (π × ${nb(e.D)})`, `${nb(n)} tr/min`);
+      lit(`1000 × ${nb(e.vc)} / (π × ${nb(e.D)})`, `${nb(n)} tr/min`, e.vc < a ? 'trop lent' : e.vc > b ? 'trop vite' : 'dans la plage conseillée');
     }
     const place = () => { const t = `translate(${f(C.x)} ${f(C.y)}) rotate(${f(-(e.a / TAU) * -360 % 360)})`; set(g.pc, { transform: t }); set(g.mors, { transform: t }); };
     function tick(dt) {
+      if (g && g.seul !== (svg.parentNode?.dataset?.etat === 'volume')) layout(large);
       if (!e.marche || !g) return;
       e.a = (e.a + (tours(e.vc, e.D) / 60 / 20) * TAU * dt) % TAU; place();
     }

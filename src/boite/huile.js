@@ -13,7 +13,7 @@ const DROPS = 260;
 export function oil(scene, node, kin) {
   const group = new THREE.Group();
   scene.add(group);
-  const top = new THREE.MeshPhysicalMaterial({ color: AMBER, roughness: 0.17, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.06, transparent: true, opacity: 0.84, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 0.42, specularIntensity: 0.7, emissive: DEEP, emissiveIntensity: 0.16 });
+  const top = new THREE.MeshPhysicalMaterial({ color: AMBER, roughness: 0.09, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.03, transparent: true, opacity: 0.84, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 0.5, specularIntensity: 0.32, emissive: DEEP, emissiveIntensity: 0.16 });
   const cut = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.16, clearcoat: 0.5, clearcoatRoughness: 0.05, envMapIntensity: 0.4, transparent: true, opacity: 0.74, depthWrite: false, side: THREE.DoubleSide, emissive: DEEP, emissiveIntensity: 0.3 });
   const bead = new THREE.MeshPhysicalMaterial({ color: 0xd9820f, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.88, emissive: DEEP, emissiveIntensity: 0.25 });
 

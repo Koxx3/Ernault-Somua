@@ -75,8 +75,9 @@
 .meca-poignee { appearance: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; touch-action: none; cursor: grab; }
 .meca-poignee::before { content: ''; position: absolute; inset: 11px; border-radius: 50%; background: var(--minium); border: 3px solid var(--creme); }
 .meca-poignee:active { cursor: grabbing; }
-.meca-vue { position: absolute; left: 0; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 6px; }
+.meca-vue { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 6px; }
 .meca-vue button { appearance: none; width: 44px; height: 44px; padding: 0 0 3px; border-radius: 50%; border: 2px solid var(--creme-2); background: var(--fond-3); color: var(--creme); font: 600 1.6rem/1 var(--texte); cursor: pointer; }
+.meca-vue .meca-bouton { width: auto; margin-left: auto; padding: 0 16px; border-radius: 22px; font: 500 1.0625rem/1 var(--texte); }
 .meca-vue button:hover { background: var(--creme); color: var(--encre); }
 .meca-vue span { padding: 0 2px; }
 .meca-vue span + button { margin-right: 10px; }

@@ -1,9 +1,10 @@
 /* Hôte 3D des planches : un seul WebGLRenderer, une scène et une caméra par planche, étiquettes en HTML.
    Une planche = fichier `<id>3d.js` qui exporte
      async creer3d({ THREE, scene, camera, controls, etiquette, poignee, finish, renderer, lumieres, sol, base, reduit })
-       -> { groupe, pas(dt, etat), cadrer(largeur, hauteur), dispose() }
+       -> { groupe, pas(dt, etat), cadrer(largeur, hauteur), pres?(largeur, hauteur), dispose() }
    - Repère : Y vers le haut, sol en y = 0 (sol.position.y réglable), sujet dans une boule d'environ 0.8 autour de (0, 0.6, 0).
      Échelle libre : agrandir une petite pièce. Lumières et reflets déjà posés (lumieres.key, .rim, .fill réglables).
+   - pres : seconde position de caméra, facultative ; l'hôte ajoute le bouton « Voir de près ».
    - finish(objet) : à appeler après avoir nommé les matériaux (acier, acier_brut, fonte, laiton, peinture, noir, rouge).
    - pas(dt, etat) : pose la scène d'après `etat` ; rend true si l'image a changé (sinon aucun rendu).
    - etiquette(texte, objet3D | Vector3, { dx, dy, bande }) -> { texte(s), montrer(bool), place(dx, dy) } ; dx, dy en pixels.
@@ -21,7 +22,7 @@ export async function creerHote({ reduit }) {
   boite.className = 'meca-scene';
   boite.innerHTML = `<canvas role="img"></canvas><div class="meca-vue" role="group" aria-label="Tourner autour de la machine">
     <button type="button" data-v="g" aria-label="Tourner vers la gauche">‹</button><span>Tourner</span><button type="button" data-v="d" aria-label="Tourner vers la droite">›</button>
-    <button type="button" data-v="m" aria-label="Éloigner">−</button><span>Zoom</span><button type="button" data-v="p" aria-label="Rapprocher">+</button></div>`;
+    <button type="button" data-v="m" aria-label="Éloigner">−</button><span>Zoom</span><button type="button" data-v="p" aria-label="Rapprocher">+</button><button type="button" class="meca-bouton" data-v="r" hidden>Voir de près</button></div>`;
   const canvas = boite.querySelector('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
@@ -103,7 +104,7 @@ export async function creerHote({ reduit }) {
     if (actif.w !== w || actif.h !== h) {
       actif.w = w; actif.h = h;
       actif.camera.aspect = w / h; actif.camera.updateProjectionMatrix();
-      actif.brut.cadrer(w, h); actif.controls.update();
+      actif.brut[actif.pr ? 'pres' : 'cadrer'](w, h); actif.controls.update();
       for (const o of actif.etqs) o.l = 0;
     }
     sale = 3;
@@ -126,6 +127,8 @@ export async function creerHote({ reduit }) {
       o.e.style.transform = `translate(${(((v.x + 1) / 2) * W - 23).toFixed(1)}px,${(((1 - v.y) / 2) * H - 23).toFixed(1)}px)`;
     }
   }
+  const bPres = boite.querySelector('[data-v=r]');
+  const proche = () => { bPres.hidden = !actif.brut.pres; bPres.textContent = actif.pr ? "Voir l'ensemble" : 'Voir de près'; };
   const tourne = (a, k) => {
     const c = actif.camera, t = actif.controls.target, s = new THREE.Spherical().setFromVector3(c.position.clone().sub(t));
     s.theta += a; s.radius *= k;
@@ -133,6 +136,7 @@ export async function creerHote({ reduit }) {
   };
   boite.querySelector('.meca-vue').addEventListener('click', (ev) => {
     const q = ev.target.dataset.v;
+    if (q === 'r') { actif.pr = !actif.pr; actif.w = 0; proche(); taille(); return; }
     if (q && actif) tourne(q === 'g' ? 0.35 : q === 'd' ? -0.35 : 0, q === 'p' ? 0.85 : q === 'm' ? 1.18 : 1);
   });
 
@@ -142,12 +146,12 @@ export async function creerHote({ reduit }) {
     async montre(id, zone, nom) {
       const p = await charge(id);
       if (actif && actif !== p) { actif.controls.enabled = false; actif.calque.hidden = true; }
-      actif = p; p.controls.enabled = true; p.calque.hidden = false;
+      actif = p; p.controls.enabled = true; p.calque.hidden = false; proche();
       zone.append(boite); canvas.setAttribute('aria-label', nom);
       taille();
       for (const ms of [400, 1200, 3000]) setTimeout(() => { sale = 2; }, ms); // textures du sol arrivées après coup
     },
-    recadre() { if (actif) { actif.w = 0; taille(); } },
+    recadre() { if (actif) { actif.pr = false; actif.w = 0; proche(); taille(); } },
     salir() { sale = 2; },
     taille,
     image(dt, etat) {

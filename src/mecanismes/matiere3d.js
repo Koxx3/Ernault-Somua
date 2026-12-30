@@ -39,17 +39,22 @@ export function revenu(t, sortie = new THREE.Color()) {
 
 /* ---- Ruban enroulé en hélice : section mince, bord extérieur dentelé ---- */
 export function helice({ tours = 1, r = 1, pas = 0.5, l = 0.4, ep = 0.05, seg = 24, evase = 0.15, dent = 0.1 }) {
-  const n = Math.max(6, Math.round(tours * seg)), pos = [], idx = [];
+  const n = Math.max(8, Math.round(tours * seg)), pos = [], nor = [], idx = [];
   for (let i = 0; i <= n; i++) {
-    const a = (i / n) * tours * Math.PI * 2, R = r * (1 + evase * (i / n)), y = (a / (Math.PI * 2)) * pas, z = dent * (i % 2) * l, m = Math.min(1, 4 * i / n + 0.35, 4 * (n - i) / n + 0.35);
-    for (const [dr, dy] of [[0, -l / 2 * m], [ep, -l / 2 * m], [ep + z * 0.3, (l / 2 + z) * m], [0, (l / 2 + z) * m]]) pos.push((R + dr) * Math.cos(a), y + dy, (R + dr) * Math.sin(a));
-    if (i) for (let k = 0; k < 4; k++) { const b = (i - 1) * 4, c = i * 4, q = (k + 1) % 4; idx.push(b + k, c + k, b + q, b + q, c + k, c + q); }
+    const a = (i / n) * tours * Math.PI * 2, R = r * (1 + evase * (i / n)), y = (a / (Math.PI * 2)) * pas, z = dent * (i % 2) * l, m = Math.min(1, 4 * i / n + 0.35, 4 * (n - i) / n + 0.35), c = Math.cos(a), s = Math.sin(a);
+    const q = [[0, -l / 2 * m], [ep, -l / 2 * m], [ep + z * 0.3, (l / 2 + z) * m], [0, (l / 2 + z) * m]];
+    for (const [u, v, nr, ny] of [[0, 1, 0, -1], [1, 2, 1, 0], [2, 3, 0, 1], [3, 0, -1, 0]]) for (const k of [u, v]) { pos.push((R + q[k][0]) * c, y + q[k][1], (R + q[k][0]) * s); nor.push(nr * c, ny, nr * s); }
+    if (i) for (let k = 0; k < 4; k++) { const b = (i - 1) * 8 + k * 2, d = i * 8 + k * 2; idx.push(b, d, b + 1, b + 1, d, d + 1); }
   }
-  idx.push(0, 1, 2, 0, 2, 3); const e = n * 4; idx.push(e, e + 2, e + 1, e, e + 3, e + 2);
-  let g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-  g = g.toNonIndexed(); g.computeVertexNormals(); g.center();
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
+  g.center();
   return g;
+}
+/** Bruit lisse et raccordable, 0..1, pour les textures. */
+export function bruit(nu, nv) {
+  const t = Array.from({ length: nu * nv }, Math.random), L = (a, b, k) => a + (b - a) * k * k * (3 - 2 * k);
+  return (u, v) => { const x = u * nu, y = v * nv, i = Math.floor(x), j = Math.floor(y), q = (a, b) => t[(a % nu) + nu * (b % nv)]; return L(L(q(i, j), q(i + 1, j), x - i), L(q(i, j + 1), q(i + 1, j + 1), x - i), y - j); };
 }
 
 /* ---- Copeaux qui volent, retombent et s'entassent ---- */

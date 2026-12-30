@@ -81,6 +81,30 @@
 
 .lis-prudence { font-size: 1.125rem; font-weight: 600; }
 
+/* l'usine de plus près : l'image touche le bord gauche, la fiche suit */
+.lis-galerie { padding: 36px 0 40px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px 34px; align-items: start; }
+.lis-galerie > h3 { grid-column: 1 / -1; padding: 0 var(--marge); font-size: clamp(1.4rem, 2vw, 1.9rem); }
+.lis-ouvrir { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--fond-3); cursor: zoom-in; }
+.lis-ouvrir img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.lis-ouvrir span { position: absolute; right: 0; bottom: 0; min-height: 48px; padding: 12px 20px; background: var(--creme); color: var(--encre); font-size: 1.0625rem; font-weight: 650; }
+.lis-ouvrir:focus-visible { outline: 3px solid var(--jaune); outline-offset: -3px; }
+.lis-fiche { padding-right: var(--marge); }
+.lis-pas { margin: 0 0 20px; }
+.lis-fiche h4 { margin: 4px 0 10px; font-size: 1.375rem; line-height: 1.2; }
+.lis-fiche p { font-size: 1.0625rem; line-height: 1.45; }
+.lis-fiche p + p { margin-top: 12px; }
+.lis-fiche .lis-rang, .lis-fiche .lis-source { font-size: 1rem; color: var(--creme-2); }
+.lis-lieu { font-weight: 600; }
+.lis-dedans { grid-column: 1 / -1; margin: 6px var(--marge) 0; max-width: 96ch; font-size: 1.125rem; }
+.lis-grand { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 20px; border: 0; background: var(--fond-3); color: var(--creme); }
+.lis-grand[open] { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; gap: 14px 20px; align-items: center; cursor: zoom-out; }
+.lis-cadre { grid-column: 1 / -1; width: 100%; height: 100%; min-height: 0; overflow: auto hidden; }
+.lis-cadre img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lis-grand p { font-size: 1.125rem; }
+.lis-grand .lis-choix { grid-template-columns: repeat(3, auto); margin: 0; }
+.lis-grand .lis-choix button { padding: 4px 18px; }
+.lis-grand [data-f] { background: var(--jaune); border-color: var(--jaune); color: var(--encre); }
+
 /* récit : trois noms, trois bandes */
 .lis-recit { display: grid; grid-template-columns: 1.55fr .75fr 1.55fr; }
 .lis-recit article { border-top: 12px solid var(--c); padding: 22px clamp(16px, 2.2vw, 36px) 8px; }
@@ -116,6 +140,12 @@
   .lis-dates { order: 1; padding: 14px var(--marge) 0; margin: 0; }
   .lis-legende { order: 2; position: static; width: auto; padding: 18px var(--marge) 0; }
   .lis-v1 { order: 3; margin: 18px var(--marge) 0; }
+  .lis-galerie { grid-template-columns: minmax(0, 1fr); }
+  .lis-fiche { padding: 0 var(--marge); }
+  .lis-grand[open] { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+  .lis-grand .lis-choix { grid-template-columns: 1fr 1fr; }
+  .lis-cadre img { width: auto; min-width: 100%; max-width: none; }
+  .lis-grand [data-f] { grid-column: 1 / -1; }
   .lis-prudence, .lis-credit { order: 4; margin: 10px var(--marge) 0; }
   .lis-legende p { min-height: 6em; }
 }

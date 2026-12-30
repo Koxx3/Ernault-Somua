@@ -12,7 +12,7 @@ export default {
     long de la colonne. La vis porte toujours le même poids, avec ou sans pièce. L'opérateur garde aussi sa pièce à hauteur
     constante pour la brider et la mesurer.</p>`,
   aide: 'Alourdissez la pièce, puis rapprochez l\'outil sur les deux machines.',
-  note: 'Masses données en exemple. La flexion de la console est très exagérée.',
+  note: 'Masses données en exemple. La machine à console est une forme simplifiée. La flexion de la console est très exagérée.',
   create({ svg, reglages, lectures }) {
     const e = { h: 45, m: 250 };
     const cH = curseur(reglages, "Rapprocher l'outil de la pièce", { min: 0, max: 100, pas: 1, saut: 10, val: e.h }, (v) => { e.h = v; dessine(); });
@@ -56,7 +56,10 @@ export default {
     }
     function fleche(p, x, y, sens, l) { set(p, { d: d([[x, y], [x + 13, y - 16 * sens], [x + 5, y - 16 * sens], [x + 5, y - (16 + l) * sens], [x - 5, y - (16 + l) * sens], [x - 5, y - 16 * sens], [x - 13, y - 16 * sens]]) }); }
     function dessine() {
-      if (!g) return;
+      const v = levee(e.m);
+      cH.maj(e.h, e.h === 100 ? 'au contact' : `${nb(e.h)} %`); cM.maj(e.m, nb(e.m) + ' kg');
+      lit(`${nb(v.banc)} kg, toujours`, `${nb(v.console)} kg`);
+      if (!g || e.masque) return;
       const t = e.h / 100, L = 52 + 24 * Math.cbrt(e.m / 20), hp = 18 + 9 * Math.cbrt(e.m / 20), jeu = 56;
       for (const o of [g.a, g.b]) set(o.piece, { x: f(168 - L / 2), y: f(246 - hp), width: f(L), height: f(hp) });
       const haut = 246 - hp - 102; // tête au contact
@@ -64,12 +67,10 @@ export default {
       const y = 140 - (246 - hp) + jeu * (1 - t), fl = (e.m / 500) * 3.2;
       set(g.b.tab, { transform: `translate(0 ${f(y)}) rotate(${f(fl)} 106 270)` });
       set(g.b.vis, { y: f(318 + y), height: f(Math.max(0, 374 - 318 - y)) });
-      const v = levee(e.m);
       fleche(g.a.fl, 232, haut - jeu * (1 - t) + 66, 1, v.banc / 14); fleche(g.b.fl, 232, 300 + y + 24, -1, v.console / 14);
       C[0].maj(C[0].x, C[0].y, `${nb(v.banc)} kg sur la vis`); C[1].maj(C[1].x, C[1].y, `${nb(v.console)} kg sur la vis`);
-      cH.maj(e.h, e.h === 100 ? 'au contact' : `${nb(e.h)} %`); cM.maj(e.m, nb(e.m) + ' kg');
-      lit(`${nb(v.banc)} kg, toujours`, `${nb(v.console)} kg`);
     }
+    dessine();
     return { layout, tick() {}, etat: e };
   },
 };

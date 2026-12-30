@@ -1,7 +1,7 @@
 /* Régler : l'outil dans la pièce, en gros plan. Le copeau est calculé à chaque image à partir de la vitesse :
    ruban long, copeau qui se brise, bleui, étincelles ; surface arrachée et broutage quand le réglage est mauvais. */
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { nomme, gris, helice, Copeaux, Etincelles, alea, doux, revenu } from './matiere3d.js';
+import { nomme, gris, bruit, helice, Copeaux, Etincelles, alea, doux, revenu } from './matiere3d.js';
 import { tours, PLAGES } from './geom.js';
 import { nb } from './svg.js';
 
@@ -39,11 +39,12 @@ export async function creer3d({ THREE, scene, camera, controls, etiquette, finis
   });
 
   // pièce : brut à gauche, tourné à droite, un congé droit à l'outil
-  const raies = gris(256, 8, (u) => 0.5 + 0.5 * Math.cos(u * 32 * TAU)); // sillons d'avance
-  const arrache = (() => { const n = 128, t = Array.from({ length: n * n }, () => Math.random()); return gris(n, n, (u, v) => { let s = 0; const i = Math.floor(u * n), j = Math.floor(v * n); for (let k = 0; k < 9; k++) s += t[i + n * ((j + k) % n)]; return Math.pow(s / 9 * (0.6 + 0.8 * t[i + n * j]), 1.6) * 1.7; }); })();
-  const broute = gris(256, 256, (u, v) => { const a = ((v * 26 + u * 3) % 1 + 1) % 1; return 0.5 + 0.5 * Math.sin(a * TAU) ** 3; });
-  const croute = gris(128, 128, () => 0.45 + Math.random() * 0.55);
-  const mBrut = new THREE.MeshPhysicalMaterial({ roughness: 0.66, bumpMap: croute, bumpScale: 1.2 }), mNet = new THREE.MeshPhysicalMaterial({ roughness: 0.2, bumpMap: raies, bumpScale: 0.6, envMapIntensity: 1.25 });
+  const raies = gris(8, 512, (u, v) => 0.5 + 0.5 * Math.cos(v * 64 * TAU)); // sillons d'avance
+  const b1 = bruit(90, 12), b2 = bruit(200, 40), b3 = bruit(40, 30), b4 = bruit(120, 90);
+  const arrache = gris(1024, 256, (u, v) => Math.pow(0.55 * b1(u, v) + 0.45 * b2(u, v), 2) * 1.5);  // métal arraché, dans le sens de la coupe
+  const broute = gris(1024, 128, (u, v) => 0.5 + 0.5 * Math.sin((u * 64 + v * 5) * TAU) * (0.75 + 0.25 * b3(u, v))); // facettes régulières du broutage
+  const croute = gris(512, 256, (u, v) => 0.55 * b3(u, v) + 0.45 * b4(u, v));
+  const mBrut = new THREE.MeshPhysicalMaterial({ roughness: 0.66, bumpMap: croute, bumpScale: 2.2 }), mNet = new THREE.MeshPhysicalMaterial({ roughness: 0.2, bumpMap: raies, bumpScale: 0.6, envMapIntensity: 1.25 });
   const mFace = new THREE.MeshPhysicalMaterial({ roughness: 0.3 });
   const cylindre = (mat) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 160, 1, true).rotateZ(-Math.PI / 2), mat); m.castShadow = m.receiveShadow = true; tourne.add(m); return m; };
   const pBrut = cylindre(mBrut), pNet = cylindre(mNet), pCone = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 160, 1, true).rotateZ(-Math.PI / 2), mFace); tourne.add(pCone);
@@ -52,16 +53,16 @@ export async function creer3d({ THREE, scene, camera, controls, etiquette, finis
 
   // porte-outil et plaquette : la pointe est en (0, 0, 0), corps vers +Z
   const porte = new THREE.Group(); groupe.add(porte);
-  const corps = new THREE.Shape([[-0.012, 0.012], [0.028, 0.004], [0.15, 0.13], [0.15, 0.62], [0.03, 0.62], [0.03, 0.16]].map(([x, z]) => new THREE.Vector2(x, -z)));
+  const corps = new THREE.Shape([[-0.012, 0.012], [0.028, 0.004], [0.15, 0.13], [0.15, 0.98], [0.03, 0.98], [0.03, 0.16]].map(([x, z]) => new THREE.Vector2(x, -z)));
   const ext = (sh, h, b) => new THREE.ExtrudeGeometry(sh, { depth: h - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 20 }).rotateX(-Math.PI / 2);
   const queue = met(ext(corps, 0.12, 0.004), 'noir', 0.012, -0.131, 0.01, porte);
   const losange = new THREE.Shape([[0, 0], [0.1, 0.028], [0.128, 0.128], [0.028, 0.1]].map(([x, z]) => new THREE.Vector2(x, -z)));
   const mPlaq = new THREE.MeshPhysicalMaterial({ color: 0xc9992f, metalness: 0.9, roughness: 0.3, emissive: 0xff5a14, emissiveIntensity: 0 });
   const plaq = new THREE.Mesh(ext(losange, 0.03, 0.002), mPlaq); plaq.position.y = -0.029; plaq.castShadow = true; porte.add(plaq);
   met(new THREE.CylinderGeometry(0.02, 0.016, 0.01, 32), 'acier', 0.064, 0.0035, 0.064, porte); met(new THREE.CylinderGeometry(0.009, 0.009, 0.004, 6), 'noir', 0.064, 0.0082, 0.064, porte);
-  const tourelle = met(new RoundedBoxGeometry(0.42, 0.3, 0.34, 4, 0.014), 'acier_brut', 0.16, -0.07, 0.62, porte); tourelle.castShadow = true;
-  for (const x of [0.03, 0.16, 0.29]) { met(new THREE.CylinderGeometry(0.02, 0.02, 0.07, 6), 'noir', x, 0.115, 0.52, porte); }
-  met(new RoundedBoxGeometry(0.5, 0.5, 0.46, 4, 0.02), 'peinture', 0.16, -0.47, 0.72, porte);
+  const tourelle = met(new RoundedBoxGeometry(0.42, 0.3, 0.34, 4, 0.014), 'acier_brut', 0.1, -0.08, 0.9, porte); tourelle.castShadow = true;
+  for (const x of [-0.03, 0.09, 0.21]) { met(new THREE.CylinderGeometry(0.02, 0.02, 0.07, 6), 'noir', x, 0.1, 0.8, porte); }
+  met(new RoundedBoxGeometry(0.5, 0.5, 0.46, 4, 0.02), 'peinture', 0.1, -0.48, 1.0, porte);
   // bac à copeaux sous la pièce
   met(new RoundedBoxGeometry(1.5, 0.03, 1.15, 3, 0.012), 'peinture_2', 0.02, 0.09, 0.12);
   for (const z of [-0.45, 0.69]) met(new RoundedBoxGeometry(1.5, 0.12, 0.022, 3, 0.008), 'peinture_2', 0.02, 0.13, z);
@@ -132,15 +133,23 @@ export async function creer3d({ THREE, scene, camera, controls, etiquette, finis
   const etq = etiquette('', lieuV, { dx: 0, dy: -44, bande: 'var(--b3)' }); eV.montrer(false);
 
   const e = { a: 0, x: X0, r: 0.3, L: 0.05, t: 0, reste: 0, rang: 0, mat: '', cle: '', lent: 0, vite: 0 };
+  function semis(mat) { // le bac n'est jamais vide
+    for (let i = 0; i < 130; i++) {
+      teinte(mat === 'acier' ? alea(0.05, 0.7) : 0, C); C.multiplyScalar(alea(0.7, 1));
+      const t = mat === 'acier' ? alea(0.022, 0.044) : alea(0.012, 0.024), x = alea(-0.5, 0.6), z = 0.12 + alea(-0.45, 0.45);
+      tas.jette(mat === 'acier' ? i % 3 : 3, P.set(x, 0.3, z), V(0, 0, 0), V(t, t, t), C);
+    }
+    for (let i = 0; i < 40; i++) tas.pas(0.05);
+  }
   function pose(dt, etat) {
     const g = regime(etat), cible = rayon(etat.D), rapide = reduit ? 1 : 1 - Math.exp(-dt * 7);
     const cle = `${etat.mat}|${etat.out}|${etat.D}|${etat.vc}`, change = cle !== e.cle;
     if (change) {
-      if (e.mat !== etat.mat) { for (const m of [mBrut, mNet, mFace]) { m.color.set(MATIERES[etat.mat].color); m.metalness = MATIERES[etat.mat].metalness; } mBrut.color.multiplyScalar(0.5); mBrut.metalness *= 0.7; tas.vide(); for (const c of chutes) c.m.visible = c.vif = false; e.L = 0.03; }
+      if (e.mat !== etat.mat) { for (const m of [mBrut, mNet, mFace]) { m.color.set(MATIERES[etat.mat].color); m.metalness = MATIERES[etat.mat].metalness; } mBrut.color.multiplyScalar(0.5); mBrut.metalness *= 0.7; tas.vide(); for (const c of chutes) c.m.visible = c.vif = false; e.L = 1.1; semis(etat.mat); }
       e.cle = cle; e.mat = etat.mat;
       mPlaq.color.set(etat.out === 'carbure' ? 0xc9992f : 0xaeb4b3);
       etq.texte(`${nb(etat.vc)} m/min`);
-      eC.texte(DIT[g.forme] + (etat.mat === 'acier' && g.u > 0.62 ? ', bleui' : ''));
+      eC.texte(DIT[g.forme] + (etat.mat === 'acier' && g.u > 0.74 ? ', bleui' : ''));
       eO.montrer(g.lent > 0.02 || g.vite > 0.02); eO.texte(g.lent > 0.02 ? 'Trop lent : la surface s\'arrache' : 'Trop vite : l\'arête chauffe et s\'use');
       if (g.lent > 0.4 || g.vite > 0.4) { mNet.bumpMap = g.lent > g.vite ? arrache : broute; } else mNet.bumpMap = raies;
       mNet.needsUpdate = true;
@@ -162,11 +171,11 @@ export async function creer3d({ THREE, scene, camera, controls, etiquette, finis
     const nl = FIN - xa; pNet.scale.set(nl, e.r - AP, e.r - AP); pNet.position.x = xa + nl / 2;
     if (Math.abs(e.rc - e.r) > 1e-5 || e.rc === undefined) { e.rc = e.r; pCone.geometry.dispose(); pCone.geometry = new THREE.CylinderGeometry(e.r - AP, e.r, co, 160, 1, true).rotateZ(-Math.PI / 2); }
     pCone.position.x = xa - co / 2; pBout.position.x = FIN; pBout.scale.setScalar(e.r - AP);
-    for (const [t, m] of [[mNet, nl], [mBrut, bl]]) if (t.bumpMap) { /* CylinderGeometry : u autour, v le long de l'axe */ t.bumpMap.rotation = 0; }
-    raies.repeat.set(1, 1); raies.center.set(0, 0);
-    mNet.bumpScale = mNet.bumpMap === raies ? 0.5 : 1.2 + 5 * mal; mNet.roughness = 0.2 + 0.4 * g.lent + 0.12 * g.vite;
+    for (const t of [raies, arrache, broute]) t.repeat.y = nl / 0.5; // u autour de la pièce, v le long de l'axe
+    croute.repeat.y = bl / 0.6;
+    mNet.bumpScale = mNet.bumpMap === raies ? 0.7 : 1.5 + 5 * mal; mNet.roughness = 0.2 + 0.4 * g.lent + 0.12 * g.vite;
     // copeau
-    const chaud = etat.mat === 'acier' ? Math.min(1, Math.max(0.02, 0.1 + 0.62 * g.u)) : 0, vCh = w * e.r * 0.62, ep = 0.0045;
+    const chaud = etat.mat === 'acier' ? Math.min(1, Math.max(0.02, 0.06 + 0.76 * g.u)) : 0, vCh = Math.max(0.42, Math.min(2.6, w * e.r * 0.62)), ep = 0.0045;
     const lieu = P.set(e.x + 0.004, AXE + 0.012, e.r - AP + 0.03);
     if (g.forme === 'ruban' || g.forme === 'brise') {
       const max = g.forme === 'ruban' ? 4.4 - 3.2 * g.u : 0.62 - 0.22 * Math.min(1, g.u), rho = g.forme === 'ruban' ? 0.047 + 0.02 * (1 - g.u) : 0.036;
@@ -217,7 +226,7 @@ export async function creer3d({ THREE, scene, camera, controls, etiquette, finis
     pas(dt, etat) { return pose(dt, etat); },
     cadrer(w, h) {
       const k = w / h < 1 ? 1.15 : 1;
-      controls.target.set(0.1, 0.72, 0.2); camera.position.set(0.98 * k, 1.42, 1.72 * k + 0.1);
+      controls.target.set(0.13, 0.73, 0.22); camera.position.set(0.72 * k, 1.3, 1.28 * k + 0.1);
       camera.near = 0.05; camera.updateProjectionMatrix();
     },
     dispose() { tas.dispose(); feu.dispose(); geoR.dispose(); for (const c of chutes) c.m.geometry.dispose(); for (const t of [raies, arrache, broute, croute, mBrut, mNet, mFace, mR, mPlaq]) t.dispose(); },

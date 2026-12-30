@@ -48,7 +48,7 @@ export function mount(hote) {
       await hote3d.montre(PLANCHES[i].id, dessins[i].querySelector('.meca-volume'), PLANCHES[i].titre);
       if (actif !== i) return volume(actif);
       montree = i; dessins[i].dataset.etat = 'volume'; vues[i].etat.masque = !PLANCHES[i].garde;
-      hote3d.taille(); hote3d.image(0, vues[i].etat);
+      hote3d.taille(); if (!hote.meca?.fige) hote3d.image(0, vues[i].etat);
     } catch (e) {
       console.warn('planche en 3D indisponible, dessin conservé', e);
       dessins[i].dataset.etat = 'plat';

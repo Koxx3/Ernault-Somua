@@ -45,3 +45,27 @@ export const STORY = [
     ['Décembre 1979', "Michel Bailleul, ajusteur à l'usine, est élu conseiller prud'homal.", S.maitron],
   ] },
 ];
+
+/* Galerie « L'usine de plus près ». Pour ajouter une photo : une entrée de plus, l'image dans public/lisieux/ (1 700 px de large au moins).
+   lieu = ce qu'on sait de l'endroit ; retouche = facultatif ; licence et source = [libellé, adresse]. */
+const LO = ['Licence Ouverte Etalab 2.0', 'https://www.etalab.gouv.fr/licence-ouverte-open-licence/'];
+const IGN = ['IGN, Remonter le temps', 'https://remonterletemps.ign.fr/'];
+const MEME = "Même bâtiment que sur les photos aériennes de cette page. C'est très probablement l'usine Ernault-Somua.";
+export const GALLERY = [
+  { file: 'usine-1930.webp', date: '1930', title: 'Avant les tours, une tréfilerie', text: "Au bout de la rue, un seul bâtiment en U, entre les jardins et la voie ferrée. Une tréfilerie fabrique du fil métallique.",
+    lieu: "Même emplacement. Le U a la forme et les dimensions de celui qu'on retrouve au milieu de l'usine en 1956.", retouche: 'Image tournée, contraste et netteté renforcés.', auteur: 'IGN', licence: LO, source: IGN },
+  { file: 'toit-1930.webp', date: '1930', title: 'Le nom est écrit sur le toit', text: "On lit « Tréfileries de Lisieux » en grandes lettres claires. C'est un détail de la photo précédente. Nous ne savons pas quand la tréfilerie a quitté les lieux.",
+    lieu: "Même emplacement. Rien ne prouve que ce soit l'usine achetée par Noël Ernault.", retouche: 'Image agrandie et tournée, contraste et netteté renforcés.', auteur: 'IGN', licence: LO, source: IGN },
+  { file: 'usine-1944.webp', date: '14 août 1944', title: 'Debout après les bombardements', text: "Le toit est en place. Le sol est clair et bouleversé tout près des ateliers et jusque sur la voie ferrée, sans doute par les bombes.",
+    lieu: MEME, retouche: "Le nord est à droite. La bande claire en haut est le bord du cliché. Contraste renforcé, grain adouci.", auteur: 'Royal Air Force, 541e escadron, cliché conservé par l\'IGN', licence: LO, source: IGN },
+  { file: 'usine-1956.webp', date: '9 mars 1956', title: "L'usine presque entière", text: "Trois ans après l'arrivée de Somua, les longues nefs sont déjà là. Le bâtiment en U de 1930 se voit encore au milieu, avec son toit sombre.",
+    lieu: MEME, retouche: 'La croix noire à gauche est un repère tracé sur le cliché. Contraste et netteté renforcés.', auteur: 'IGN', licence: LO, source: IGN },
+  { file: 'cour-1956.webp', date: '9 mars 1956', title: "La cour, au sud-ouest", text: "Du matériel est rangé dehors, le long d'un mur, et des piles régulières occupent la cour voisine. Leur contenu ne se distingue pas.",
+    lieu: MEME, retouche: 'Détail agrandi de la photo précédente. Contraste et netteté renforcés.', auteur: 'IGN', licence: LO, source: IGN },
+  { file: 'usine-1965.webp', date: '10 septembre 1965', title: 'Vue de biais, depuis un avion', text: "L'usine est le grand toit rayé, à droite, entre les arbres et la voie ferrée. Des voitures sont garées le long du bâtiment, plus bas.",
+    lieu: MEME, retouche: "Cette partie du cliché était voilée. Le contraste est très renforcé, d'où le grain.", auteur: 'IGN', licence: LO, source: IGN },
+  { file: 'usine-1972.webp', date: '1972', title: 'Un nouveau hall au toit clair', text: "Un hall a remplacé la cour, au sud-ouest. Plus bas, un second bâtiment clair porte des rangées régulières de lucarnes.",
+    lieu: MEME, retouche: 'Image tournée et agrandie, contraste et netteté renforcés.', auteur: 'IGN', licence: LO, source: IGN },
+  { file: 'usine-2026.webp', date: '22 mai 2026', title: "Le toit d'aujourd'hui", text: "Au milieu des nefs, on reconnaît encore un pan du vieux bâtiment en U.",
+    lieu: MEME, retouche: 'Netteté légèrement renforcée.', auteur: 'IGN', licence: LO, source: IGN },
+];
