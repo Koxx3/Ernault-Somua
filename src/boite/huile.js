@@ -3,19 +3,19 @@
 import * as THREE from 'three';
 
 const X = (x) => (x - 430) / 1000, Y = (y) => (y + 538) / 1000, Z = (z) => z / 1000;
-const AMBER = 0xd98a1c, DEEP = 0x7a3a06;
+const AMBER = 0xb8620c, DEEP = 0x9a4204;
 const BATHS = {
-  box: { x: [346, 580], z: [-84, 131], y: -468, floor: -514, nx: 44, nz: 30 },
-  head: { x: [303, 602], z: [-150, -1], y: -272, floor: -300, nx: 44, nz: 18 },
+  box: { x: [346, 580], z: [-84, 131], y: -468, floor: -514, nx: 36, nz: 22 },
+  head: { x: [303, 602], z: [-150, -1], y: -272, floor: -300, nx: 36, nz: 13 },
 };
 const DROPS = 260;
 
 export function oil(scene, node, kin) {
   const group = new THREE.Group();
   scene.add(group);
-  const top = new THREE.MeshPhysicalMaterial({ color: AMBER, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide });
-  const cut = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.05, transparent: true, opacity: 0.66, depthWrite: false, side: THREE.DoubleSide, emissive: DEEP, emissiveIntensity: 0.18 });
-  const bead = new THREE.MeshPhysicalMaterial({ color: 0xe39a2c, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.88, emissive: DEEP, emissiveIntensity: 0.25 });
+  const top = new THREE.MeshPhysicalMaterial({ color: AMBER, roughness: 0.17, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.06, transparent: true, opacity: 0.84, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 0.42, specularIntensity: 0.7, emissive: DEEP, emissiveIntensity: 0.16 });
+  const cut = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.16, clearcoat: 0.5, clearcoatRoughness: 0.05, envMapIntensity: 0.4, transparent: true, opacity: 0.74, depthWrite: false, side: THREE.DoubleSide, emissive: DEEP, emissiveIntensity: 0.3 });
+  const bead = new THREE.MeshPhysicalMaterial({ color: 0xd9820f, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.88, emissive: DEEP, emissiveIntensity: 0.25 });
 
   /* Bain : surface qui ondule, coupe avant plus sombre vers le fond, ménisque. */
   const baths = Object.values(BATHS).map((b) => {
@@ -27,7 +27,7 @@ export function oil(scene, node, kin) {
       if (i < nx && j < nz) { const a = j * (nx + 1) + i, c = a + nx + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
     }
     s.setIndex(idx); s.setAttribute('position', new THREE.BufferAttribute(p, 3)); s.setAttribute('normal', new THREE.BufferAttribute(n, 3));
-    const f = new THREE.PlaneGeometry(x1 - x0, 1, nx, 4), fp = f.attributes.position, col = new Float32Array(fp.count * 3), hi = new THREE.Color(0xe09a2a), lo = new THREE.Color(0x5c2a04), c = new THREE.Color();
+    const f = new THREE.PlaneGeometry(x1 - x0, 1, nx, 4), fp = f.attributes.position, col = new Float32Array(fp.count * 3), hi = new THREE.Color(0xd9780f), lo = new THREE.Color(0x4a1c02), c = new THREE.Color();
     for (let k = 0; k < fp.count; k++) { const v = fp.getY(k) + 0.5; c.lerpColors(lo, hi, v * v); col.set([c.r, c.g, c.b], k * 3); fp.setXYZ(k, fp.getX(k) + (x0 + x1) / 2, Y(b.floor) + v * (y0 - Y(b.floor)), z1); }
     f.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.0021, 0.0021, x1 - x0, 10, 1).rotateZ(Math.PI / 2), bead);
@@ -82,7 +82,7 @@ export function oil(scene, node, kin) {
       const side = w.dir, a = rnd(0.35, 1.25) * side, v = rnd(0.35, 0.95) * (0.45 + 0.75 * drive);
       const y = o.position.y - w.r * Math.cos(a), z = o.position.z + w.r * Math.sin(a);
       if (y < box.y0) { box.rings.push({ x: o.position.x + w.dx, z, t: 0, k: 0.5 }); continue; }
-      spawn(o.position.x + w.dx + rnd(-0.008, 0.008), y, z, rnd(-0.1, 0.1), v * Math.sin(Math.abs(a)) + 0.2, v * Math.cos(a) * side * 0.55 + rnd(-0.05, 0.05), rnd(0.0007, 0.0021), box);
+      spawn(o.position.x + w.dx + rnd(-0.008, 0.008), y, z, rnd(-0.1, 0.1), v * Math.sin(Math.abs(a)) + 0.2, v * Math.cos(a) * side * 0.55 + rnd(-0.05, 0.05), rnd(0.0009, 0.0029), box);
     }
     /* Ruissellement : la poupée s'égoutte, encore un moment après l'arrêt. */
     dripDebt += dt * (flow * 16 + (wet > 0.02 ? wet * 5 : 0));
@@ -90,7 +90,7 @@ export function oil(scene, node, kin) {
     for (; dripDebt > 1; dripDebt--) {
       const low = Math.random() < 0.3, w = low ? dip[Math.random() < 0.5 ? 0 : 2] : drip[(Math.random() * 4) | 0], o = node[w.n], a = rnd(-0.16, 0.16);
       const y = o.position.y - w.r * Math.cos(a);
-      if (!low || y > box.y0 + 0.002) spawn(o.position.x + w.dx + rnd(-0.008, 0.008), y, o.position.z + w.r * Math.sin(a), 0, 0, 0, rnd(0.0013, 0.0024), low ? box : head);
+      if (!low || y > box.y0 + 0.002) spawn(o.position.x + w.dx + rnd(-0.008, 0.008), y, o.position.z + w.r * Math.sin(a), 0, 0, 0, rnd(0.0016, 0.003), low ? box : head);
     }
     let n = 0;
     for (let i = live.length - 1; i >= 0; i--) {
@@ -99,7 +99,7 @@ export function oil(scene, node, kin) {
       const b = d.bath;
       if (d.z < b.z0 + 0.003 || d.z > b.z1 + 0.012) { d.vz = 0; d.z = Math.min(d.z, b.z1 + 0.012); d.vx = 0; }
       if (d.x < b.x0 || d.x > b.x1) { d.x = Math.min(b.x1, Math.max(b.x0, d.x)); d.vx = 0; }
-      if (d.y <= b.y0 && d.t > 0.02) { if (b.rings.length < 26) b.rings.push({ x: d.x, z: d.z, t: 0, k: d.r * 420 }); live.splice(i, 1); }
+      if (d.y <= b.y0 && d.t > 0.02) { if (b.rings.length < 14) b.rings.push({ x: d.x, z: d.z, t: 0, k: d.r * 420 }); live.splice(i, 1); }
     }
     for (const d of live) {
       const v = Math.hypot(d.vx, d.vy, d.vz), k = 1 + Math.min(2.2, v * 2.1), g = Math.min(1, d.t * 9 + 0.3);
@@ -111,10 +111,10 @@ export function oil(scene, node, kin) {
     drops.instanceMatrix.needsUpdate = true;
 
     for (const b of baths) {
-      const goal = b === box ? drive : flow * 0.45;
+      const goal = b === box ? drive : flow * 0.25;
       b.stir += (goal - b.stir) * Math.min(1, dt * (goal > b.stir ? 3 : 0.7));
       for (const r of b.rings) r.t += dt;
-      b.rings = b.rings.filter((r) => r.t < 1.1).slice(-26);
+      b.rings = b.rings.filter((r) => r.t < 1.1).slice(-14);
       const amp = 0.0016 * b.stir, w = b.nx + 1;
       const h = (x, z) => {
         let y = amp * (Math.sin(x * 61 + clock * 5.1) * 0.5 + Math.sin(z * 83 - clock * 6.3 + x * 24) * 0.5 + Math.sin((x + z) * 137 + clock * 8.7) * 0.28);
@@ -126,7 +126,7 @@ export function oil(scene, node, kin) {
       for (let j = 0; j <= b.nz; j++) for (let i = 0; i < w; i++) {
         const at = (q, l) => b.p[(Math.min(b.nz, Math.max(0, l)) * w + Math.min(b.nx, Math.max(0, q))) * 3 + 1], k = (j * w + i) * 3;
         const a = -(at(i + 1, j) - at(i - 1, j)) / dx, c = -(at(i, j + 1) - at(i, j - 1)) / dz, l = Math.hypot(a, 1, c);
-        b.n[k] = a / l; b.n[k + 1] = 1 / l; b.n[k + 2] = c / l;
+        b.n[k] = (0.55 * a) / l; b.n[k + 1] = 1 / l; b.n[k + 2] = (0.55 * c) / l;
       }
       b.geo.attributes.position.needsUpdate = b.geo.attributes.normal.needsUpdate = true;
       for (let i = 0; i < w; i++) b.front.setY(i, b.p[(b.nz * w + i) * 3 + 1]);

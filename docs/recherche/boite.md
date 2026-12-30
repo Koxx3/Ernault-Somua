@@ -48,6 +48,14 @@ Les couples de dents en prise (21/41, 31/32, 32/51, 37/46, 41/42) sont déduits 
 - H : 41/112 × 43/63 = 0,2499, soit 1/4. h : 41/112 × 14/82 = 0,0625, soit exactement 1/16. **Conforme à la notice.**
 - Six rapports en volée, moteur 1500 tr/min et courroies sans glissement : 557, 714, 867, 1054, 1352, 1641 tr/min. La plaque annonce 500, 640, 800, 1000, 1270, 1600. **Écart de +3 à +12 %**, non expliqué. Le glissement du moteur et des courroies n'en couvre qu'une partie, et les diamètres de poulie du schéma ne sont peut-être pas des diamètres primitifs. Le site affiche les valeurs de la plaque ; l'animation tourne avec les vraies dents.
 
+### Graissage (p. 11 à 13 de la notice) [C]
+
+- **Poupée** : graissage par une **pompe à piston**, commandée par un excentrique calé sur le moyeu de la grande roue du harnais. Bain de 5 litres environ. Le croquis montre les roues **au-dessus** du bain : elles ne trempent pas. Un viseur sur le couvercle permet de vérifier la circulation ; s'il y a interruption, arrêter la machine immédiatement. Le niveau est à l'arrière de la machine, la vidange se fait par un bouchon bas.
+- **Boîte de vitesses du socle** : « Le graissage est assuré par **barbotage** », 3 litres environ, même huile, vidange tous les deux mois environ.
+- La roue de 112 est toujours en prise avec le pignon de la poulie : la pompe tourne donc aussi en prise directe (déduit du schéma des mouvements).
+
+Dans la scène 3D : la rampe percée au-dessus des roues est un principe (la notice montre une colonne qui monte au viseur et un auget). Le niveau et le bouchon de vidange sont placés sur le flanc droit pour être vus. Les volumes d'huile ne sont pas à l'échelle.
+
 ### Ce qui reste un schéma de principe
 
 Proportions, modules, largeurs, forme des fourchettes, disposition des arbres dans la vue en bout, ordre des six vitesses autour du sélecteur (supposé croissant).

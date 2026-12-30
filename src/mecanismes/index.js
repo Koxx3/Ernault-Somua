@@ -17,7 +17,7 @@ export function mount(hote) {
     `<button type="button" role="tab" id="meca-o-${p.id}" aria-controls="meca-p-${p.id}" style="--bande:var(${i < 4 ? '--b' + (i + 1) : '--minium'})"><b>${p.onglet}</b><span>${p.sous}</span></button>`).join('')}</div>
     ${PLANCHES.map((p) => `<div class="meca-planche" role="tabpanel" id="meca-p-${p.id}" aria-labelledby="meca-o-${p.id}" hidden>
       <div class="meca-dire"><h3>${p.titre}</h3>${p.texte}</div>
-      <div class="meca-dessin"><svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${p.titre}, planche animée"></svg></div>
+      <div class="meca-dessin"${p.garde ? ' data-garde' : ''}><div class="meca-volume"></div><svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${p.titre}, planche animée"></svg></div>
       <div class="meca-reglages"></div><div class="meca-lit"><p class="meca-note">${p.note}</p></div></div>`).join('')}`;
   const onglets = [...hote.querySelectorAll('[role=tab]')], pans = [...hote.querySelectorAll('[role=tabpanel]')];
   const vues = PLANCHES.map(() => null), larg = PLANCHES.map(() => 0);
@@ -28,7 +28,7 @@ export function mount(hote) {
   function mesure() {
     const w = Math.floor(pans[actif].querySelector('.meca-dessin').clientWidth);
     if (montree === actif) hote3d.taille();
-    else if (w && w !== larg[actif]) { larg[actif] = w; vues[actif].layout(w); }
+    if ((montree !== actif || PLANCHES[actif].garde) && w && w !== larg[actif]) { larg[actif] = w; vues[actif].layout(w); }
   }
   function monte(i) {
     const p = pans[i], regl = p.querySelector('.meca-reglages');
@@ -36,7 +36,7 @@ export function mount(hote) {
     p.querySelector('.meca-lecture')?.remove();
     regl.querySelector('button').addEventListener('click', () => { monte(i); larg[i] = 0; mesure(); if (montree === i) hote3d.recadre(); regl.querySelector('button').focus(); });
     vues[i] = PLANCHES[i].create({ svg: p.querySelector('svg'), reglages: regl, lectures: p.querySelector('.meca-lit'), reduit });
-    vues[i].etat.masque = montree === i;
+    vues[i].etat.masque = montree === i && !PLANCHES[i].garde;
   }
   /* La 3D remplace le SVG dès qu'elle est prête ; sans WebGL, le SVG reste. */
   async function volume(i) {
@@ -45,9 +45,9 @@ export function mount(hote) {
     try {
       hote3d = await (promesse ||= import('./scene.js').then((m) => m.creerHote({ reduit })));
       if (actif !== i) return;
-      await hote3d.montre(PLANCHES[i].id, dessins[i], PLANCHES[i].titre);
+      await hote3d.montre(PLANCHES[i].id, dessins[i].querySelector('.meca-volume'), PLANCHES[i].titre);
       if (actif !== i) return volume(actif);
-      montree = i; dessins[i].dataset.etat = 'volume'; vues[i].etat.masque = true;
+      montree = i; dessins[i].dataset.etat = 'volume'; vues[i].etat.masque = !PLANCHES[i].garde;
       hote3d.taille(); hote3d.image(0, vues[i].etat);
     } catch (e) {
       console.warn('planche en 3D indisponible, dessin conservé', e);
@@ -69,7 +69,7 @@ export function mount(hote) {
     if (!visible || document.hidden) return;
     const dt = Math.min(0.05, (t - avant) / 1000); avant = t;
     if (dt > 0) vues[actif].tick(dt);
-    if (montree === actif) hote3d.image(dt, vues[actif].etat);
+    if (montree === actif && !hote.meca?.fige) hote3d.image(dt, vues[actif].etat);
     raf = requestAnimationFrame(boucle);
   }
   const relance = () => { if (!raf && visible && !document.hidden) { avant = performance.now(); raf = requestAnimationFrame(boucle); } };

@@ -140,8 +140,11 @@ export default {
     }
 
     function dessine() {
-      if (!g) return;
-      const { A, I, B, zA, p1, p2 } = roues;
+      const zA = zBroche(e.p);
+      lit(`${zA} / ${FIL.zB} = ${nb(zA / FIL.zB, 3)}`, `${nb(e.p, 1)} mm`,
+        !e.embraye ? (e.attente ? 'attend le bon filet' : 'arrêté, écrou ouvert') : e.phase === 'passe' ? `passe ${e.passe + 1} sur 3` : e.phase === 'retour' ? 'revient, broche inversée' : "l'outil se dégage");
+      if (!g || e.masque) return;
+      const { A, I, B, p1, p2 } = roues;
       const tI = engrene(e.theta, zA, FIL.zI, p1), tB = engrene(tI, FIL.zI, FIL.zB, p2);
       for (const [r, t] of [[A, e.theta], [I, tI], [B, tB]]) set(r.g, { transform: `translate(${f(r.x)} ${f(r.y)}) rotate(${((t * 360) / TAU % 360).toFixed(3)})` });
       const xt = xDeb - e.s * k;
@@ -167,8 +170,6 @@ export default {
       g.mors.forEach((r, i) => { const a = e.theta + (i * TAU) / 3; const y = -R * Math.cos(a); set(r, { y: f(yB + y - 8), height: 16, visibility: Math.sin(a) > -0.3 ? 'visible' : 'hidden' }); });
       g.cp.maj(xDeb - 34, yB - R - 34);
       set(g.lp, { transform: `translate(${f(xDeb - 34)} ${f(yB - R - 3)})` });
-      lit(`${zA} / ${FIL.zB} = ${nb(zA / FIL.zB, 3)}`, `${nb(e.p, 1)} mm`,
-        !e.embraye ? (e.attente ? 'attend le bon filet' : 'arrêté, écrou ouvert') : e.phase === 'passe' ? `passe ${e.passe + 1} sur 3` : e.phase === 'retour' ? 'revient, broche inversée' : "l'outil se dégage");
     }
 
     function tick(dt) {

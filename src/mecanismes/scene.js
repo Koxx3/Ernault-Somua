@@ -59,7 +59,9 @@ export async function creerHote({ reduit }) {
       calque.append(e);
       const o = { e, b, i: e.firstChild, cible, dx, dy, l: 0, vue: true };
       etqs.push(o);
+      const maj = (s) => { if (b.textContent !== s) { b.textContent = s; o.l = 0; sale = Math.max(sale, 1); } };
       return {
+        maj, dispose() { e.remove(); etqs.splice(etqs.indexOf(o), 1); },
         texte(s) { if (b.textContent !== s) { b.textContent = s; o.l = 0; sale = Math.max(sale, 1); } },
         montrer(x) { if (o.vue !== x) { o.vue = x; e.hidden = !x; o.l = 0; sale = Math.max(sale, 1); } },
         place(x, y) { o.dx = x; o.dy = y; },

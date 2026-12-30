@@ -38,7 +38,7 @@ export async function scene3d(host) {
 
   /* Film d'huile sur l'acier, et rehaut de couleur propre à chaque arbre. */
   const css = getComputedStyle(document.documentElement);
-  const glow = {}, oiled = [], dry = new THREE.Color(0xc3c6c6), wetColor = new THREE.Color(0xcfae7a);
+  const glow = {}, oiled = [], dry = new THREE.Color(0xc3c6c6), wetColor = new THREE.Color(0xd6c39c);
   const own = (mesh, group) => {
     const src = mesh.material, m = src.clone();
     m.onBeforeCompile = src.onBeforeCompile;
