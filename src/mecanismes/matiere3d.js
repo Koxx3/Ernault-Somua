@@ -29,7 +29,7 @@ export function gris(l, h, f) {
 }
 
 /* ---- Teinte de revenu de l'acier, de 0 (blanc) à 1 (gris-bleu très chaud) ---- */
-const REVENU = [[0, 0xd0d2d0], [0.2, 0xd9c48c], [0.38, 0xc58f3c], [0.52, 0x8d4c4a], [0.64, 0x5a3f86], [0.78, 0x2e569e], [1, 0x42607c]].map(([t, c]) => [t, new THREE.Color(c)]);
+const REVENU = [[0, 0xc6c9c9], [0.28, 0xcdc6ae], [0.45, 0xb79f78], [0.58, 0x8a6a68], [0.68, 0x57578c], [0.8, 0x35609c], [1, 0x5b7688]].map(([t, c]) => [t, new THREE.Color(c)]);
 export function revenu(t, sortie = new THREE.Color()) {
   const x = Math.min(1, Math.max(0, t)); let i = 1;
   while (i < REVENU.length - 1 && REVENU[i][0] < x) i++;
@@ -61,19 +61,19 @@ export function bruit(nu, nv) {
 const Q = new THREE.Quaternion(), M = new THREE.Matrix4(), V = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color();
 export class Copeaux {
   /** formes : géométries unitaires ; sol(x, z) rend la hauteur d'appui ; g : pesanteur à l'échelle de la scène */
-  constructor(formes, n, { sol = () => 0, g = 6, rebond = 0.25 } = {}) {
-    this.groupe = new THREE.Group(); this.sol = sol; this.g = g; this.rebond = rebond; this.n = n; this.lots = [];
+  constructor(formes, n, { sol = () => 0, g = 6, rebond = 0.25, contact = null, mats = null } = {}) {
+    this.groupe = new THREE.Group(); this.sol = sol; this.contact = contact; this.g = g; this.rebond = rebond; this.n = n; this.lots = [];
     this.mat = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.3, side: THREE.DoubleSide, envMapIntensity: 1.25 });
     for (const f of formes) {
-      const m = new THREE.InstancedMesh(f, this.mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
+      const m = new THREE.InstancedMesh(f, f.groups.length && mats ? mats : this.mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       for (let i = 0; i < n; i++) { m.setMatrixAt(i, M.makeScale(0, 0, 0)); m.setColorAt(i, C.set(0xffffff)); }
       this.lots.push({ m, i: 0, p: Array(n) }); this.groupe.add(m);
     }
   }
-  jette(forme, p, v, taille, couleur, sol) {
+  jette(forme, p, v, taille, couleur, sol, droit = false) { // droit : part dans l'orientation où la forme est dessinée
     const L = this.lots[forme % this.lots.length], i = L.i++ % this.n;
-    L.p[i] = { p: p.clone(), v: v.clone(), t: taille, a: new THREE.Vector3(alea(0, 6), alea(0, 6), alea(0, 6)), w: new THREE.Vector3(alea(-9, 9), alea(-9, 9), alea(-9, 9)), vif: true, sol };
+    L.p[i] = { p: p.clone(), v: v.clone(), t: taille, a: droit ? new THREE.Vector3() : new THREE.Vector3(alea(0, 6), alea(0, 6), alea(0, 6)), w: new THREE.Vector3(alea(-9, 9), alea(-9, 9), alea(-9, 9)).multiplyScalar(droit ? 0.5 : 1), vif: true, sol };
     L.m.setColorAt(i, couleur); L.m.instanceColor.needsUpdate = true;
   }
   pas(dt) {
@@ -84,6 +84,7 @@ export class Copeaux {
         const o = L.p[i]; if (!o || !o.vif) continue;
         maj = true;
         o.v.y -= this.g * dt; o.p.addScaledVector(o.v, dt); o.a.addScaledVector(o.w, dt);
+        this.contact?.(o.p, o.v, o.t.x, dt);
         const s = this.sol(o.p.x, o.p.z, o.sol) + Math.min(o.t.x, o.t.y) * 0.35;
         if (o.p.y < s && o.v.y < 0) {
           o.p.y = s;
