@@ -173,7 +173,7 @@ export async function creer3d({ scene, camera, controls, etiquette, finish, lumi
   }
   lumieres.key.position.set(-1.9, 2.9, 2.5); lumieres.key.angle = 0.34; lumieres.key.intensity = 85;
   lumieres.key.target.position.set(0.05, 0.5, 0); lumieres.rim.intensity = 55;
-  sol.material.color.multiplyScalar(1.7);
+  sol.material.color.multiplyScalar(1.15);
   return {
     groupe: G, pas,
     cadrer(wx, h) {

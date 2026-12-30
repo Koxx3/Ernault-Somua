@@ -23,7 +23,7 @@ async function start(id) {
    et chaque scène 3D attend ensuite que le lecteur s'en approche. */
 await start(sections[0]);
 lots['./son/index.js']?.().then((m) => m.mount(document.getElementById('son'))).catch((e) => console.error('son', e));
-await Promise.all(sections.slice(1).map((id) => lots[`./${id}/index.js`]?.()));
+await Promise.all(sections.slice(1).map((id) => lots[`./${id}/index.js`]?.().catch(() => {})));
 for (const id of sections.slice(1)) await start(id);
 document.documentElement.dataset.ready = '1';
 if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();

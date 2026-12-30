@@ -15,7 +15,7 @@ const W = {
 const PUB = ['photos/publicite-autobus-somua.jpg', 'Publicité Somua, 1927'];
 const TOUR = ['photos/tour-parallele-ernault-institut-electromecanique.jpg', 'Élève au tour parallèle Ernault, agence Meurisse, 1928'];
 const L47 = ['lisieux/1947.webp', "Le quartier de l'usine de Lisieux en 1947, photo IGN"];
-const L56 = ['photos/usine-lisieux-aerienne-1956.jpg', "L'usine de Lisieux vue du ciel le 9 mars 1956, photo IGN"];
+const L56 = ['photos/usine-lisieux-aerienne-1956.jpg', "Très probablement l'usine de Lisieux, vue du ciel le 9 mars 1956, photo IGN"];
 const L72 = ['lisieux/1972.webp', "Le quartier de l'usine de Lisieux en 1972, photo IGN"];
 const CN = ['photos/machine-cn-hes-lycee-albert-claveille.jpg', 'Machine à commande numérique H. Ernault-Somua, photo Cjp24, 2017'];
 

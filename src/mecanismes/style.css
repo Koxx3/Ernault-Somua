@@ -79,6 +79,7 @@
 .meca-vue button { appearance: none; width: 44px; height: 44px; padding: 0 0 3px; border-radius: 50%; border: 2px solid var(--creme-2); background: var(--fond-3); color: var(--creme); font: 600 1.6rem/1 var(--texte); cursor: pointer; }
 .meca-vue .meca-bouton { width: auto; margin-left: auto; padding: 0 16px; border-radius: 22px; font: 500 1.0625rem/1 var(--texte); }
 .meca-vue button:hover { background: var(--creme); color: var(--encre); }
+.meca-vue button { flex: none; }
 .meca-vue span { padding: 0 2px; }
 .meca-vue span + button { margin-right: 10px; }
 
@@ -149,6 +150,8 @@
   #meca-p-filetage { grid-template-areas: "dire" "reglages" "dessin" "lit"; }
 }
 @media (max-width: 700px) {
+  .meca-vue span { display: none; }
+  .meca-vue span + button { margin-right: 6px; }
   .meca-volume { aspect-ratio: 1 / 1.2; }
   .meca-onglets { grid-template-columns: repeat(6, 1fr); }
   .meca-onglets button { grid-column: span 2; padding: 10px 8px 12px; border-top-width: 10px; }
