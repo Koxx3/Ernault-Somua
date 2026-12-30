@@ -15,7 +15,8 @@ propre `style.css`, classes préfixées par le lot (`tour-`, `atl-`, `meca-`, `l
 
 - Lisible à 400 px de large, sans débordement horizontal. Texte ≥ 15 px, contrastes AA.
 - `prefers-reduced-motion` respecté ; rendu WebGL en pause hors écran (IntersectionObserver), DPR ≤ 2.
-- Aucun son. Aucune ressource externe à l'exécution : tout est dans `public/`.
+- Son : `src/son/` seul en joue (coupé par défaut) ; les scènes émettent `dispatchEvent(new CustomEvent('machine', { detail: { source, broche, effort, clac, chute } }))`.
+- Aucune ressource externe à l'exécution : tout est dans `public/`.
 - URL des fichiers : `import.meta.env.BASE_URL + 'modeles/tour.glb'`.
 - Écriture : phrases simples, pas de tiret cadratin, pas de slogan, vocabulaire juste d'atelier.
 - Aucun chiffre ni fait historique sans source dans `docs/recherche/*.md`. Rien d'inventé.

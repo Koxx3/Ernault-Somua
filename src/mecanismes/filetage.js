@@ -4,8 +4,7 @@ import { el, set, d, f, cercle, rect, ligne, mot, cote, nb, choix, bouton, lectu
 export default {
   id: 'filetage', onglet: 'Fileter', sous: 'un pas exact',
   titre: 'Fileter sans se tromper',
-  texte: `<p>Pour tailler une vis, l'outil doit avancer d'un pas exactement à chaque tour de la pièce. Ce n'est pas la main
-    qui s'en charge. La broche entraîne les roues de la lyre, la lyre entraîne la vis-mère, et l'écrou embrayable
+  texte: `<p>Pour tailler une vis, l'outil doit avancer d'un pas exactement à chaque tour de la pièce. La broche entraîne les roues de la lyre, la lyre entraîne la vis-mère, et l'écrou embrayable
     accroche le chariot à cette vis.</p>
     <p>Changer de pas, c'est changer le rapport des roues. En fin de passe, l'outil se dégage et la broche s'inverse sans
     ouvrir l'écrou : l'outil revient dans le même filet, puis creuse un peu plus. Une boîte d'avances évite de démonter les
@@ -99,7 +98,7 @@ export default {
       // pièce
       g.brut = rect(v, xM, yB - R, xFin - xM, 2 * R, 'meca-plein-p meca-t1');
       g.pP = el('g', { 'clip-path': `url(#${id}p)` }, v); g.pN = el('g', { 'clip-path': `url(#${id}n)` }, v);
-      for (const q of [g.pP, g.pN]) { rect(q, xM + 2, yB - R - 3, xFin - xM, 2 * R + 6, 'meca-plein-n'); q.f = el('path', { class: 'meca-plein-p meca-t2' }, q); q.h = el('path', { class: 'meca-filet' }, q); q.c = el('path', { class: 'meca-crete' }, q); }
+      for (const q of [g.pP, g.pN]) { rect(q, xM + 2, yB - R - 3, xFin - xM, 2 * R + 6, 'meca-plein-f'); q.f = el('path', { class: 'meca-plein-p meca-t2' }, q); q.h = el('path', { class: 'meca-filet' }, q); q.c = el('path', { class: 'meca-crete' }, q); }
       g.xFin = xFin;
       g.xG = xDeb - 24.4 * k;
       // chariot

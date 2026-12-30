@@ -21,6 +21,7 @@ export function mountBar(el) {
   function draw() {
     queued = false;
     const w = el.clientWidth;
+    if (!w) return;
     const max = document.documentElement.scrollHeight - innerHeight;
     const cut = max > 0 ? Math.min(1, scrollY / max) * w : 0;
     svg.setAttribute('viewBox', `0 0 ${w} 12`);

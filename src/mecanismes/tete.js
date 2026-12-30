@@ -25,7 +25,7 @@ const pan = (a, b, c) => [[-a + c, -b], [a - c, -b], [a, -b + c], [a, b - c], [a
 const enZ = (x, y, h) => [x, y, h], enX = (x, y, h) => [h, x, y], enY = (x, y, h) => [y, h, x];
 const bouge = (o, fn) => ({ s: o.s.map(fn), F: o.F });
 
-const POS = [['Verticale', 0, 0], ['Horizontale, vers vous', 0, 90], ['Horizontale, le long de la table', 90, 0], ['Oblique', 30, 45]];
+const POS = [['Verticale', 0, 0], ['Horizontale, vers vous', 0, 90], ['Horizontale, le long de la table', -90, 0], ['Oblique', 30, 45]];
 
 export default {
   id: 'tete', onglet: 'Orienter', sous: 'la broche, où il faut',

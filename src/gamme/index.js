@@ -14,7 +14,7 @@ const item = (m) => `<li class="gam-poste" data-id="${m.id}" style="--w:${m.box[
 
 const card = (m) => `
   <div class="gam-texte"><h3>${m.name}</h3><p class="gam-quand">${m.when}</p><p>${m.text}</p>${m.note ? `<p class="gam-note">${m.note}</p>` : ''}
-    <p class="gam-sources">Sources : ${m.sources.map(link).join(', ')}</p></div>
+    <p class="gam-sources">${m.sources.length > 1 ? 'Sources' : 'Source'} : ${m.sources.map(link).join(', ')}</p></div>
   ${m.facts.length ? `<dl class="gam-cotes">${m.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
   ${m.photo ? `<figure class="gam-photo"><img src="${import.meta.env.BASE_URL}photos/${m.photo.file}" width="${m.photo.w}" height="${m.photo.h}" alt="${m.photo.alt}" loading="lazy"><figcaption>Photo : <a href="${m.photo.url}" target="_blank" rel="noopener">${m.photo.credit}</a></figcaption></figure>` : ''}`;
 

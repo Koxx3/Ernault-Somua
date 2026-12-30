@@ -216,8 +216,16 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     b.min.lerp(machine.boiteEclat.min, e); b.max.lerp(machine.boiteEclat.max, e)
     if (avecPersonne) b.union(new Box3(new Vector3(personne.position.x - 0.26, 0, -0.1), new Vector3(personne.position.x + 0.26, 1.75, 0.3)))
     b.min.y = Math.min(b.min.y, 0)
-    const c = b.getCenter(v1), t = b.getSize(v2), a = Math.abs(def.vue.az * RAD)
-    viser(c, { ...def.vue, el: def.vue.el + 5 * e, l: (t.x * Math.cos(a) + t.z * Math.sin(a)) / 2 + 0.06, h: t.y / 2 + t.z * 0.1 }, 0, -0.05 * (1 - e), doux, garder)
+    // Cadrage exact : la distance qui fait tenir les huit coins, avec une marge et le sol visible devant.
+    const c = b.getCenter(new Vector3()), el = (def.vue.el + 5 * e) * RAD, az = garder ? cam.az.cible : def.vue.az * RAD
+    const tv = Math.tan((camera.fov * RAD) / 2), th = tv * camera.aspect
+    const f = new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el))
+    const dr = new Vector3(Math.cos(az), 0, -Math.sin(az)), ht = new Vector3().crossVectors(f, dr)
+    let d = 0, bas = 0, haut = 0
+    const coins = [...Array(8)].map((_, i) => new Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(c))
+    for (const q of coins) d = Math.max(d, Math.abs(q.dot(dr)) / (th * 0.93) + q.dot(f), Math.abs(q.dot(ht)) / (tv * 0.86) + q.dot(f))
+    for (const q of coins) { const y = q.dot(ht) / (tv * (d - q.dot(f))); bas = Math.min(bas, y); haut = Math.max(haut, y) }
+    viser(c, { ...def.vue, el: def.vue.el + 5 * e, l: 0, h: (d - 0.2) * tv }, 0, (bas + haut) / 4 - 0.025, doux, garder)
   }
   function viser(p, vue, dx, dy, doux, garder = false) {
     let az = vue.az * RAD
@@ -293,7 +301,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     const ce = Math.cos(cam.el.v)
     camera.position.set(v1.x + Math.sin(cam.az.v) * ce * d, Math.max(0.12, v1.y + Math.sin(cam.el.v) * d), v1.z + Math.cos(cam.az.v) * ce * d)
     camera.lookAt(v1)
-    camera.setViewOffset(largeur, hauteur, -cam.dx.v * largeur, cam.dy.v * hauteur, largeur, hauteur)
+    camera.setViewOffset(largeur, hauteur, -cam.dx.v * largeur, -cam.dy.v * hauteur, largeur, hauteur)
     camera.updateMatrixWorld(true)
     if (avecPersonne) personne.rotation.y = Math.atan2(camera.position.x - personne.position.x, camera.position.z - personne.position.z)
   }
@@ -347,7 +355,8 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
         const x = (v1.x * 0.5 + 0.5) * largeur, y = (0.5 - v1.y * 0.5) * hauteur
         x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
       }
-      return { id: p.id, nom: p.nom, x0, y0, x1, y1, vif: p === vedette.piece }
+      p.boite.getCenter(v1).add(p.trajet).project(camera)
+      return { id: p.id, nom: p.nom, x: (v1.x * 0.5 + 0.5) * largeur, y: (0.5 - v1.y * 0.5) * hauteur, l: x1 - x0, h: y1 - y0, vif: p === vedette.piece }
     }), largeur, hauteur)
   }
 
@@ -395,6 +404,7 @@ export async function creerScene({ toile, cadre, teintes, reduit, surPoints, sur
     rendu.setSize(largeur, hauteur, false)
     camera.aspect = largeur / hauteur
     camera.updateProjectionMatrix()
+    if (machine && actif === null) viserEnsemble(false, true)
     sale = true
   }
   new ResizeObserver(taille).observe(cadre)

@@ -95,7 +95,7 @@ export const MACHINES = {
       { noeud: 'table', nom: 'Table', ancre: [0.42, 0.93, 0.18], vue: { az: 28, el: 24, l: 0.7, h: 0.45 },
         texte: 'La pièce y est bridée dans les rainures en T. La table court de gauche à droite devant l’outil.',
         geste: (t) => ({ glisse: { table: 0.2 * Math.sin(t * 0.9) } }) },
-      { noeud: 'transversal', nom: 'Chariot transversal', ancre: [0.37, 1.14, 0.16], vue: { az: 62, el: 16, l: 0.6, h: 0.42 },
+      { noeud: 'transversal', nom: 'Chariot transversal', ancre: [-0.62, 0.6, 0.3], vue: { az: 62, el: 16, l: 0.6, h: 0.42 },
         texte: 'Il éloigne ou rapproche la table de la colonne. C’est la deuxième direction du déplacement à plat.',
         geste: (t) => ({ glisse: { transversal: 0.1 * va(t, 6) } }) },
       { noeud: 'coulisseau', nom: 'Coulisseau porte-tête', ancre: [0.12, 1.48, -0.16], vue: { az: 48, el: 12, l: 0.75, h: 0.55 },

@@ -23,6 +23,7 @@ export function mount(el) {
     <canvas tabindex="0" role="img"></canvas>
     <div class="atl-pieces" aria-hidden="true"></div>
     <div class="atl-points"></div>
+    <button type="button" class="atl-ensemble" hidden>Vue d’ensemble</button>
     <p class="atl-etat" role="status"></p>
     <div class="atl-zoom">
       <button type="button" data-zoom="1.25" aria-label="Approcher">+</button>
@@ -33,7 +34,6 @@ export function mount(el) {
     <label class="atl-eclat"><span>Démonter la machine</span><input type="range" min="0" max="100" value="0" step="0.5"></label>
     <button type="button" class="atl-film">Jouer le démontage</button>
     <label class="atl-case"><input type="checkbox"><span>Silhouette de 1,75 m</span></label>
-    <button type="button" class="atl-ensemble">Vue d’ensemble</button>
   </div>
   <ol class="atl-liste" aria-label="Organes de la machine"></ol>
   <div class="atl-legende" aria-live="polite"></div>
@@ -100,7 +100,7 @@ export function mount(el) {
 
   function choisir(i) {
     ouvrirMachine(0, false)
-    actif = i; joue = !reduit
+    actif = i; joue = !reduit; ensemble.hidden = i === null
     pastilles.forEach((b, k) => b.setAttribute('aria-pressed', k === i))
     ;[...liste.children].forEach((li, k) => li.firstChild.setAttribute('aria-pressed', k === i))
     ecrireLegende()
@@ -108,7 +108,7 @@ export function mount(el) {
   }
 
   function changer(k) {
-    cle = k; actif = null; tete = { a: 0, b: 0 }
+    cle = k; actif = null; ensemble.hidden = true; tete = { a: 0, b: 0 }
     ouvrirMachine(0, false); etiquettes.replaceChildren(); poses.clear()
     ecrireMachine()
     return scene?.montrer(k)
@@ -143,31 +143,44 @@ export function mount(el) {
     scene?.filmer(lancer)
   })
 
-  // Étiquettes : posées de la plus grosse pièce à la plus petite, jamais l'une sur l'autre.
+  // Étiquettes au bout d'un trait fin, autour des pièces, jamais l'une sur l'autre.
   const poses = new Map()
+  const directions = [...Array(12)].map((_, i) => [Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6)])
   function surPieces(liste, L, H) {
-    const pris = [], gardees = new Set(), max = L > 700 ? 14 : 6
+    const pris = [], gardees = new Set(), max = L > 700 ? 16 : 6
+    const mx = liste.reduce((t, p) => t + p.x, 0) / (liste.length || 1), my = liste.reduce((t, p) => t + p.y, 0) / (liste.length || 1)
     liste.sort((a, b) => b.vif - a.vif)
-    let nombre = 0
     for (const p of liste) {
       let t = poses.get(p.id)
       if (!t) {
-        const e = el$(`<span>${p.nom}</span>`)
+        const e = el$(`<div><i></i><span>${p.nom}</span></div>`)
         etiquettes.append(e)
-        poses.set(p.id, (t = { e, l: e.offsetWidth, h: e.offsetHeight, k: 0 }))
+        const m = e.lastChild
+        poses.set(p.id, (t = { e, trait: e.firstChild, m, l: m.offsetWidth, h: m.offsetHeight, k: -1 }))
       }
-      if (nombre >= max && !p.vif) continue
-      const cx = (p.x0 + p.x1) / 2, cy = (p.y0 + p.y1) / 2, { l, h } = t
-      const essais = [[cx - l / 2, p.y0 - h - 4], [p.x1 + 6, cy - h / 2], [p.x0 - l - 6, cy - h / 2], [cx - l / 2, p.y1 + 4], [cx - l / 2, cy - h / 2]]
-      const libre = ([x, y]) => x > 8 && y > 6 && x + l < L - 8 && y + h < H - 8 && !pris.some((q) => x < q[2] + 6 && x + l > q[0] - 6 && y < q[3] + 4 && y + h > q[1] - 4)
-      const k = [t.k, 0, 1, 2, 3, 4].find((i) => libre(essais[i]))
-      if (k === undefined) continue
+      if ((gardees.size >= max && !p.vif) || p.x < 0 || p.y < 0 || p.x > L || p.y > H) continue
+      // Vers l'extérieur de la machine de préférence, au plus court, sans couvrir une autre étiquette.
+      const ox = p.x - mx, oy = p.y - my, on = Math.hypot(ox, oy) || 1
+      let mieux = null
+      for (let k = 0; k < 36; k++) {
+        const [dx, dy] = directions[k % 12], port = [34, 64, 100][Math.floor(k / 12)] + Math.min(90, Math.min(p.l, p.h) * 0.4)
+        const x = p.x + dx * port + (dx * t.l) / 2 - t.l / 2, y = p.y + dy * port + (dy * t.h) / 2 - t.h / 2
+        if (x < 8 || y < 6 || x + t.l > L - 8 || y + t.h > H - 8) continue
+        if (pris.some((q) => x < q[2] + 6 && x + t.l > q[0] - 6 && y < q[3] + 5 && y + t.h > q[1] - 5)) continue
+        let cout = port - ((dx * ox + dy * oy) / on) * 50 - (k === t.k ? 45 : 0)
+        for (const q of liste) if (q !== p && q.x > x - 6 && q.x < x + t.l + 6 && q.y > y - 6 && q.y < y + t.h + 6) cout += 60
+        if (!mieux || cout < mieux.cout) mieux = { cout, k, x, y }
+      }
+      if (!mieux) continue
+      const { x, y, k } = mieux
       t.k = k
-      const [x, y] = essais[k]
-      pris.push([x, y, x + l, y + h])
-      t.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`
+      pris.push([x, y, x + t.l, y + t.h])
+      const ax = Math.min(x + t.l, Math.max(x, p.x)), ay = Math.min(y + t.h, Math.max(y, p.y))
+      t.m.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`
+      t.trait.style.width = `${Math.hypot(ax - p.x, ay - p.y).toFixed(1)}px`
+      t.trait.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${Math.atan2(ay - p.y, ax - p.x).toFixed(3)}rad)`
       t.e.classList.toggle('vif', p.vif)
-      gardees.add(p.id); nombre++
+      gardees.add(p.id)
     }
     for (const [id, t] of poses) t.e.classList.toggle('la', gardees.has(id))
   }

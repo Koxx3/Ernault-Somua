@@ -47,7 +47,8 @@ export default {
       x0 = duo ? 56 : 40; k = (wS - x0 - (duo ? 92 : 62)) / 10;
       yT = 60 + COP.brut * k; yW = yT + (duo ? 150 : 128) + COP.brut * k;
       const hS = yW + COP.brut * k + 20;
-      H = duo ? Math.max(hS, 470) : hS + 398;
+      const z = duo ? Math.min((w - wS - 6) / 290, 1.25) : Math.min(1.15, (w - 8) / 290);
+      H = duo ? Math.max(hS, 382 * z) : hS + 10 + 382 * z;
       set(svg, { viewBox: `0 0 ${f(w)} ${f(H)}`, height: f(H) });
       g = {};
       const id = duo ? 'meca-co-d' : 'meca-co-m', defs = el('defs', {}, svg);
@@ -102,7 +103,7 @@ export default {
         });
         return h;
       });
-      hydraulique(duo ? wS + 6 : Math.max(0, (w - 300) / 2), duo ? 0 : hS + 10, duo ? Math.min((w - wS - 6) / 290, 1.25) : Math.min(1.15, (w - 8) / 290));
+      hydraulique(duo ? wS + 6 : (w - 290 * z) / 2, duo ? 0 : hS + 10, z);
       dessine();
     }
     function deplace(i, x, r) {
@@ -131,8 +132,8 @@ export default {
       g.ch.G = rect(h, 34, 94, 100, 36, 'meca-huile'); g.ch.M = rect(h, 100, 94, 100, 36, 'meca-huile-r'); g.ch.D = rect(h, 180, 94, 66, 36, 'meca-huile');
       el('path', { d: 'M4 112l4 -9 5 18 5 -18 5 18 5 -18 5 9', class: 'meca-nu' }, h);
       g.tir = el('g', {}, h);
-      rect(g.tir, 30, 107, 246, 10, 'meca-plein-p'); rect(g.tir, 81, 94, 28, 36, 'meca-plein-p meca-t2'); rect(g.tir, 171, 94, 28, 36, 'meca-plein-p meca-t2');
-      el('path', { d: d([[290, 112], [272, 101], [272, 123]]), class: 'meca-plein-j' }, g.tir);
+      rect(g.tir, 30, 107, 230, 10, 'meca-plein-p'); rect(g.tir, 81, 94, 28, 36, 'meca-plein-p meca-t2'); rect(g.tir, 171, 94, 28, 36, 'meca-plein-p meca-t2');
+      el('path', { d: d([[276, 112], [258, 101], [258, 123]]), class: 'meca-plein-j' }, g.tir);
       mot(h, 254, 166, 'palpeur', 'middle');
       // vérin
       rect(h, 40, 274, 170, 74, 'meca-plein-b', 6); rect(h, 50, 284, 150, 54, 'meca-plein-n');
@@ -149,7 +150,7 @@ export default {
       if (!g) return;
       const px = (x) => x0 + x * k, yg = (r) => yT - r * k;
       set(g.gab, { d: d([[px(0) - 22, yg(e.pts[0][1])], ...e.pts.map((p) => [px(p[0]), yg(p[1])]), [px(10) + 30, yg(e.pts[5][1])], [px(10) + 30, yT + 44], [px(0) - 22, yT + 44]]) });
-      const mr = Math.max(0, Math.min(10, e.phase === 'tire' ? 10 : e.phase === 'passe' ? e.X : 0));
+      const mr = Math.max(0, Math.min(10, e.phase === 'tire' ? 0 : e.phase === 'passe' ? e.X : 0));
       const prof = [[mr, gabarit(e.pts, mr)], ...e.pts.filter((p) => p[0] > mr)];
       const haut = [[px(0) - 14, COP.brut], ...(mr > 0 ? [[px(mr), COP.brut]] : [[px(0), COP.brut]]), ...prof.map((p) => [px(p[0]), p[1]])];
       set(g.piece, { d: d([...haut.map(([x, r]) => [x, yW - r * k]), ...haut.slice().reverse().map(([x, r]) => [x, yW + r * k])]) });

@@ -25,3 +25,4 @@ await Promise.all(sections.slice(1).map(start));
 document.documentElement.dataset.ready = '1';
 if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 mountBar(document.querySelector('.barreau'));
+lots['./son/index.js']?.().then((m) => m.mount(document.getElementById('son'))).catch((e) => console.error('son', e));
